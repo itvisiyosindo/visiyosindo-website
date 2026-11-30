@@ -1823,10 +1823,49 @@
         html.dark .vpi-btn-detail { color: #38bdf8; }
         .vpi-btn-detail:hover { color: #0369a1; }
         html.dark .vpi-btn-detail:hover { color: #7dd3fc; }
+
+        .vpi-actions-wrap { margin-top: 3.5rem; text-align: center; }
+        .vpi-actions { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .85rem; }
+        .vpi-btn-more {
+            display: inline-flex; align-items: center; gap: .65rem; padding: .85rem 1.75rem; border-radius: 999px; font-size: .92rem; font-weight: 700;
+            color: #ffffff; background: linear-gradient(135deg, #0284c7, #2563eb); border: none; cursor: pointer;
+            box-shadow: 0 10px 25px -10px rgba(2, 132, 199, .5);
+            transition: transform .3s cubic-bezier(.22, 1, .36, 1), box-shadow .3s ease, filter .3s ease;
+        }
+        .vpi-btn-more:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 14px 28px -10px rgba(2, 132, 199, .65); }
+        .vpi-btn-more svg { transition: transform .3s ease; }
+        .vpi-btn-more:hover svg { transform: translateY(2px); }
+        .vpi-btn-less:hover svg { transform: translateY(-2px); }
+        .vpi-badge-count {
+            display: inline-flex; align-items: center; padding: .15rem .55rem; border-radius: 999px;
+            font-size: .75rem; font-weight: 700; background: rgba(255, 255, 255, .22); color: #fff;
+        }
+        .vpi-btn-all {
+            display: inline-flex; align-items: center; gap: .5rem; padding: .85rem 1.4rem; border-radius: 999px; font-size: .88rem; font-weight: 700;
+            color: #0f172a; background: #ffffff; border: 1px solid #cbd5e1; cursor: pointer;
+            box-shadow: 0 4px 15px -5px rgba(15, 23, 42, .08);
+            transition: transform .3s ease, border-color .3s ease, color .3s ease;
+        }
+        html.dark .vpi-btn-all { color: #f1f5f9; background: #1e293b; border-color: #334155; box-shadow: 0 4px 15px -5px rgba(0, 0, 0, .4); }
+        .vpi-btn-all:hover { transform: translateY(-2px); border-color: #38bdf8; color: #0284c7; }
+        html.dark .vpi-btn-all:hover { color: #38bdf8; }
     </style>
 
     <section id="installations" class="vpi-section"
         x-data="{
+            visibleLimit: 6,
+            totalCount: {{ $hasInstallations ? $productInstallations->count() : 3 }},
+            loadMore() {
+                this.visibleLimit += 6;
+            },
+            showAll() {
+                this.visibleLimit = this.totalCount;
+            },
+            showLess() {
+                this.visibleLimit = 6;
+                const el = document.getElementById('installations');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            },
             modalOpen: false,
             modalImage: '',
             modalTitle: '',
@@ -1858,7 +1897,11 @@
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                     </svg>
-                    {{ __('Instalasi Produk & Alat') }}
+                    <span>{{ __('Instalasi Produk & Alat') }}</span>
+                    @if($hasInstallations && $productInstallations->count() > 0)
+                        <span class="inline-block w-1 h-1 rounded-full bg-sky-400"></span>
+                        <span class="font-extrabold text-sky-600 dark:text-sky-300">{{ $productInstallations->count() }} {{ __('Unit Terpasang') }}</span>
+                    @endif
                 </span>
                 <h2 class="vpi-title">
                     {{ __('Dokumentasi') }} <span>{{ __('Instalasi Produk') }}</span>
@@ -1885,7 +1928,12 @@
                             $pDate = $item->formatted_date ?: ($item->installation_date ? $item->installation_date->format('d M Y') : date('d M Y'));
                             $pDesc = $item->description ?: 'Pemasangan dan uji kesesuaian unit alat kesehatan oleh teknisi profesional.';
                         @endphp
-                        <div data-gsap-item class="vpi-card">
+                        <div class="vpi-card"
+                            x-show="visibleLimit > {{ $loop->index }}"
+                            x-cloak
+                            x-transition:enter="transition ease-out duration-300"
+                            x-transition:enter-start="opacity-0 transform translate-y-4"
+                            x-transition:enter-end="opacity-100 transform translate-y-0">
                             {{-- Card Image --}}
                             <div class="vpi-media" @click="openModal('{{ $imgUrl }}', '{{ addslashes($pTitle) }}', '{{ addslashes($pProd) }}', '{{ addslashes($pHosp) }}', '{{ addslashes($pLoc) }}', '{{ addslashes($pDate) }}', '{{ addslashes($pDesc) }}')">
                                 <img src="{{ $imgUrl }}" alt="{{ $pTitle }}" loading="lazy" onerror="this.src='{{ asset('assets/logo/visiyosindo.png') }}';">
@@ -1960,7 +2008,12 @@
                     @endphp
 
                     @foreach($sampleInstallations as $sItem)
-                        <div data-gsap-item class="vpi-card">
+                        <div class="vpi-card"
+                            x-show="visibleLimit > {{ $loop->index }}"
+                            x-cloak
+                            x-transition:enter="transition ease-out duration-300"
+                            x-transition:enter-start="opacity-0 transform translate-y-4"
+                            x-transition:enter-end="opacity-100 transform translate-y-0">
                             <div class="vpi-media" @click="openModal('{{ $sItem['image'] }}', '{{ addslashes($sItem['title']) }}', '{{ addslashes($sItem['product']) }}', '{{ addslashes($sItem['hosp']) }}', '{{ addslashes($sItem['loc']) }}', '{{ addslashes($sItem['date']) }}', '{{ addslashes($sItem['desc']) }}')">
                                 <img src="{{ $sItem['image'] }}" alt="{{ $sItem['title'] }}" loading="lazy" onerror="this.src='{{ asset('assets/logo/visiyosindo.png') }}';">
                                 <div class="vpi-media-overlay"></div>
@@ -1999,6 +2052,43 @@
                     @endforeach
                 @endif
             </div>
+
+            {{-- Load More / Show More Controls --}}
+            @if(($hasInstallations && $productInstallations->count() > 6) || (!$hasInstallations && count($sampleInstallations) > 6))
+                <div class="vpi-actions-wrap" data-gsap="fade-up">
+                    <div class="vpi-actions">
+                        <button type="button" 
+                            x-show="visibleLimit < totalCount"
+                            @click="loadMore()" 
+                            class="vpi-btn-more cursor-pointer">
+                            <span>{{ __('Tampilkan Lebih Banyak') }}</span>
+                            <span class="vpi-badge-count">
+                                <span x-text="Math.min(visibleLimit, totalCount)"></span> / <span x-text="totalCount"></span>
+                            </span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        <button type="button" 
+                            x-show="visibleLimit < totalCount && (totalCount - visibleLimit) > 6"
+                            @click="showAll()" 
+                            class="vpi-btn-all cursor-pointer">
+                            <span>{{ __('Tampilkan Semua') }} (<span x-text="totalCount"></span>)</span>
+                        </button>
+
+                        <button type="button" 
+                            x-show="visibleLimit >= totalCount && totalCount > 6"
+                            @click="showLess()" 
+                            class="vpi-btn-more vpi-btn-less cursor-pointer">
+                            <span>{{ __('Tampilkan Lebih Sedikit') }}</span>
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- Alpine.js Lightbox Modal --}}

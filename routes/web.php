@@ -606,7 +606,6 @@ Route::get('/', function () {
         $productInstallations = \App\Models\ProductInstallation::where('is_active', true)
             ->orderBy('display_order', 'asc')
             ->orderBy('created_at', 'desc')
-            ->take(8)
             ->get();
     } catch (\Throwable $e) {
         $productInstallations = collect();
