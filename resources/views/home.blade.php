@@ -1851,10 +1851,15 @@
         html.dark .vpi-btn-all:hover { color: #38bdf8; }
     </style>
 
+    @php
+        $hasInstallations = isset($productInstallations) && $productInstallations->count() > 0;
+        $totalInstallations = $hasInstallations ? $productInstallations->count() : 3;
+    @endphp
+
     <section id="installations" class="vpi-section"
         x-data="{
             visibleLimit: 6,
-            totalCount: {{ $hasInstallations ? $productInstallations->count() : 3 }},
+            totalCount: {{ $totalInstallations }},
             loadMore() {
                 this.visibleLimit += 6;
             },
@@ -1910,10 +1915,6 @@
                     {{ __('Portofolio pemasangan alat kesehatan, uji fungsi, kalibrasi, dan serah terima unit oleh tim teknisi bersertifikasi PT Visi Yosindo Medikal di rumah sakit dan klinik mitra.') }}
                 </p>
             </div>
-
-            @php
-                $hasInstallations = isset($productInstallations) && $productInstallations->count() > 0;
-            @endphp
 
             {{-- Installations Grid --}}
             <div class="vpi-grid" data-gsap-stagger="fade-up">
