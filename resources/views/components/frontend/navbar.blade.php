@@ -231,8 +231,7 @@
                         x-transition:leave="transition ease-in duration-150"
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 translate-y-2"
-                        class="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden py-2"
-                        style="min-width: 14rem;">
+                        class="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden py-2">
                         <a href="{{ route('visilab.uji-kesesuaian') }}"
                             class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
                             <svg class="w-4 h-4 text-green-500" fill="none" viewBox="0 0 24 24"
@@ -262,12 +261,12 @@
                         </a>
                         <a href="{{ route('visilab.ppr') }}"
                             class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-                            <svg class="w-4 h-4 shrink-0 text-purple-500" fill="none" viewBox="0 0 24 24"
+                            <svg class="w-4 h-4 text-purple-500" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
-                            {{ __('PPR JKT Coming Soon') }}
+                            {{ __('PPR') }}
                         </a>
                     </div>
                 </div>
@@ -492,7 +491,7 @@
                             :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Uji Kalibrasi') }}</a>
                         <a href="{{ route('visilab.ppr') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('PPR JKT Coming Soon') }}</a>
+                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('PPR') }}</a>
                     </div>
                 </div>
 
