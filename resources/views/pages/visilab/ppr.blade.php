@@ -330,7 +330,7 @@
                 --}}
             </div>
 
-            <!-- CTA Button -->
+            {{-- CTA Button (dinonaktifkan sementara)
             <div class="text-center mt-16">
                 <a 
                     href="https://visiyosindo.id/PendaftaranPelatihanPetugasProteksiRadiasiMedikTKII" 
@@ -348,6 +348,7 @@
                 </a>
                 <p class="mt-4 text-sm text-slate-500 dark:text-slate-500">{{ __('Kuota terbatas! Segera daftarkan diri Anda.') }}</p>
             </div>
+            --}}
         </div>
     </section>
 
