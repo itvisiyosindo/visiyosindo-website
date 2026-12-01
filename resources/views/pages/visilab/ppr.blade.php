@@ -685,6 +685,7 @@
                 {{ $page->cta_description ?? __('Jangan lewatkan kesempatan untuk mengikuti program Pelatihan Petugas Radiasi. Daftar sekarang dan tingkatkan karir Anda di bidang radiasi medis!') }}
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                {{-- Tombol Daftar Sekarang (dinonaktifkan sementara)
                 <a 
                     href="#" 
                     target="_blank"
@@ -695,6 +696,7 @@
                     </svg>
                     {{ __('Daftar Sekarang') }}
                 </a>
+                --}}
                 <a 
                     href="https://wa.me/6281234567890" 
                     target="_blank"
