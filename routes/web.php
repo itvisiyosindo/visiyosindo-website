@@ -638,6 +638,9 @@ Route::get('/contact', function () {
 Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'submit'])->name('contact.submit');
 
 Route::get('/our-team', [FrontendTeamController::class, 'index'])->name('our-team');
+Route::get('/our-offices', fn () => view('pages.our-offices', [
+    'offices' => \App\Models\OfficeLocation::where('is_active', true)->orderBy('display_order')->get(),
+]))->name('our-offices');
 
 Route::get('/our-partners', [\App\Http\Controllers\Frontend\PartnerController::class, 'index'])->name('our-partners');
 

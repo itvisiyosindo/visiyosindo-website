@@ -176,6 +176,14 @@
                             </svg>
                             {{ __('Certificates') }}
                         </a>
+                        <a href="{{ route('our-offices') }}"
+                            class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            {{ __('Alamat Kantor') }}
+                        </a>
                     </div>
                 </div>
 
@@ -426,6 +434,9 @@
                         <a href="{{ route('certificates') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
                             :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Certificates') }}</a>
+                        <a href="{{ route('our-offices') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm"
+                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Alamat Kantor') }}</a>
                     </div>
                 </div>
 
