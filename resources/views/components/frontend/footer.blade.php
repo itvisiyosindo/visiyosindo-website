@@ -162,25 +162,64 @@
                 <div>
                     <h4 class="text-lg font-semibold text-white mb-6">{{ __('Contact Us') }}</h4>
                     <ul class="space-y-4">
-                        <li class="flex items-start gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
-                                <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <p class="text-slate-400 text-sm leading-relaxed">
-                                    Jl. Inpres No.268D<br>
-                                    Kec. Marpoyan Damai<br>
-                                    Kota Pekanbaru, Riau 28253<br>
-                                    Indonesia
-                                </p>
-                            </div>
-                        </li>
+                        @php
+                            try {
+                                $footerOffices = \App\Models\OfficeLocation::where('is_active', true)
+                                    ->orderBy('display_order')
+                                    ->get();
+                            } catch (\Throwable $e) {
+                                $footerOffices = collect();
+                            }
+                        @endphp
+                        @forelse($footerOffices as $office)
+                            @php
+                                $mapsUrl = ($office->latitude && $office->longitude)
+                                    ? 'https://www.google.com/maps/search/?api=1&query=' . $office->latitude . ',' . $office->longitude
+                                    : 'https://www.google.com/maps/search/?api=1&query=' . urlencode(trim($office->address . ' ' . $office->city . ' ' . $office->province));
+                            @endphp
+                            <li class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer"
+                                        class="text-white text-xs font-semibold hover:text-blue-400 transition-colors block mb-0.5">
+                                        {{ $office->name }} - {{ $office->city }}
+                                    </a>
+                                    <p class="text-slate-400 text-sm leading-relaxed">
+                                        {!! nl2br(e($office->address)) !!}<br>
+                                        {{ $office->city }}, {{ $office->province }}<br>
+                                        Indonesia
+                                    </p>
+                                </div>
+                            </li>
+                        @empty
+                            <li class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
+                                    <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24"
+                                        stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-slate-400 text-sm leading-relaxed">
+                                        Jl. Inpres No.268D<br>
+                                        Kec. Marpoyan Damai<br>
+                                        Kota Pekanbaru, Riau 28253<br>
+                                        Indonesia
+                                    </p>
+                                </div>
+                            </li>
+                        @endforelse
                         <li class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24"
