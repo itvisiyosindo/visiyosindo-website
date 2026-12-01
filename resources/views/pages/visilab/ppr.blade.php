@@ -71,6 +71,19 @@
                                 fetchpriority="low"
                                 class="w-full h-full object-cover"
                             >
+                            
+                            <!-- Overlay for Upload Indication -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-purple-900/80 via-transparent to-transparent flex flex-col items-center justify-end p-6">
+                                <div class="text-center">
+                                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-purple-500 rounded-full text-white text-sm font-semibold mb-2">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                        {{ __('Batch Terbaru') }}
+                                    </span>
+                                    <p class="text-white text-lg font-bold">PPR 2026 - Batch 6</p>
+                                </div>
+                            </div>
                         </div>
                         
                         <!-- Corner Decorations -->
@@ -80,7 +93,7 @@
                     
                     <!-- Floating Badge -->
                     <div class="absolute -top-4 -right-4 bg-gradient-to-r from-purple-600 to-violet-600 text-white px-4 py-2 rounded-full shadow-lg transform rotate-6 group-hover:rotate-0 transition-transform duration-300">
-                        <span class="text-sm font-bold">{{ __('COMING SOON') }}</span>
+                        <span class="text-sm font-bold">{{ __('OPEN REGISTRATION') }}</span>
                     </div>
                 </div>
                 
@@ -174,7 +187,7 @@
 
             <!-- Details Grid -->
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" x-data="{ activeTab: null }" data-gsap-stagger="scale">
-                {{-- Biaya (dinonaktifkan sementara)
+                <!-- Biaya -->
                 <div 
                     class="group bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-700 transform hover:-translate-y-2"
                     @mouseenter="activeTab = 'biaya'"
@@ -218,7 +231,6 @@
                     </div>
                     <p class="mt-4 text-sm text-slate-500 dark:text-slate-500">*{{ __('Biaya pelatihan belum termasuk PPN') }}</p>
                 </div>
-                --}}
 
                 <!-- Fasilitas -->
                 <div 
@@ -296,7 +308,7 @@
                     </ul>
                 </div>
 
-                {{-- Lokasi (dinonaktifkan sementara)
+                <!-- Lokasi -->
                 <div 
                     class="group bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-700 transform hover:-translate-y-2 md:col-span-2 lg:col-span-1"
                     @mouseenter="activeTab = 'lokasi'"
@@ -327,10 +339,9 @@
                         </a>
                     </div>
                 </div>
-                --}}
             </div>
 
-            {{-- CTA Button (dinonaktifkan sementara)
+            <!-- CTA Button -->
             <div class="text-center mt-16">
                 <a 
                     href="https://visiyosindo.id/PendaftaranPelatihanPetugasProteksiRadiasiMedikTKII" 
@@ -348,7 +359,6 @@
                 </a>
                 <p class="mt-4 text-sm text-slate-500 dark:text-slate-500">{{ __('Kuota terbatas! Segera daftarkan diri Anda.') }}</p>
             </div>
-            --}}
         </div>
     </section>
 
