@@ -200,14 +200,29 @@
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">{{ __('Biaya') }}</h3>
+                    @php
+                        // Guard against empty/formatted strings stored by Alpine x-model in PHP 8.4
+                        $formatPprPrice = function ($val, int $default): string {
+                            if (!is_scalar($val) || trim((string) $val) === '') {
+                                return 'Rp ' . number_format($default, 0, ',', '.');
+                            }
+                            if (is_numeric($val)) {
+                                return 'Rp ' . number_format((float) $val, 0, ',', '.');
+                            }
+                            $digits = preg_replace('/[^\d]/', '', (string) $val);
+                            return $digits !== ''
+                                ? 'Rp ' . number_format((float) $digits, 0, ',', '.')
+                                : (string) $val;
+                        };
+                    @endphp
                     <div class="space-y-3">
                         <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
                             <span class="text-slate-600 dark:text-slate-400">{{ __('Biaya Pelatihan') }}</span>
-                            <span class="font-bold text-green-600 dark:text-green-400">Rp {{ number_format($page->additional_data['pricing']['regular'] ?? 6000000, 0, ',', '.') }}</span>
+                            <span class="font-bold text-green-600 dark:text-green-400">{{ $formatPprPrice($page->additional_data['pricing']['regular'] ?? null, 6000000) }}</span>
                         </div>
                         <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
                             <span class="text-slate-600 dark:text-slate-400">{{ __('Ujian SIB') }}</span>
-                            <span class="font-bold text-purple-600 dark:text-purple-400">Rp {{ number_format($page->additional_data['pricing']['early_bird'] ?? 950000, 0, ',', '.') }}</span>
+                            <span class="font-bold text-purple-600 dark:text-purple-400">{{ $formatPprPrice($page->additional_data['pricing']['early_bird'] ?? null, 950000) }}</span>
                         </div>
                         <div class="flex items-center justify-between py-2">
                             <span class="text-slate-600 dark:text-slate-400">{{ __('Promo Diskon') }}</span>

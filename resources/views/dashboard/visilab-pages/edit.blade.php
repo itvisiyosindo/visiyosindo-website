@@ -493,7 +493,7 @@
                                 <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Harga Regular (Rp)</label>
                                 <input 
                                     type="number" 
-                                    x-model="data.pricing.regular"
+                                    x-model.number="data.pricing.regular"
                                     class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"
                                 >
                             </div>
@@ -501,7 +501,7 @@
                                 <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Early Bird (Rp)</label>
                                 <input 
                                     type="number" 
-                                    x-model="data.pricing.early_bird"
+                                    x-model.number="data.pricing.early_bird"
                                     class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"
                                 >
                             </div>
@@ -509,7 +509,7 @@
                                 <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Group Rate (Rp)</label>
                                 <input 
                                     type="number" 
-                                    x-model="data.pricing.group_rate"
+                                    x-model.number="data.pricing.group_rate"
                                     class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"
                                 >
                             </div>
@@ -517,7 +517,7 @@
                                 <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Minimal Group</label>
                                 <input 
                                     type="number" 
-                                    x-model="data.pricing.group_min"
+                                    x-model.number="data.pricing.group_min"
                                     class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"
                                 >
                             </div>
