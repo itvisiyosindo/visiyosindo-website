@@ -50,8 +50,11 @@ class OfficeLocation extends Model
             return $this->maps_embed_url;
         }
 
-        // shortcut: hardcoded share.google links for AXA/Jogja until saved into maps_embed_url in dashboard
+        // shortcut: hardcoded share.google links for Head Office/AXA/Jogja until saved into maps_embed_url in dashboard
         $haystack = strtolower(trim(($this->name ?? '') . ' ' . ($this->address ?? '') . ' ' . ($this->city ?? '') . ' ' . ($this->province ?? '')));
+        if (str_contains($haystack, 'inpres') || str_contains($haystack, 'marpoyan') || str_contains($haystack, 'pekanbaru') || str_contains($haystack, 'head office')) {
+            return 'https://share.google/jgUDONQFEyr3MSo6p';
+        }
         if (str_contains($haystack, 'axa') || str_contains($haystack, 'satrio') || str_contains($haystack, 'jakarta selatan')) {
             return 'https://share.google/xzcK8CKcm0Q9QOg9X';
         }
