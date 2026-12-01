@@ -40,4 +40,29 @@ class OfficeLocation extends Model
     {
         return EncryptedRouteHelper::encrypt($this->id);
     }
+
+    /**
+     * Get direct Google Maps URL for this office.
+     */
+    public function getMapsUrlAttribute(): string
+    {
+        if (!empty($this->maps_embed_url) && !str_contains($this->maps_embed_url, '/maps/embed')) {
+            return $this->maps_embed_url;
+        }
+
+        // shortcut: hardcoded share.google links for AXA/Jogja until saved into maps_embed_url in dashboard
+        $haystack = strtolower(trim(($this->name ?? '') . ' ' . ($this->address ?? '') . ' ' . ($this->city ?? '') . ' ' . ($this->province ?? '')));
+        if (str_contains($haystack, 'axa') || str_contains($haystack, 'satrio') || str_contains($haystack, 'jakarta selatan')) {
+            return 'https://share.google/xzcK8CKcm0Q9QOg9X';
+        }
+        if (str_contains($haystack, 'sampaan') || str_contains($haystack, 'berbah') || str_contains($haystack, 'sleman') || str_contains($haystack, 'yogyakarta')) {
+            return 'https://share.google/Y5atlvg1ZkB4ZzbG9';
+        }
+
+        if ($this->latitude && $this->longitude) {
+            return 'https://www.google.com/maps/search/?api=1&query=' . $this->latitude . ',' . $this->longitude;
+        }
+
+        return 'https://www.google.com/maps/search/?api=1&query=' . urlencode(trim($this->address . ' ' . $this->city . ' ' . $this->province));
+    }
 }

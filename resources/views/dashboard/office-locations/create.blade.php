@@ -63,10 +63,11 @@
                     </div>
 
                     <div>
-                        <label for="maps_embed_url" class="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">Google Maps Embed URL</label>
+                        <label for="maps_embed_url" class="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1">Google Maps URL</label>
                         <input type="url" id="maps_embed_url" name="maps_embed_url" value="{{ old('maps_embed_url') }}"
+                            placeholder="https://share.google/... atau https://maps.app.goo.gl/..."
                             class="w-full px-4 py-2 text-sm border border-surface-300 dark:border-surface-600 rounded-lg bg-white dark:bg-surface-700 text-surface-900 dark:text-white @error('maps_embed_url') border-red-500 @enderror">
-                        <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">URL iframe dari Google Maps (optional)</p>
+                        <p class="mt-1 text-xs text-surface-500 dark:text-surface-400">Link share Google Maps untuk tombol "Lihat di Maps" (optional)</p>
                         @error('maps_embed_url')<p class="mt-1 text-xs text-red-500">{{ $message }}</p>@enderror
                     </div>
 

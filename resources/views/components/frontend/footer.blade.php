@@ -172,11 +172,6 @@
                             }
                         @endphp
                         @forelse($footerOffices as $office)
-                            @php
-                                $mapsUrl = ($office->latitude && $office->longitude)
-                                    ? 'https://www.google.com/maps/search/?api=1&query=' . $office->latitude . ',' . $office->longitude
-                                    : 'https://www.google.com/maps/search/?api=1&query=' . urlencode(trim($office->address . ' ' . $office->city . ' ' . $office->province));
-                            @endphp
                             <li class="flex items-start gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center shrink-0">
                                     <svg class="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24"
@@ -188,7 +183,7 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer"
+                                    <a href="{{ $office->maps_url }}" target="_blank" rel="noopener noreferrer"
                                         class="text-white text-xs font-semibold hover:text-blue-400 transition-colors block mb-0.5">
                                         {{ $office->name }} - {{ $office->city }}
                                     </a>

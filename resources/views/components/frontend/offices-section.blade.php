@@ -153,15 +153,9 @@
                                 </div>
                             @endif
 
-                            {{-- Maps button: exact pin if lat/lng set, otherwise search by address --}}
-                            @php
-                                $mapsUrl = ($office->latitude && $office->longitude)
-                                    ? 'https://www.google.com/maps/search/?api=1&query=' . $office->latitude . ',' . $office->longitude
-                                    : 'https://www.google.com/maps/search/?api=1&query=' . urlencode(trim($office->address . ' ' . $office->city . ' ' . $office->province));
-                                $hasContacts = $office->phone || $office->email;
-                            @endphp
+                            @php $hasContacts = $office->phone || $office->email; @endphp
                             <div style="margin-top: {{ $hasContacts ? '1rem' : 'auto' }};">
-                                <a href="{{ $mapsUrl }}" target="_blank" rel="noopener noreferrer" class="vo-map-btn">
+                                <a href="{{ $office->maps_url }}" target="_blank" rel="noopener noreferrer" class="vo-map-btn">
                                     <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
