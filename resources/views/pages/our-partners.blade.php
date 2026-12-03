@@ -296,6 +296,218 @@
         </div>
     </section>
 
+    {{-- Customer Distribution Map Section --}}
+    <section class="py-20 lg:py-28 bg-white dark:bg-slate-900 relative overflow-hidden" data-gsap="reveal-up">
+        <!-- Background Decoration -->
+        <div class="absolute inset-0">
+            <div class="absolute top-1/4 left-0 w-96 h-96 bg-blue-50 dark:bg-blue-950/20 rounded-full blur-3xl"></div>
+            <div class="absolute bottom-1/4 right-0 w-96 h-96 bg-cyan-50 dark:bg-cyan-950/20 rounded-full blur-3xl"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-12">
+                <span data-gsap="fade-down"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-semibold mb-4">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    {{ __('Jangkauan Nasional') }}
+                </span>
+                <h2 data-gsap="fade-up" class="text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white mb-4">
+                    {{ $companyInfo->coverage_title ?? __('Persebaran Customer Kami') }}
+                </h2>
+                <p data-gsap="fade-up" class="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+                    {{ $companyInfo->coverage_description ?? __('Melayani berbagai fasilitas kesehatan di seluruh Indonesia dengan dedikasi dan profesionalisme tinggi') }}
+                </p>
+            </div>
+
+            <!-- Leaflet Map Container -->
+            <div data-gsap="smooth-scale"
+                class="rounded-3xl overflow-hidden shadow-xl border border-slate-200 dark:border-slate-700">
+                <div id="indonesia-map" class="w-full h-[500px] lg:h-[600px]"></div>
+            </div>
+
+            <!-- Legend (dynamic counts from database markers) -->
+            <div class="flex flex-wrap justify-center gap-6 mt-8" data-gsap-stagger="cascade">
+                <div data-gsap-item
+                    class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 rounded-full shadow-md border border-slate-200 dark:border-slate-700">
+                    <div class="w-4 h-4 bg-blue-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Rumah Sakit') }}</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">({{ $markerCounts['hospital'] ?? 0 }})</span>
+                </div>
+                <div data-gsap-item
+                    class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 rounded-full shadow-md border border-slate-200 dark:border-slate-700">
+                    <div class="w-4 h-4 bg-green-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Klinik') }}</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">({{ $markerCounts['clinic'] ?? 0 }})</span>
+                </div>
+                <div data-gsap-item
+                    class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 rounded-full shadow-md border border-slate-200 dark:border-slate-700">
+                    <div class="w-4 h-4 bg-orange-500 rounded-full"></div>
+                    <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ __('Laboratorium') }}</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">({{ $markerCounts['lab'] ?? 0 }})</span>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10" data-gsap-stagger="cascade">
+                <div data-gsap-item
+                    class="bg-linear-to-br from-blue-50 to-white dark:from-slate-800 dark:to-slate-900 rounded-2xl p-6 text-center border border-blue-100 dark:border-slate-700">
+                    <div class="text-3xl lg:text-4xl font-bold text-blue-600 dark:text-blue-400 mb-1">{{ $companyInfo->coverage_stat_provinces ?? 34 }}</div>
+                    <div class="text-sm text-slate-600 dark:text-slate-400">{{ __('Provinsi Terjangkau') }}</div>
+                </div>
+                <div data-gsap-item
+                    class="bg-linear-to-br from-green-50 to-white dark:from-slate-800 dark:to-slate-900 rounded-2xl p-6 text-center border border-green-100 dark:border-slate-700">
+                    <div class="text-3xl lg:text-4xl font-bold text-green-600 dark:text-green-400 mb-1">{{ $companyInfo->coverage_stat_hospitals ?? 500 }}+</div>
+                    <div class="text-sm text-slate-600 dark:text-slate-400">{{ __('Rumah Sakit') }}</div>
+                </div>
+                <div data-gsap-item
+                    class="bg-linear-to-br from-purple-50 to-white dark:from-slate-800 dark:to-slate-900 rounded-2xl p-6 text-center border border-purple-100 dark:border-slate-700">
+                    <div class="text-3xl lg:text-4xl font-bold text-purple-600 dark:text-purple-400 mb-1">{{ $companyInfo->coverage_stat_clinics ?? 1200 }}+</div>
+                    <div class="text-sm text-slate-600 dark:text-slate-400">{{ __('Klinik & Puskesmas') }}</div>
+                </div>
+                <div data-gsap-item
+                    class="bg-linear-to-br from-orange-50 to-white dark:from-slate-800 dark:to-slate-900 rounded-2xl p-6 text-center border border-orange-100 dark:border-slate-700">
+                    <div class="text-3xl lg:text-4xl font-bold text-orange-600 dark:text-orange-400 mb-1">{{ $companyInfo->coverage_stat_cities ?? 150 }}+</div>
+                    <div class="text-sm text-slate-600 dark:text-slate-400">{{ __('Kota') }}</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Leaflet Map Initialization --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof L === 'undefined') return;
+
+            const map = L.map('indonesia-map', {
+                scrollWheelZoom: false
+            }).setView([-2.5, 118], 5);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 18
+            }).addTo(map);
+
+            const hospitalIcon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div class="w-8 h-8 bg-blue-500 rounded-full border-3 border-white shadow-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                </div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -16]
+            });
+
+            const clinicIcon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div class="w-8 h-8 bg-green-500 rounded-full border-3 border-white shadow-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                    </svg>
+                </div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -16]
+            });
+
+            const labIcon = L.divIcon({
+                className: 'custom-marker',
+                html: `<div class="w-8 h-8 bg-orange-500 rounded-full border-3 border-white shadow-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                    </svg>
+                </div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -16]
+            });
+
+            const customers = @json($mapMarkers ?? []);
+
+            customers.forEach(customer => {
+                let icon = hospitalIcon;
+                let typeLabel = @js(__('Rumah Sakit'));
+                let badgeColor = 'bg-blue-100 text-blue-600';
+
+                switch (customer.type) {
+                    case 'clinic':
+                        icon = clinicIcon;
+                        typeLabel = @js(__('Klinik'));
+                        badgeColor = 'bg-green-100 text-green-600';
+                        break;
+                    case 'lab':
+                        icon = labIcon;
+                        typeLabel = @js(__('Laboratorium'));
+                        badgeColor = 'bg-orange-100 text-orange-600';
+                        break;
+                }
+
+                const popupContent = `
+                    <div class="p-2 min-w-[200px]">
+                        <div class="inline-block px-2 py-1 rounded-full text-xs font-semibold mb-2 ${badgeColor}">
+                            ${typeLabel}
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-sm">${customer.name}</h3>
+                        <p class="text-slate-500 text-xs mt-1">${customer.city}</p>
+                        <div class="flex items-center gap-1 mt-2 text-xs text-green-600">
+                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>${@js(__('Customer Aktif'))}</span>
+                        </div>
+                    </div>
+                `;
+
+                L.marker([customer.lat, customer.lng], { icon })
+                    .addTo(map)
+                    .bindPopup(popupContent, { className: 'custom-popup' });
+            });
+
+            map.on('focus', () => map.scrollWheelZoom.enable());
+            map.on('blur', () => map.scrollWheelZoom.disable());
+        });
+    </script>
+
+    {{-- Custom Map Styles --}}
+    <style>
+        .custom-marker {
+            background: transparent;
+            border: none;
+        }
+
+        .custom-marker>div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-width: 3px;
+        }
+
+        .custom-popup .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .custom-popup .leaflet-popup-content {
+            margin: 0;
+        }
+
+        .custom-popup .leaflet-popup-tip {
+            background: white;
+        }
+
+        #indonesia-map {
+            z-index: 1;
+        }
+    </style>
+
     {{-- CTA Section --}}
     <section class="py-20 bg-gradient-to-br from-primary-600 to-blue-600">
         <div class="container mx-auto px-4">
