@@ -109,8 +109,8 @@ class TeamController extends Controller
 
         // Handle image upload
         if ($request->hasFile('image')) {
-            // Delete old image if exists
-            if ($team->image) {
+            // Delete old uploaded image if exists in public storage
+            if ($team->image && ! str_starts_with($team->image, 'assets/')) {
                 Storage::disk('public')->delete($team->image);
             }
             $validated['image'] = $request->file('image')->store('teams', 'public');

@@ -35,6 +35,26 @@ class Team extends Model
     }
 
     /**
+     * Get resolved image URL (supports both storage uploads and public assets).
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+            return $this->image;
+        }
+
+        if (str_starts_with($this->image, 'assets/')) {
+            return asset($this->image);
+        }
+
+        return asset('storage/' . $this->image);
+    }
+
+    /**
      * Scope to get only active team members.
      */
     public function scopeActive($query)

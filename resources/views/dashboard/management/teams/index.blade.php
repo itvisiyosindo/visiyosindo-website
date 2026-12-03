@@ -85,7 +85,7 @@
                                         <div class="w-10 h-10 rounded-full bg-surface-100 dark:bg-surface-700 overflow-hidden flex-shrink-0">
                                             @if($team->image)
                                                 <img 
-                                                    src="{{ asset('storage/' . $team->image) }}" 
+                                                    src="{{ $team->image_url }}" 
                                                     alt="{{ $team->name }}"
                                                     class="w-full h-full object-cover"
                                                 >

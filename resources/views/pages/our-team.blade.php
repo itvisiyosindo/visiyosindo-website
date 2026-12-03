@@ -206,7 +206,7 @@
                             
                             <!-- Actual Image -->
                             <img 
-                                src="{{ $member->image ? asset('storage/' . $member->image) : 'https://ui-avatars.com/api/?name=' . urlencode($member->name) . '&size=400&background=3b82f6&color=fff' }}" 
+                                src="{{ $member->image_url ?? ('https://ui-avatars.com/api/?name=' . urlencode($member->name) . '&size=400&background=3b82f6&color=fff') }}" 
                                 alt="{{ $member->name }}"
                                 loading="lazy"
                                 decoding="async"

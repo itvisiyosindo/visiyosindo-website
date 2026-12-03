@@ -32,7 +32,7 @@
         method="POST" 
         enctype="multipart/form-data"
         x-data="{ 
-            previewImage: {{ isset($team) && $team->image ? "'" . asset('storage/' . $team->image) . "'" : 'null' }},
+            previewImage: {{ isset($team) && $team->image_url ? "'" . $team->image_url . "'" : 'null' }},
             updatePreview(event) {
                 const file = event.target.files[0];
                 if (file) {
