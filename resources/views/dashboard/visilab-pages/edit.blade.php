@@ -819,13 +819,67 @@
 
 @push('scripts')
 <script>
-function previewImage(input, index) {
-    if (input.files && input.files[0]) {
+function compressImageFile(file, maxDimension = 1600, quality = 0.82) {
+    return new Promise((resolve) => {
+        // Skip small files or non-raster images
+        if (!file || file.size <= 350 * 1024 || !file.type.startsWith('image/')) {
+            return resolve(file);
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => resolve(file);
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => resolve(file);
+            img.onload = () => {
+                let { width, height } = img;
+                if (width > maxDimension || height > maxDimension) {
+                    const ratio = Math.min(maxDimension / width, maxDimension / height);
+                    width = Math.round(width * ratio);
+                    height = Math.round(height * ratio);
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+                canvas.toBlob((blob) => {
+                    if (!blob || blob.size >= file.size) {
+                        return resolve(file);
+                    }
+                    const baseName = file.name.replace(/\.[^/.]+$/, '');
+                    resolve(new File([blob], `${baseName}.jpg`, { type: 'image/jpeg', lastModified: Date.now() }));
+                }, 'image/jpeg', quality);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function replaceInputWithCompressed(input) {
+    if (!input || !input.files || !input.files[0]) return null;
+    const original = input.files[0];
+    const compressed = await compressImageFile(original);
+
+    if (compressed !== original && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        dt.items.add(compressed);
+        input.files = dt.files;
+    }
+
+    return compressed;
+}
+
+async function previewImage(input, index) {
+    const file = await replaceInputWithCompressed(input);
+    if (file) {
         const reader = new FileReader();
         reader.onload = function(e) {
             document.getElementById('preview_' + index).src = e.target.result;
         };
-        reader.readAsDataURL(input.files[0]);
+        reader.readAsDataURL(file);
     }
 }
 
@@ -949,14 +1003,15 @@ function pprDataManager(initialData) {
 }
 
 // Flyer image preview
-function previewFlyerImage(input) {
-    if (input.files && input.files[0]) {
+async function previewFlyerImage(input) {
+    const file = await replaceInputWithCompressed(input);
+    if (file) {
         const reader = new FileReader();
         reader.onload = function(e) {
             document.getElementById('flyer_preview').classList.remove('hidden');
             document.getElementById('flyer_preview_img').src = e.target.result;
         };
-        reader.readAsDataURL(input.files[0]);
+        reader.readAsDataURL(file);
     }
 }
 
@@ -982,8 +1037,8 @@ function galleryManager(existingImages) {
             this.newUploads.splice(index, 1);
         },
         
-        previewGallery(event, index) {
-            const file = event.target.files[0];
+        async previewGallery(event, index) {
+            const file = await replaceInputWithCompressed(event.target);
             if (file) {
                 const reader = new FileReader();
                 reader.onload = (e) => {
