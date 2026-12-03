@@ -48,7 +48,9 @@ class Team extends Model
         }
 
         if (str_starts_with($this->image, 'assets/')) {
-            return asset($this->image);
+            $fullPath = base_path('public/' . $this->image);
+            $version = file_exists($fullPath) ? ('?v=' . filemtime($fullPath)) : '';
+            return asset($this->image) . $version;
         }
 
         return asset('storage/' . $this->image);
