@@ -15,6 +15,8 @@ class TeamController extends Controller
      */
     public function index(): View
     {
+        Team::ensureLatestTeamUpdates();
+
         // Get active director message
         $director = DirectorMessage::where('is_active', true)
             ->latest()

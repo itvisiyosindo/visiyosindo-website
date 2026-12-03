@@ -55,6 +55,33 @@ class Team extends Model
     }
 
     /**
+     * One-time sync for Mega's updated photo and Dimas Chandra Winata when migrations haven't been run manually.
+     */
+    public static function ensureLatestTeamUpdates(): void
+    {
+        try {
+            if (static::where('name', 'Dimas Chandra Winata')->exists()) {
+                return;
+            }
+
+            static::where('name', 'like', '%mega%')->update([
+                'image' => 'assets/images/teams/mega.jpg',
+            ]);
+
+            $nextOrder = ((int) static::max('order')) + 1;
+            static::create([
+                'name' => 'Dimas Chandra Winata',
+                'position' => 'IT Support and Development',
+                'image' => 'assets/images/teams/dimas-chandra-winata.jpg',
+                'order' => $nextOrder,
+                'is_active' => true,
+            ]);
+        } catch (\Throwable $e) {
+            // Silently continue if DB is not ready
+        }
+    }
+
+    /**
      * Scope to get only active team members.
      */
     public function scopeActive($query)

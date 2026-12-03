@@ -18,6 +18,8 @@ class TeamController extends Controller
      */
     public function index(Request $request): View
     {
+        Team::ensureLatestTeamUpdates();
+
         $query = Team::query();
 
         // Search filter
