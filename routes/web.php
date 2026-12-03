@@ -575,13 +575,12 @@ Route::get('/', function () {
 
     // Special Deal Akhir Tahun Posters
     $dealPosters = [
-        ['id' => 1, 'title' => __('Special Deal Akhir Tahun #1'), 'image' => url('/assets/images/deals/deal-1.jpg'), 'badge' => __('Special Deal')],
-        ['id' => 2, 'title' => __('Special Deal Akhir Tahun #2'), 'image' => url('/assets/images/deals/deal-2.jpg'), 'badge' => __('Special Deal')],
-        ['id' => 3, 'title' => __('Special Deal Akhir Tahun #3'), 'image' => url('/assets/images/deals/deal-3.jpg'), 'badge' => __('Special Deal')],
-        ['id' => 4, 'title' => __('Special Deal Akhir Tahun #4'), 'image' => url('/assets/images/deals/deal-4.jpg'), 'badge' => __('Special Deal')],
-        ['id' => 5, 'title' => __('Special Deal Akhir Tahun #5'), 'image' => url('/assets/images/deals/deal-5.jpg'), 'badge' => __('Special Deal')],
-        ['id' => 6, 'title' => __('Special Deal Akhir Tahun #6'), 'image' => url('/assets/images/deals/deal-6.jpg'), 'badge' => __('Special Deal')],
-        ['id' => 7, 'title' => __('Special Deal Akhir Tahun #7'), 'image' => url('/assets/images/deals/deal-7.jpg'), 'badge' => __('Special Deal')],
+        ['id' => 1, 'title' => __('Backsaver Vest & Skirt Apron'), 'image' => url('/assets/images/deals/deal-1.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+        ['id' => 2, 'title' => __('Dental Apron & Coat Apron'), 'image' => url('/assets/images/deals/deal-2.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+        ['id' => 3, 'title' => __('Fit Over & Front Side'), 'image' => url('/assets/images/deals/deal-3.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+        ['id' => 4, 'title' => __('Husk Gloves & Glove Mittens'), 'image' => url('/assets/images/deals/deal-4.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+        ['id' => 5, 'title' => __('Surgical Apron & Radiation Shields'), 'image' => url('/assets/images/deals/deal-5.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+        ['id' => 6, 'title' => __('Vest-Skirt & Double Sided Apron'), 'image' => url('/assets/images/deals/deal-6.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
     ];
     
     // Get active home introduction
@@ -665,6 +664,7 @@ Route::post('/career/apply', [FrontendCareerController::class, 'apply'])->name('
 Route::get('/visilab/uji-kesesuaian', [VisilabController::class, 'ujiKesesuaian'])->name('visilab.uji-kesesuaian');
 Route::get('/visilab/uji-paparan', [VisilabController::class, 'ujiPaparan'])->name('visilab.uji-paparan');
 Route::get('/visilab/uji-kalibrasi', [VisilabController::class, 'ujiKalibrasi'])->name('visilab.uji-kalibrasi');
+Route::get('/visilab/evaluasi-tld', [VisilabController::class, 'evaluasiTld'])->name('visilab.evaluasi-tld');
 Route::get('/visilab/ppr', [VisilabController::class, 'ppr'])->name('visilab.ppr');
 
 Route::get('/sgm', [\App\Http\Controllers\Dashboard\SgmPageController::class, 'show'])->name('sgm');

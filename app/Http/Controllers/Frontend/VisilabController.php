@@ -52,6 +52,21 @@ class VisilabController extends Controller
     }
 
     /**
+     * Display Evaluasi TLD page
+     */
+    public function evaluasiTld(): View
+    {
+        VisilabPage::ensureEvaluasiTldExists();
+        $page = VisilabPage::getBySlug('evaluasi-tld');
+
+        if (!$page || !$page->is_active) {
+            abort(404);
+        }
+
+        return view('pages.visilab.evaluasi-tld', compact('page'));
+    }
+
+    /**
      * Display PPR (Pelatihan Petugas Radiasi) page
      */
     public function ppr(): View

@@ -46,7 +46,7 @@
                             ];
                         @endphp
                         
-                        @foreach(($page->intro_images ?? []) as $index => $image)
+                        @foreach(array_slice($page->intro_images ?? [], 0, 3) as $index => $image)
                         <!-- Image {{ $index + 1 }} -->
                         <div 
                             class="group relative rounded-2xl overflow-hidden cursor-pointer aspect-[4/5] {{ $colorVariants[$index]['mt'] ?? '' }}"

@@ -24,8 +24,6 @@ class VisilabPageSeeder extends Seeder
                 'intro_images' => [
                     ['url' => 'https://images.unsplash.com/photo-1581093588401-fbb62a02f120?q=80&w=400&h=500&fit=crop', 'label' => 'Kalibrasi Alat Ukur', 'badge' => 'Presisi'],
                     ['url' => 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?q=80&w=400&h=500&fit=crop', 'label' => 'Sertifikat Kalibrasi', 'badge' => 'Terakreditasi'],
-                    ['url' => 'https://images.unsplash.com/photo-1530026405186-ed1f139313f8?q=80&w=400&h=500&fit=crop', 'label' => 'Alat Standar', 'badge' => 'Standar'],
-                    ['url' => 'https://images.unsplash.com/photo-1582719471384-894fbb16e074?q=80&w=400&h=500&fit=crop', 'label' => 'Teknisi Kompeten', 'badge' => 'Profesional'],
                 ],
                 'services_title' => 'Layanan Uji Kalibrasi Kami',
                 'services_content' => [
@@ -213,7 +211,6 @@ class VisilabPageSeeder extends Seeder
                     ['url' => 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?q=80&w=400&h=500&fit=crop', 'label' => 'Inspeksi Alat', 'badge' => 'Menyeluruh'],
                     ['url' => 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=400&h=500&fit=crop', 'label' => 'Pengujian Fungsi', 'badge' => 'Akurat'],
                     ['url' => 'https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?q=80&w=400&h=500&fit=crop', 'label' => 'Dokumentasi',  'badge' => 'Standar'],
-                    ['url' => 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=400&h=500&fit=crop', 'label' => 'Ahli Teknik', 'badge' => 'Bersertifikat'],
                 ],
                 'services_title' => 'Layanan Uji Kesesuaian Kami',
                 'services_content' => [
@@ -295,6 +292,8 @@ class VisilabPageSeeder extends Seeder
                 'cta_description' => 'Pastikan peralatan medis Anda memenuhi standar. Hubungi kami untuk konsultasi dan jadwalkan uji kesesuaian.',
                 'is_active' => true,
             ],
+            // Evaluasi TLD
+            VisilabPage::defaultEvaluasiTldData(),
             // PPR (Pelatihan Petugas Radiasi)
             [
                 'slug' => 'ppr',

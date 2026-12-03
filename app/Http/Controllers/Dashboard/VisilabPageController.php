@@ -17,6 +17,7 @@ class VisilabPageController extends Controller
      */
     public function index(): View
     {
+        VisilabPage::ensureEvaluasiTldExists();
         $pages = VisilabPage::orderBy('name')->get();
         
         return view('dashboard.visilab-pages.index', compact('pages'));
@@ -27,9 +28,19 @@ class VisilabPageController extends Controller
      */
     public function edit(string $slug): View
     {
+        if ($slug === 'evaluasi-tld') {
+            VisilabPage::ensureEvaluasiTldExists();
+        }
+
         $page = VisilabPage::where('slug', $slug)->firstOrFail();
+        $introImageLimit = VisilabPage::introImageLimit($page->slug);
+        $introImages = array_slice($page->intro_images ?? [], 0, $introImageLimit);
+
+        while (count($introImages) < $introImageLimit) {
+            $introImages[] = ['url' => '', 'label' => '', 'badge' => ''];
+        }
         
-        return view('dashboard.visilab-pages.edit', compact('page'));
+        return view('dashboard.visilab-pages.edit', compact('page', 'introImages', 'introImageLimit'));
     }
 
     /**
@@ -67,15 +78,21 @@ class VisilabPageController extends Controller
             'delete_gallery_images' => 'nullable|array',
         ];
 
+        $introImageLimit = VisilabPage::introImageLimit($slug);
+
         if ($slug !== 'ppr') {
             $rules = array_merge($rules, [
                 'intro_title' => 'required|string|max:255',
                 'intro_description' => 'required|string',
-                'intro_images' => 'required|array|size:4',
-                'intro_images.*.url' => 'required|string',
+                'intro_images' => ['required', 'array', 'size:' . $introImageLimit],
+                'intro_images.*.url' => 'nullable|string',
                 'intro_images.*.label' => 'required|string|max:255',
                 'intro_images.*.badge' => 'required|string|max:100',
             ]);
+
+            for ($i = 0; $i < $introImageLimit; $i++) {
+                $rules["intro_image_file_{$i}"] = 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120';
+            }
         }
 
         $validated = $request->validate($rules);
@@ -83,8 +100,8 @@ class VisilabPageController extends Controller
         if ($slug !== 'ppr') {
             // Handle image uploads if new images are provided
             $introImages = [];
-            foreach ($request->input('intro_images', []) as $index => $imageData) {
-                $imageUrl = $imageData['url'];
+            foreach (array_slice($request->input('intro_images', []), 0, $introImageLimit) as $index => $imageData) {
+                $imageUrl = $imageData['url'] ?? '';
 
                 // If a new image file is uploaded for this slot
                 if ($request->hasFile("intro_image_file_{$index}")) {

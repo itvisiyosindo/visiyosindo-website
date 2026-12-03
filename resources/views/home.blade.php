@@ -684,13 +684,12 @@
     {{-- SPECIAL DEAL AKHIR TAHUN Section --}}
     @php
         $dealPostersList = $dealPosters ?? [
-            ['id' => 1, 'title' => __('Special Deal Akhir Tahun #1'), 'image' => url('/assets/images/deals/deal-1.jpg'), 'badge' => __('Special Deal')],
-            ['id' => 2, 'title' => __('Special Deal Akhir Tahun #2'), 'image' => url('/assets/images/deals/deal-2.jpg'), 'badge' => __('Special Deal')],
-            ['id' => 3, 'title' => __('Special Deal Akhir Tahun #3'), 'image' => url('/assets/images/deals/deal-3.jpg'), 'badge' => __('Special Deal')],
-            ['id' => 4, 'title' => __('Special Deal Akhir Tahun #4'), 'image' => url('/assets/images/deals/deal-4.jpg'), 'badge' => __('Special Deal')],
-            ['id' => 5, 'title' => __('Special Deal Akhir Tahun #5'), 'image' => url('/assets/images/deals/deal-5.jpg'), 'badge' => __('Special Deal')],
-            ['id' => 6, 'title' => __('Special Deal Akhir Tahun #6'), 'image' => url('/assets/images/deals/deal-6.jpg'), 'badge' => __('Special Deal')],
-            ['id' => 7, 'title' => __('Special Deal Akhir Tahun #7'), 'image' => url('/assets/images/deals/deal-7.jpg'), 'badge' => __('Special Deal')],
+            ['id' => 1, 'title' => __('Backsaver Vest & Skirt Apron'), 'image' => url('/assets/images/deals/deal-1.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+            ['id' => 2, 'title' => __('Dental Apron & Coat Apron'), 'image' => url('/assets/images/deals/deal-2.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+            ['id' => 3, 'title' => __('Fit Over & Front Side'), 'image' => url('/assets/images/deals/deal-3.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+            ['id' => 4, 'title' => __('Husk Gloves & Glove Mittens'), 'image' => url('/assets/images/deals/deal-4.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+            ['id' => 5, 'title' => __('Surgical Apron & Radiation Shields'), 'image' => url('/assets/images/deals/deal-5.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
+            ['id' => 6, 'title' => __('Vest-Skirt & Double Sided Apron'), 'image' => url('/assets/images/deals/deal-6.jpg?v=20261203'), 'badge' => __('Year-End Deal')],
         ];
     @endphp
 

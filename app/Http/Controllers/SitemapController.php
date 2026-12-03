@@ -106,6 +106,12 @@ class SitemapController extends Controller
                 'priority' => '0.7',
             ],
             [
+                'loc' => route('visilab.evaluasi-tld'),
+                'lastmod' => $lastmod,
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
+            ],
+            [
                 'loc' => route('visilab.ppr'),
                 'lastmod' => $lastmod,
                 'changefreq' => 'monthly',

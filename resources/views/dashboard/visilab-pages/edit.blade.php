@@ -75,7 +75,7 @@
             <x-dashboard.card>
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-6">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Introduction Section</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Penjelasan tentang layanan dengan 4 gambar ilustrasi</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Penjelasan tentang layanan dengan {{ $introImageLimit }} gambar ilustrasi</p>
                 </div>
 
                 <div class="space-y-6">
@@ -114,9 +114,9 @@
                         @enderror
                     </div>
 
-                    <!-- 4 Images -->
+                    <!-- Intro Images -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        @foreach($page->intro_images ?? [] as $index => $image)
+                        @foreach($introImages as $index => $image)
                             <div class="border border-slate-200 dark:border-slate-700 rounded-lg p-4 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <h3 class="font-medium text-slate-900 dark:text-white">Gambar {{ $index + 1 }}</h3>
