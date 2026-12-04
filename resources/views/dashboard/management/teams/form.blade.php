@@ -265,25 +265,31 @@
                         </a>
 
                         @if(isset($team))
-                            <form 
-                                action="{{ route('dashboard.teams.destroy', $team->encrypted_id) }}" 
-                                method="POST" 
-                                class="pt-3 border-t border-surface-200 dark:border-surface-700"
-                                onsubmit="return confirm('Apakah Anda yakin ingin menghapus anggota tim ini? Tindakan ini tidak dapat dibatalkan.')"
-                            >
-                                @csrf
-                                @method('DELETE')
-                                <x-dashboard.button type="submit" variant="danger" size="md" class="w-full justify-center">
+                            <div class="pt-3 border-t border-surface-200 dark:border-surface-700">
+                                <x-dashboard.button
+                                    type="button"
+                                    variant="danger"
+                                    size="md"
+                                    class="w-full justify-center"
+                                    onclick="if (confirm('Apakah Anda yakin ingin menghapus anggota tim ini? Tindakan ini tidak dapat dibatalkan.')) { document.getElementById('delete-team-form').submit(); }"
+                                >
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
                                     Hapus Anggota Tim
                                 </x-dashboard.button>
-                            </form>
+                            </div>
                         @endif
                     </div>
                 </x-dashboard.card>
             </div>
         </div>
     </form>
+
+    @if(isset($team))
+        <form id="delete-team-form" action="{{ route('dashboard.teams.destroy', $team->encrypted_id) }}" method="POST" class="hidden">
+            @csrf
+            @method('DELETE')
+        </form>
+    @endif
 </x-layouts.dashboard>

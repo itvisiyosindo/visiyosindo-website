@@ -216,10 +216,19 @@
                         @endforeach
                     </div>
                 @else
+                    @php
+                        // Match pixel-per-second marquee speed with Brand Kami (w-56 + gap-6 = 248px/item at 30s & 35s)
+                        $partnerTrackWidth = max(1, $partners->count()) * 248;
+                        $clientTrackWidth = max(1, $clients->count()) * 228;
+                    @endphp
                     <div class="space-y-5">
                         @for($row = 0; $row < 2; $row++)
                             @php
                                 $rowAnimation = $row % 2 === 0 ? 'animate-marquee-loop' : 'animate-marquee-loop-reverse';
+                                $baseBrandDuration = $row % 2 === 0 ? 30 : 35;
+                                $clientDuration = $partners->count() > 0
+                                    ? round(($clientTrackWidth / $partnerTrackWidth) * $baseBrandDuration, 2)
+                                    : max($baseBrandDuration, round($clients->count() * 2.5, 2));
                             @endphp
 
                             <div class="relative group overflow-hidden">
@@ -227,7 +236,8 @@
                                 <div class="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-slate-50 dark:from-slate-900 to-transparent z-10 pointer-events-none"></div>
 
                                 <div class="flex overflow-hidden">
-                                    <div class="flex w-max gap-4 lg:gap-5 py-1 {{ $rowAnimation }} group-hover:[animation-play-state:paused]">
+                                    <div class="flex w-max gap-4 lg:gap-5 py-1 {{ $rowAnimation }} group-hover:[animation-play-state:paused]"
+                                        style="animation-duration: {{ $clientDuration }}s;">
                                         @for($dup = 0; $dup < 2; $dup++)
                                             @foreach($clients as $client)
                             @if(stripos($client->name, 'jpi') !== false)
