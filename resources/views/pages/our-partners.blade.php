@@ -217,18 +217,16 @@
                     </div>
                 @else
                     @php
-                        // Match pixel-per-second marquee speed with Brand Kami (w-56 + gap-6 = 248px/item at 30s & 35s)
-                        $partnerTrackWidth = max(1, $partners->count()) * 248;
-                        $clientTrackWidth = max(1, $clients->count()) * 228;
+                        // Keep a calm, constant visual speed (~38px/s & ~32px/s) regardless of client count
+                        $clientCount = max(1, $clients->count());
                     @endphp
                     <div class="space-y-5">
                         @for($row = 0; $row < 2; $row++)
                             @php
                                 $rowAnimation = $row % 2 === 0 ? 'animate-marquee-loop' : 'animate-marquee-loop-reverse';
-                                $baseBrandDuration = $row % 2 === 0 ? 30 : 35;
-                                $clientDuration = $partners->count() > 0
-                                    ? round(($clientTrackWidth / $partnerTrackWidth) * $baseBrandDuration, 2)
-                                    : max($baseBrandDuration, round($clients->count() * 2.5, 2));
+                                $clientDuration = $row % 2 === 0
+                                    ? max(45, $clientCount * 6)
+                                    : max(52, $clientCount * 7);
                             @endphp
 
                             <div class="relative group overflow-hidden">
