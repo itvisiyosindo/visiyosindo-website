@@ -1304,7 +1304,7 @@
                         </div>
 
                         <!-- Minimalist Unified Stat Bar (No harsh borders, soft hairline dividers) -->
-                        <div class="vm-mini-stats">
+                        <div data-tour="overview-stats" class="vm-mini-stats">
                             <div class="vm-mini-stat">
                                 <span class="vm-mini-label">Status Kartu</span>
                                 <span class="vm-mini-val vm-mini-val-green font-display">
@@ -1326,7 +1326,7 @@
                     </div>
 
                     <!-- 2. Horizontal Spotlight Banner Carousel (Live Promo, Program & News) -->
-                    <div class="space-y-3" x-data="{
+                    <div data-tour="overview-banners" class="space-y-3" x-data="{
                         scroll(dir) {
                             $refs.bannerTrack.scrollBy({ left: dir * 340, behavior: 'smooth' });
                         }
@@ -1672,7 +1672,7 @@
                     </div>
 
                     <!-- Interactive Benefit Filter Bubbles -->
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div data-tour="benefits-filter" class="flex flex-wrap items-center gap-2">
                         <button type="button" @click="benefitFilter = 'all'"
                             :class="benefitFilter === 'all' ? 'vm-filter-bubble vm-filter-bubble-active' : 'vm-filter-bubble'">Semua Benefit (8)</button>
                         <button type="button" @click="benefitFilter = 'discount'"
@@ -2090,7 +2090,7 @@
                             <h2 class="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">Daftar Program</h2>
                             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Pilih program pelatihan maupun webinar Visi Academy yang tersedia atau segera hadir.</p>
                         </div>
-                        <div class="vb-filter-pills bg-slate-100 dark:bg-slate-800">
+                        <div data-tour="browse-filter" class="vb-filter-pills bg-slate-100 dark:bg-slate-800">
                             <button type="button" @click="programTypeFilter = 'all'"
                                 class="vb-filter-pill-btn transition-all"
                                 :class="programTypeFilter === 'all' ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400'">
@@ -2552,7 +2552,7 @@
                     <!-- Top 2-Column Banner: Saldo Box (Left) & Stats Box (Right) -->
                     <div class="vb-grid-12 gap-6">
                         <!-- Left: Saldo Komisi Afiliasimu Banner (Deep Blue Card dengan Koin Emas 3D) -->
-                        <div style="background: linear-gradient(135deg, #0c2a52 0%, #153e75 100%) !important; color: #ffffff !important; min-height: 220px;"
+                        <div data-tour="affiliate-balance" style="background: linear-gradient(135deg, #0c2a52 0%, #153e75 100%) !important; color: #ffffff !important; min-height: 220px;"
                             class="vb-banner-secondary vb-col-7 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col justify-between relative overflow-hidden">
                             <!-- Ambient Glows -->
                             <div class="absolute -right-6 -bottom-8 w-44 h-44 bg-blue-500/20 rounded-full blur-2xl pointer-events-none"></div>
@@ -3155,7 +3155,7 @@
 
                     <div class="vb-grid-12 gap-8">
                         <!-- Left Form: Data Diri Member -->
-                        <div class="vb-col-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+                        <div data-tour="profile-form" class="vb-col-7 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
                             <div>
                                 <h3 class="text-base font-display font-bold text-slate-900 dark:text-white">Data Diri Member</h3>
                                 <p class="text-xs text-slate-500 dark:text-slate-400">Pastikan nama lengkap sesuai kartu identitas karena digunakan pada cetak sertifikat resmi.</p>

@@ -1,4 +1,4 @@
-{{-- Interactive Game-Like Onboarding Tour for Visi Academy Member Portal --}}
+{{-- Interactive Game-Like Onboarding Tour for Visi Academy Member Portal (Detailed 14-Step Walkthrough) --}}
 <style>
     .vm-tour-spotlight {
         position: fixed;
@@ -18,7 +18,7 @@
     }
     @keyframes vmTourPulse {
         0% { transform: scale(1); opacity: 0.9; }
-        100% { transform: scale(1.08); opacity: 0; }
+        100% { transform: scale(1.06); opacity: 0; }
     }
     .vm-tour-badge-click {
         position: absolute;
@@ -28,7 +28,7 @@
         color: #071636;
         font-size: 10px;
         font-weight: 800;
-        padding: 3px 9px;
+        padding: 3px 10px;
         border-radius: 999px;
         box-shadow: 0 4px 12px rgba(240, 190, 74, 0.45);
         white-space: nowrap;
@@ -41,12 +41,8 @@
     .vm-tour-card {
         position: fixed;
         z-index: 9999;
-        width: min(360px, calc(100vw - 24px));
+        width: min(390px, calc(100vw - 24px));
         transition: top 0.3s cubic-bezier(.22,1,.36,1), left 0.3s cubic-bezier(.22,1,.36,1);
-    }
-    .vm-tour-target-active {
-        position: relative !important;
-        z-index: 9999 !important;
     }
 </style>
 
@@ -71,7 +67,7 @@
                     Selamat Datang di Visi Academy!
                 </h3>
                 <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Baru pertama kali masuk? Yuk ikuti tur singkat 1 menit — tinggal klik menu yang disorot untuk mengenal semua fitur akun member Anda.
+                    Ikuti panduan interaktif langkah demi langkah — tinggal klik area yang disorot untuk mempelajari cara daftar kelas, upload bukti bayar, unduh sertifikat, hingga klaim komisi referral.
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
@@ -111,15 +107,20 @@
                         :style="`width: ${((stepIndex + 1) / steps.length) * 100}%`"></div>
                 </div>
 
-                <div class="p-5 space-y-3.5">
+                <div class="p-5 space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-900 dark:bg-blue-950/60 dark:text-blue-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                            <span x-text="`Langkah ${stepIndex + 1} dari ${steps.length}`"></span>
-                        </span>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-blue-50 text-blue-900 dark:bg-blue-950/60 dark:text-blue-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                <span x-text="`Langkah ${stepIndex + 1} / ${steps.length}`"></span>
+                            </span>
+                            <span x-show="currentStep().category"
+                                class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+                                x-text="currentStep().category"></span>
+                        </div>
                         <button type="button" @click="finishTour(true)"
                             class="text-[11px] font-bold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer">
-                            Lewati Tur ✕
+                            Lewati ✕
                         </button>
                     </div>
 
@@ -127,6 +128,18 @@
                         <h4 class="text-base font-extrabold text-slate-900 dark:text-white mb-1" x-text="currentStep().title"></h4>
                         <p class="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed" x-text="currentStep().body"></p>
                     </div>
+
+                    <!-- Detailed Action Checklist -->
+                    <template x-if="currentStep().points && currentStep().points.length">
+                        <ul class="space-y-1.5 pt-0.5">
+                            <template x-for="(point, idx) in currentStep().points" :key="idx">
+                                <li class="flex items-start gap-2 text-[11.5px] text-slate-700 dark:text-slate-300 leading-snug">
+                                    <span class="shrink-0 mt-0.5 w-4 h-4 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-[10px] font-black">✓</span>
+                                    <span x-text="point"></span>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
 
                     <div x-show="currentStep().tip"
                         class="flex items-start gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/50 text-[11px] text-amber-900 dark:text-amber-200">
@@ -175,82 +188,217 @@ function visiMemberTour() {
                 selector: '[data-tour="nav-overview"]',
                 tab: 'overview',
                 needsSidebar: true,
+                clickAdvances: true,
+                category: 'Beranda',
                 actionHint: 'Klik menu ini',
-                title: '1. Beranda & Kartu Member Digital',
-                body: 'Di sini Anda bisa melihat ringkasan status keanggotaan aktif serta Kartu Member Digital resmi Visi Academy (bisa diklik untuk melihat sisi depan & belakang).',
+                title: 'Beranda Member',
+                body: 'Ini adalah halaman utama akun Anda setiap kali selesai login ke Portal Member Visi Academy.',
+                points: [
+                    'Melihat status keanggotaan & nomor ID Kartu Member Anda',
+                    'Akses cepat ke Kartu Member Digital, Benefit, dan Promo aktif'
+                ],
                 tip: 'Klik tombol "Beranda Member" yang disorot atau tekan Lanjut.'
+            },
+            {
+                selector: '[data-tour="overview-stats"]',
+                tab: 'overview',
+                needsSidebar: false,
+                clickAdvances: false,
+                category: 'Beranda',
+                actionHint: 'Area Ringkasan',
+                title: 'Status Kartu & Fasilitas Member',
+                body: 'Bar ringkasan ini menampilkan masa berlaku kartu member, poin reward, dan jumlah fasilitas eksklusif yang aktif di akun Anda.',
+                points: [
+                    'Status "Aktif" menandakan seluruh diskon member siap digunakan',
+                    'Klik "8 Fasilitas ›" kapan saja untuk langsung melihat semua benefit'
+                ],
+                tip: 'Klik tombol "Kartu Member" di kanan atas kartu ini untuk membuka Kartu Digital.'
+            },
+            {
+                selector: '[data-tour="overview-banners"]',
+                tab: 'overview',
+                needsSidebar: false,
+                clickAdvances: false,
+                category: 'Beranda',
+                actionHint: 'Bisa digeser',
+                title: 'Sorotan Promo, Program & Berita',
+                body: 'Bagian ini selalu diperbarui otomatis dengan jadwal pelatihan terbaru, promo diskon, dan pengumuman penting dari Visi Academy.',
+                points: [
+                    'Geser kartu ke kiri/kanan (atau klik panah) untuk melihat promo lain',
+                    'Klik kartu mana saja untuk langsung membuka detail program atau promo'
+                ],
+                tip: 'Cek bagian ini secara berkala agar tidak ketinggalan kuota early bird!'
             },
             {
                 selector: '[data-tour="nav-benefits"]',
                 tab: 'benefits',
                 needsSidebar: true,
+                clickAdvances: true,
+                category: 'Benefit',
                 actionHint: 'Coba klik!',
-                title: '2. Benefit & Promo Member',
-                body: 'Temukan seluruh keuntungan eksklusif member di sini: diskon webinar SKP, potongan pelatihan PPR, diskon Training Center, hingga program referral.',
-                tip: 'Klik menu "Benefit & Promo" untuk melihat daftar benefit Anda.'
+                title: 'Menu Benefit & Promo Member',
+                body: 'Sekarang kita buka menu Benefit & Promo untuk melihat seluruh hak istimewa anggota Visi Academy.',
+                points: [
+                    'Diskon Webinar SKP 10%, Pelatihan PPR 10%, dan Training Center 20%',
+                    'Akses sesi konsultasi gratis & reward referral hingga 10%'
+                ],
+                tip: 'Klik menu "Benefit & Promo" yang disorot untuk melanjutkan.'
+            },
+            {
+                selector: '[data-tour="benefits-filter"]',
+                tab: 'benefits',
+                needsSidebar: false,
+                clickAdvances: false,
+                category: 'Benefit',
+                actionHint: 'Filter kategori',
+                title: 'Cara Memilah & Klaim Benefit',
+                body: 'Gunakan tombol filter ini untuk menyaring benefit sesuai kebutuhan: Diskon Program, Gratis & Akses Awal, atau Referal & Fee.',
+                points: [
+                    'Klik kartu benefit untuk melihat syarat atau langsung klaim via WhatsApp/katalog',
+                    'Tunjukkan Nomor Kartu Member Anda saat mendaftar layanan offline/Training Center'
+                ],
+                tip: 'Semua diskon program online otomatis berlaku saat Anda mendaftar dari akun ini.'
             },
             {
                 selector: '[data-tour="nav-browse"]',
                 tab: 'browse',
                 needsSidebar: true,
+                clickAdvances: true,
+                category: 'Pendaftaran',
                 actionHint: 'Coba klik!',
-                title: '3. Katalog Pelatihan & Webinar',
-                body: 'Jelajahi jadwal pelatihan dan webinar terbaru Visi Academy. Klik "Daftar" pada kelas pilihan Anda, masukkan kode referral jika ada, lalu lanjut ke pembayaran.',
-                tip: 'Klik menu "Pelatihan & Webinar" untuk membuka katalog program.'
+                title: 'Katalog Pelatihan & Webinar',
+                body: 'Ingin mendaftar pelatihan PPR atau webinar ber-SKP? Semua program yang sedang buka pendaftaran tersedia di menu ini.',
+                points: [
+                    'Menampilkan jadwal, biaya, narasumber, dan sisa kuota tiap program',
+                    'Proses daftar cepat langsung dari akun tanpa isi ulang data diri'
+                ],
+                tip: 'Klik menu "Pelatihan & Webinar" untuk melihat cara mendaftar kelas.'
+            },
+            {
+                selector: '[data-tour="browse-filter"]',
+                tab: 'browse',
+                needsSidebar: false,
+                clickAdvances: false,
+                category: 'Pendaftaran',
+                actionHint: 'Pilih kategori',
+                title: 'Alur Daftar Kelas & Kode Referral',
+                body: 'Filter antara Pelatihan atau Webinar, lalu klik tombol Daftar pada kelas yang diinginkan.',
+                points: [
+                    'Di halaman checkout, masukkan Kode Referral rekan (jika ada) untuk potongan tambahan',
+                    'Setelah klik konfirmasi daftar, tagihan otomatis masuk ke menu Tagihan & Invoice',
+                    'Lakukan transfer & unggah bukti bayar agar akun Anda diverifikasi admin'
+                ],
+                tip: 'Anda bisa mendaftar lebih dari satu program sekaligus dari katalog ini.'
             },
             {
                 selector: '[data-tour="nav-classes"]',
                 tab: 'classes',
                 needsSidebar: true,
+                clickAdvances: true,
+                category: 'Belajar',
                 actionHint: 'Coba klik!',
-                title: '4. Program Diikuti (Ruang Kelas)',
-                body: 'Semua pelatihan & webinar yang sudah Anda daftarkan muncul di sini. Setelah pembayaran terverifikasi, Anda bisa masuk Ruang Kelas dan mengunduh materi.',
-                tip: 'Klik menu "Program Diikuti" untuk melihat kelas Anda.'
+                title: 'Program Diikuti & Ruang Kelas',
+                body: 'Semua pelatihan dan webinar yang sudah Anda daftarkan akan terkumpul rapi di menu Program Diikuti.',
+                points: [
+                    'Pantau status pendaftaran: Menunggu Pembayaran → Verifikasi → Aktif',
+                    'Setelah status Aktif, klik "Masuk Ruang Kelas" untuk akses link Zoom/materi',
+                    'Unduh modul PDF, jadwal, dan rekaman langsung dari dalam Ruang Kelas'
+                ],
+                tip: 'Klik menu "Program Diikuti" untuk melihat daftar kelas Anda.'
             },
             {
                 selector: '[data-tour="nav-history"]',
                 tab: 'history',
                 needsSidebar: true,
+                clickAdvances: true,
+                category: 'Sertifikat',
                 actionHint: 'Coba klik!',
-                title: '5. E-Sertifikat & Riwayat Belajar',
-                body: 'Setelah menyelesaikan pelatihan, sertifikat PDF resmi Visi Academy bisa langsung dilihat dan diunduh kapan saja melalui menu ini.',
-                tip: 'Sertifikat dilengkapi kode verifikasi resmi yang bisa dicek publik.'
+                title: 'E-Sertifikat & Riwayat Belajar',
+                body: 'Seluruh arsip pelatihan yang telah selesai beserta e-Sertifikat PDF resmi tersimpan permanen di sini.',
+                points: [
+                    'Klik "Unduh Sertifikat PDF" atau "Lihat Sertifikat" untuk menyimpan file resmi',
+                    'Setiap sertifikat memiliki kode QR/kode unik yang bisa diverifikasi secara publik',
+                    'Arsip tidak akan hilang meskipun Anda ganti perangkat'
+                ],
+                tip: 'Sertifikat muncul otomatis begitu diterbitkan oleh Admin Visi Academy.'
             },
             {
                 selector: '[data-tour="nav-invoices"]',
                 tab: 'invoices',
                 needsSidebar: true,
+                clickAdvances: true,
+                category: 'Pembayaran',
                 actionHint: 'Coba klik!',
-                title: '6. Tagihan & Upload Bukti Transfer',
-                body: 'Pantau status pembayaran pendaftaran Anda di sini. Jika masih menunggu pembayaran, klik tombol unggah bukti transfer agar segera diverifikasi admin.',
-                tip: 'Nomor rekening resmi Visi Academy tercantum langsung di modal upload.'
+                title: 'Tagihan, Invoice & Upload Bukti Bayar',
+                body: 'Menu ini menampilkan seluruh riwayat tagihan pendaftaran Anda beserta status lunas/belum bayar.',
+                points: [
+                    'Klik "Upload Bukti Pembayaran" pada tagihan yang belum dibayar',
+                    'Nomor rekening resmi Visi Academy tampil langsung di popup upload',
+                    'Unggah foto/PDF struk transfer (maks. 5 MB), lalu tunggu verifikasi admin',
+                    'Invoice lunas bisa dilihat/dicetak kapan saja sebagai bukti administrasi instansi'
+                ],
+                tip: 'Badge angka kuning di menu ini menandakan jumlah tagihan yang masih perlu dibayar.'
             },
             {
                 selector: '[data-tour="nav-affiliate"]',
                 tab: 'affiliate',
                 needsSidebar: true,
+                clickAdvances: true,
+                category: 'Komisi',
                 actionHint: 'Coba klik!',
-                title: '7. Rekomendasi & Kemitraan (Referral)',
-                body: 'Bagikan kode atau tautan referral pribadi Anda kepada rekan. Setiap pendaftaran yang memakai kode Anda menghasilkan saldo komisi yang bisa dicairkan.',
-                tip: 'Anda sudah otomatis memiliki kode referral aktif — tinggal salin & bagikan!'
+                title: 'Rekomendasi & Kemitraan (Referral)',
+                body: 'Dapatkan penghasilan tambahan dengan mengajak rekan kerja, dokter, radiografer, atau instansi bergabung di Visi Academy.',
+                points: [
+                    'Akun Anda otomatis memiliki Kode Referral pribadi (format VISI-XXXXX)',
+                    'Anda juga bisa membuat kode custom sendiri yang mudah diingat'
+                ],
+                tip: 'Klik menu "Rekomendasi & Kemitraan" untuk melihat saldo & cara tarik komisi.'
+            },
+            {
+                selector: '[data-tour="affiliate-balance"]',
+                tab: 'affiliate',
+                needsSidebar: false,
+                clickAdvances: false,
+                category: 'Komisi',
+                actionHint: 'Saldo & Pencairan',
+                title: 'Cara Kerja Komisi & Tarik Saldo',
+                body: 'Setiap kali rekan mendaftar memakai kode/link referral Anda dan pembayarannya terverifikasi, komisi otomatis masuk ke saldo ini.',
+                points: [
+                    'Salin Kode atau Link Referral di bagian bawah halaman ini lalu bagikan ke WA/medsos',
+                    'Setelah saldo mencapai batas minimal pencairan, klik tombol "Tarik Komisi"',
+                    'Isi nomor rekening/e-wallet tujuan — admin akan memproses transfer ke rekening Anda'
+                ],
+                tip: 'Rekan yang memakai kode Anda juga ikut mendapat potongan harga khusus!'
             },
             {
                 selector: '[data-tour="nav-profile"]',
                 tab: 'profile',
                 needsSidebar: true,
+                clickAdvances: true,
+                category: 'Akun',
                 actionHint: 'Coba klik!',
-                title: '8. Profil & Keamanan Akun',
-                body: 'Perbarui nama lengkap (yang tercetak di sertifikat & kartu member), asal instansi/rumah sakit, nomor WhatsApp, atau ubah password akun Anda di sini.',
-                tip: 'Pastikan ejaan nama sudah benar sebelum mengikuti pelatihan bersertifikat.'
+                title: 'Profil, Kartu Member & Ganti Password',
+                body: 'Di menu Profil & Akun Anda bisa melihat Kartu Member Digital (depan/belakang) serta mengatur seluruh informasi pribadi dan keamanan akun.',
+                points: [
+                    'Pastikan nama lengkap & gelar sudah sesuai sebelum ikut kelas bersertifikat',
+                    'Ubah password secara berkala melalui form Keamanan Akun di sisi kanan'
+                ],
+                tip: 'Klik menu "Profil & Akun" untuk melihat form data diri Anda.'
             },
             {
-                selector: '[data-tour="nav-whatsapp"]',
-                tab: 'overview',
-                needsSidebar: true,
-                actionHint: 'Butuh bantuan?',
-                title: '9. Konsultasi Admin & Ulangi Panduan',
-                body: 'Punya pertanyaan seputar pendaftaran, pembayaran, atau benefit member? Klik tombol WhatsApp ini untuk langsung terhubung dengan Admin Visi Academy.',
-                tip: 'Anda bisa memutar ulang tutorial ini kapan saja lewat tombol "Panduan" di pojok kanan atas.'
+                selector: '[data-tour="profile-form"]',
+                tab: 'profile',
+                needsSidebar: false,
+                clickAdvances: false,
+                category: 'Selesai',
+                actionHint: 'Lengkapi data',
+                title: 'Lengkapi Data Diri & Selesai!',
+                body: 'Lengkapi Nomor WhatsApp aktif, Asal Instansi/RS, Profesi, dan Alamat Domisili lalu klik Simpan. Jika butuh bantuan, klik tombol "Konsultasi Member (WhatsApp)" di kiri bawah.',
+                points: [
+                    'Nama lengkap di sini otomatis dipakai untuk cetak e-Sertifikat & Kartu Member',
+                    'Klik tombol "Panduan" di pojok kanan atas kapan saja untuk mengulang tutorial ini'
+                ],
+                tip: 'Selamat! Anda sudah menguasai seluruh fitur Portal Member Visi Academy.'
             }
         ],
 
@@ -286,66 +434,100 @@ function visiMemberTour() {
         applyStep() {
             this.clearTargetHighlight();
             const step = this.currentStep();
-
-            // Open mobile drawer when targeting sidebar items on small screens
             const isMobile = window.innerWidth < 1024;
-            if (step.needsSidebar && isMobile) {
-                this.$root && Alpine.$data(document.body) && (Alpine.$data(document.body).mobileSidebarOpen = true);
-            }
+            const bodyData = Alpine.$data(document.body);
 
-            // Switch to the step's tab so user immediately sees what's inside
-            if (step.tab && Alpine.$data(document.body)) {
-                const bodyData = Alpine.$data(document.body);
+            // Switch tab first so target elements in main content are rendered
+            if (step.tab && bodyData) {
                 bodyData.currentTab = step.tab;
                 window.location.hash = step.tab;
             }
 
+            // On mobile, open sidebar drawer only when highlighting sidebar menus; close it for main content steps
+            if (isMobile && bodyData) {
+                bodyData.mobileSidebarOpen = !!step.needsSidebar;
+            }
+
             setTimeout(() => {
                 const el = document.querySelector(step.selector);
-                if (!el) return;
+                if (!el) {
+                    // Fallback gracefully if an optional block isn't present
+                    this.positionFallback();
+                    return;
+                }
 
-                el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                el.classList.add('vm-tour-target-active');
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 this.activeEl = el;
 
-                // Game-like interaction: clicking the highlighted menu advances the tour
-                this.clickHandler = () => {
-                    if (!this.tourActive) return;
-                    if (step.selector === '[data-tour="nav-whatsapp"]') return;
-                    setTimeout(() => this.nextStep(), 220);
-                };
-                el.addEventListener('click', this.clickHandler, { once: true });
+                if (step.clickAdvances) {
+                    this.clickHandler = () => {
+                        if (!this.tourActive) return;
+                        setTimeout(() => this.nextStep(), 220);
+                    };
+                    el.addEventListener('click', this.clickHandler, { once: true });
+                }
 
-                this.positionSpotlight();
-            }, isMobile ? 280 : 120);
+                setTimeout(() => this.positionSpotlight(), 160);
+            }, isMobile ? 300 : 140);
+        },
+
+        positionFallback() {
+            this.rect = { top: -100, left: -100, width: 0, height: 0 };
+            this.cardStyle = 'top: 50%; left: 50%; transform: translate(-50%, -50%);';
         },
 
         positionSpotlight() {
             if (!this.tourActive || !this.activeEl) return;
             const r = this.activeEl.getBoundingClientRect();
             const pad = 6;
-
-            this.rect = {
-                top: Math.max(4, r.top - pad),
-                left: Math.max(4, r.left - pad),
-                width: r.width + pad * 2,
-                height: r.height + pad * 2
-            };
-
             const vw = window.innerWidth;
             const vh = window.innerHeight;
-            const cardW = Math.min(360, vw - 24);
-            const cardH = 265;
 
-            if (vw >= 1024) {
-                // Place cleanly to the right of the sidebar item
-                let left = r.right + 22;
-                if (left + cardW > vw - 16) left = Math.max(16, r.left - cardW - 22);
-                let top = Math.min(Math.max(16, r.top - 16), vh - cardH - 16);
-                this.cardStyle = `top:${top}px; left:${left}px;`;
+            // Clamp spotlight height so tall cards stay cleanly visible within viewport
+            const top = Math.max(8, r.top - pad);
+            const left = Math.max(8, r.left - pad);
+            const width = Math.min(r.width + pad * 2, vw - left - 8);
+            const height = Math.min(r.height + pad * 2, vh - top - 8);
+
+            this.rect = { top, left, width, height };
+
+            const cardW = Math.min(390, vw - 24);
+            const cardH = 320;
+            const step = this.currentStep();
+
+            if (vw < 1024) {
+                // On mobile: dock card at bottom (or top if spotlight is near bottom)
+                if (top > vh * 0.52) {
+                    this.cardStyle = 'top: 14px; left: 50%; transform: translateX(-50%);';
+                } else {
+                    this.cardStyle = 'bottom: 14px; left: 50%; transform: translateX(-50%);';
+                }
+                return;
+            }
+
+            // Desktop smart positioning: right of sidebar, or below/above/side for content targets
+            if (step.needsSidebar) {
+                let cLeft = left + width + 22;
+                let cTop = Math.min(Math.max(16, top - 16), vh - cardH - 16);
+                this.cardStyle = `top:${cTop}px; left:${cLeft}px;`;
             } else {
-                // On mobile, dock card cleanly at bottom so sidebar stays visible above
-                this.cardStyle = `bottom: 14px; left: 50%; transform: translateX(-50%);`;
+                const spaceBelow = vh - (top + height);
+                const spaceAbove = top;
+                const spaceRight = vw - (left + width);
+
+                if (spaceBelow >= cardH + 24) {
+                    const cLeft = Math.min(Math.max(16, left), vw - cardW - 16);
+                    this.cardStyle = `top:${top + height + 16}px; left:${cLeft}px;`;
+                } else if (spaceAbove >= cardH + 24) {
+                    const cLeft = Math.min(Math.max(16, left), vw - cardW - 16);
+                    this.cardStyle = `top:${Math.max(16, top - cardH - 16)}px; left:${cLeft}px;`;
+                } else if (spaceRight >= cardW + 24) {
+                    const cTop = Math.min(Math.max(16, top), vh - cardH - 16);
+                    this.cardStyle = `top:${cTop}px; left:${left + width + 18}px;`;
+                } else {
+                    // Anchor neatly at bottom-right so user can still read highlighted block
+                    this.cardStyle = `bottom: 20px; right: 20px;`;
+                }
             }
         },
 
@@ -356,7 +538,11 @@ function visiMemberTour() {
                 && e.clientY <= this.rect.top + this.rect.height;
 
             if (inSpotlight && this.activeEl) {
-                this.activeEl.click();
+                if (this.currentStep().clickAdvances) {
+                    this.activeEl.click();
+                } else {
+                    this.nextStep();
+                }
             } else {
                 this.nudgeTarget();
             }
@@ -365,7 +551,7 @@ function visiMemberTour() {
         nudgeTarget() {
             if (!this.activeEl) return;
             this.activeEl.animate(
-                [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }],
+                [{ transform: 'scale(1)' }, { transform: 'scale(1.02)' }, { transform: 'scale(1)' }],
                 { duration: 280 }
             );
         },
@@ -388,7 +574,6 @@ function visiMemberTour() {
 
         clearTargetHighlight() {
             if (this.activeEl) {
-                this.activeEl.classList.remove('vm-tour-target-active');
                 if (this.clickHandler) {
                     this.activeEl.removeEventListener('click', this.clickHandler);
                 }
