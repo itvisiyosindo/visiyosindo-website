@@ -43,7 +43,7 @@ class SgmPageController extends Controller
                 'benefits' => [],
                 'cta_title' => 'Tertarik Bekerja Sama?',
                 'cta_subtitle' => 'Hubungi kami sekarang',
-                'whatsapp_number' => '6281234567890',
+                'whatsapp_number' => '6281386997580',
             ]);
         }
         
