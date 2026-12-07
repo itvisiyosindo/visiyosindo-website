@@ -339,9 +339,47 @@
         </div>
     </section>
 
-    {{-- Location & Contact Section --}}
-    <section class="py-20 lg:py-24 bg-white dark:bg-slate-900 relative overflow-hidden">
-        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    {{-- Location & Contact Section (scoped CSS so no Tailwind rebuild is needed) --}}
+    <style>
+        .sgm-loc-section { padding: 5rem 0; background: #ffffff; }
+        html.dark .sgm-loc-section { background: #0f172a; }
+        .sgm-loc-wrap { max-width: 80rem; margin: 0 auto; padding: 0 1rem; }
+        @media (min-width: 640px) { .sgm-loc-wrap { padding: 0 1.5rem; } }
+        @media (min-width: 1024px) { .sgm-loc-wrap { padding: 0 2rem; } }
+        .sgm-loc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: stretch; }
+        @media (min-width: 1024px) { .sgm-loc-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+        .sgm-loc-card {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1.5rem; padding: 2rem;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;
+        }
+        html.dark .sgm-loc-card { background: rgba(30, 41, 59, 0.75); border-color: #334155; }
+        .sgm-loc-map {
+            border-radius: 1.5rem; overflow: hidden; border: 1px solid #e2e8f0;
+            box-shadow: 0 14px 32px -16px rgba(15, 23, 42, .18); min-height: 360px; background: #e2e8f0;
+        }
+        html.dark .sgm-loc-map { border-color: #334155; background: #1e293b; }
+        .sgm-loc-map iframe { width: 100%; height: 100%; min-height: 360px; border: 0; display: block; }
+        .sgm-loc-actions { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; }
+        html.dark .sgm-loc-actions { border-top-color: #334155; }
+        @media (min-width: 640px) { .sgm-loc-actions { flex-direction: row; } }
+        .sgm-loc-btn-primary {
+            flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.75rem 1.25rem; border-radius: 0.75rem; background: #059669; color: #ffffff;
+            font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: background 0.2s ease;
+        }
+        .sgm-loc-btn-primary:hover { background: #047857; }
+        .sgm-loc-btn-secondary {
+            flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.75rem 1.25rem; border-radius: 0.75rem; background: #ffffff; color: #047857;
+            border: 1px solid #a7f3d0; font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: background 0.2s ease;
+        }
+        .sgm-loc-btn-secondary:hover { background: #ecfdf5; }
+        html.dark .sgm-loc-btn-secondary { background: #0f172a; color: #6ee7b7; border-color: #065f46; }
+        html.dark .sgm-loc-btn-secondary:hover { background: #1e293b; }
+    </style>
+
+    <section class="sgm-loc-section relative overflow-hidden">
+        <div class="sgm-loc-wrap relative z-10">
             <div class="text-center mb-12">
                 <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-sm font-semibold mb-4">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -355,9 +393,9 @@
                 </h2>
             </div>
 
-            <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+            <div class="sgm-loc-grid">
                 <!-- Address & Contact Card -->
-                <div class="lg:col-span-5 bg-slate-50 dark:bg-slate-800/70 rounded-3xl p-7 sm:p-8 border border-slate-200 dark:border-slate-700 flex flex-col justify-between gap-6">
+                <div class="sgm-loc-card">
                     <div class="space-y-6">
                         <div class="flex items-start gap-4">
                             <div class="shrink-0 w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -366,7 +404,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                 </svg>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Manufacture SGM - Yogyakarta</h3>
                                 <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                                     Jl. Sampaan - Berbah, RT.07/RW.16, Kuton, Tegaltirto, Kec. Berbah, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55573
@@ -380,7 +418,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                                 </svg>
                             </div>
-                            <div>
+                            <div class="min-w-0">
                                 <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">{{ __('Kontak Admin SGM') }}</h3>
                                 <a href="https://wa.me/6281386997580" target="_blank" rel="noopener noreferrer"
                                     class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
@@ -390,28 +428,24 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-slate-200 dark:border-slate-700">
-                        <a href="https://share.google/lLGIaQACT9AowdXaZ" target="_blank" rel="noopener noreferrer"
-                            class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
+                    <div class="sgm-loc-actions">
+                        <a href="https://share.google/lLGIaQACT9AowdXaZ" target="_blank" rel="noopener noreferrer" class="sgm-loc-btn-primary">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             {{ __('Buka di Google Maps') }}
                         </a>
-                        <a href="https://wa.me/6281386997580" target="_blank" rel="noopener noreferrer"
-                            class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-700 text-sm font-semibold transition-colors">
+                        <a href="https://wa.me/6281386997580" target="_blank" rel="noopener noreferrer" class="sgm-loc-btn-secondary">
                             WhatsApp Admin SGM
                         </a>
                     </div>
                 </div>
 
                 <!-- Google Maps Embed -->
-                <div class="lg:col-span-7 rounded-3xl overflow-hidden shadow-lg border border-slate-200 dark:border-slate-700 min-h-[340px] bg-slate-100 dark:bg-slate-800">
+                <div class="sgm-loc-map">
                     <iframe
                         src="https://maps.google.com/maps?q=Jl.%20Sampaan%20-%20Berbah%2C%20RT.07%2FRW.16%2C%20Kuton%2C%20Tegaltirto%2C%20Kec.%20Berbah%2C%20Kabupaten%20Sleman%2C%20Daerah%20Istimewa%20Yogyakarta%2055573&z=16&output=embed"
-                        class="w-full h-full min-h-[340px]"
-                        style="border:0;"
                         allowfullscreen=""
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade"
