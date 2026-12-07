@@ -389,7 +389,7 @@
                     {{ __('Lokasi & Kontak SGM') }}
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
-                    Manufacture <span class="text-emerald-600 dark:text-emerald-400">SGM - Yogyakarta</span>
+                    SGM <span class="text-emerald-600 dark:text-emerald-400">Manufacture Office</span>
                 </h2>
             </div>
 
@@ -405,7 +405,7 @@
                                 </svg>
                             </div>
                             <div class="min-w-0">
-                                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">Manufacture SGM - Yogyakarta</h3>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">SGM Manufacture Office</h3>
                                 <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                                     Jl. Sampaan - Berbah, RT.07/RW.16, Kuton, Tegaltirto, Kec. Berbah, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55573
                                 </p>
@@ -423,6 +423,21 @@
                                 <a href="https://wa.me/6281386997580" target="_blank" rel="noopener noreferrer"
                                     class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
                                     +62 813-8699-7580 (Admin SGM)
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="flex items-start gap-4">
+                            <div class="shrink-0 w-12 h-12 rounded-2xl bg-cyan-100 dark:bg-cyan-900/40 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">{{ __('Email') }}</h3>
+                                <a href="mailto:admin@visiyosindo.com"
+                                    class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
+                                    admin@visiyosindo.com
                                 </a>
                             </div>
                         </div>
