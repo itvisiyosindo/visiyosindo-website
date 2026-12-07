@@ -64,7 +64,7 @@
                         {{ __('Informasi Kontak') }}
                     </h2>
                     <p class="text-lg text-slate-600 dark:text-slate-400 mb-10">
-                        {{ __('Jangan ragu untuk menghubungi kami. Tim kami siap membantu menjawab semua pertanyaan Anda.') }}
+                        {{ __('Penghubung resmi antara tim business marketing dan manufaktur, kami siap membantu Anda terkait informasi spesifikasi teknis, ketersediaan produk, maupun kebutuhan pengadaan fasilitas kesehatan.') }}
                     </p>
 
                     <!-- Contact Cards (synced with OfficeLocation from Dashboard -> Alamat Kantor) -->
