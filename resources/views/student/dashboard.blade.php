@@ -991,7 +991,7 @@
                 </div>
 
                 <!-- 1. Beranda Member -->
-                <button type="button" @click="setTab('overview')"
+                <button type="button" data-tour="nav-overview" @click="setTab('overview')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"
                     :class="currentTab === 'overview'
                         ? 'vb-active-tab font-black shadow-md'
@@ -1011,7 +1011,7 @@
                 </button>
 
                 <!-- 2. Benefit & Promo (Loyalty Discovery) -->
-                <button type="button" @click="setTab('benefits')"
+                <button type="button" data-tour="nav-benefits" @click="setTab('benefits')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"
                     :class="currentTab === 'benefits'
                         ? 'vb-active-tab font-black shadow-md'
@@ -1030,7 +1030,7 @@
                 </button>
 
                 <!-- 3. Pelatihan & Webinar -->
-                <button type="button" @click="setTab('browse')"
+                <button type="button" data-tour="nav-browse" @click="setTab('browse')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"
                     :class="currentTab === 'browse'
                         ? 'vb-active-tab font-black shadow-md'
@@ -1054,7 +1054,7 @@
                 </div>
 
                 <!-- 4. Program Saya -->
-                <button type="button" @click="setTab('classes')"
+                <button type="button" data-tour="nav-classes" @click="setTab('classes')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"
                     :class="currentTab === 'classes'
                         ? 'vb-active-tab font-black shadow-md'
@@ -1079,7 +1079,7 @@
                 </button>
 
                 <!-- 5. E-Sertifikat -->
-                <button type="button" @click="setTab('history')"
+                <button type="button" data-tour="nav-history" @click="setTab('history')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"
                     :class="currentTab === 'history'
                         ? 'vb-active-tab font-black shadow-md'
@@ -1104,7 +1104,7 @@
                 </button>
 
                 <!-- 6. Invoice -->
-                <button type="button" @click="setTab('invoices')"
+                <button type="button" data-tour="nav-invoices" @click="setTab('invoices')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"
                     :class="currentTab === 'invoices'
                         ? 'vb-active-tab font-black shadow-md'
@@ -1136,7 +1136,7 @@
                 </div>
 
                 <!-- 7. Rekomendasi & Kemitraan (Natural discovery) -->
-                <button type="button" @click="setTab('affiliate')"
+                <button type="button" data-tour="nav-affiliate" @click="setTab('affiliate')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"
                     :class="currentTab === 'affiliate'
                         ? 'vb-active-tab font-black shadow-md'
@@ -1155,7 +1155,7 @@
                 </button>
 
                 <!-- 8. Profil dan Akun -->
-                <button type="button" @click="setTab('profile')"
+                <button type="button" data-tour="nav-profile" @click="setTab('profile')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"
                     :class="currentTab === 'profile'
                         ? 'vb-active-tab font-black shadow-md'
@@ -1177,7 +1177,7 @@
             <!-- Bottom Section: Member Help Card & User Profile / Logout -->
             <div class="p-4 space-y-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
                 <!-- Help WhatsApp Pill -->
-                <a href="https://wa.me/{{ $adminWhatsApp }}?text={{ rawurlencode('Halo Admin Visi Academy, saya Member (' . $memberCardId . ' - ' . $user->name . ') ingin konsultasi mengenai layanan & benefit member.') }}"
+                <a data-tour="nav-whatsapp" href="https://wa.me/{{ $adminWhatsApp }}?text={{ rawurlencode('Halo Admin Visi Academy, saya Member (' . $memberCardId . ' - ' . $user->name . ') ingin konsultasi mengenai layanan & benefit member.') }}"
                     target="_blank" rel="noopener noreferrer"
                     class="flex items-center gap-2.5 px-3 py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/40 text-emerald-900 dark:text-emerald-200 text-xs font-bold transition-all group shadow-2xs">
                     <div class="w-6 h-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
@@ -1248,6 +1248,14 @@
 
                 <!-- Right Quick Header Actions -->
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <button type="button" @click="$dispatch('start-member-tour')" title="Mulai Panduan Interaktif"
+                        class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-bold text-blue-900 dark:text-amber-300 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/60 border border-blue-200/70 dark:border-blue-800 rounded-lg transition-colors cursor-pointer whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Panduan</span>
+                    </button>
+
                     <a href="/" target="_blank" title="Website Utama"
                         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                         <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -3616,6 +3624,8 @@
             </form>
         </div>
     </div>
+
+    @include('student.partials.member-tour')
 
 </body>
 </html>
