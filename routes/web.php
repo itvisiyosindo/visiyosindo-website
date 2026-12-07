@@ -652,7 +652,14 @@ Route::get('/events', fn () => redirect()->route('news', ['category' => \App\Mod
 Route::get('/acara', fn () => redirect()->route('news', ['category' => \App\Models\NewsPost::EVENT_CATEGORY]));
 
 Route::get('/contact', function () {
-    return view('pages.contact');
+    $offices = \App\Models\OfficeLocation::where('is_active', true)
+        ->orderBy('display_order')
+        ->get();
+
+    // Primary office for Contact Info & Map (matches first office on Home / Headquarter)
+    $primaryOffice = $offices->first();
+
+    return view('pages.contact', compact('offices', 'primaryOffice'));
 })->name('contact');
 
 Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'submit'])->name('contact.submit');

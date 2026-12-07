@@ -85,6 +85,7 @@
             .vo-section { padding: 7rem 0; }
             .vo-container { padding: 0 2rem; }
             .vo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.75rem; }
+            .vo-grid.vo-grid-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .vo-card { padding: 2.25rem 2rem; }
         }
     </style>
@@ -98,7 +99,7 @@
             </div>
 
             {{-- Office Cards (hooks: data-gsap-stagger, data-gsap-item) --}}
-            <div class="vo-grid" data-gsap-stagger="scale">
+            <div class="vo-grid {{ $offices->count() === 4 ? 'vo-grid-even' : '' }}" data-gsap-stagger="scale">
                 @forelse($offices as $index => $office)
                     <div data-gsap-item style="display:flex; height:100%;">
                         <div class="vo-card" style="width:100%;">

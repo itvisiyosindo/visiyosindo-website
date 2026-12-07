@@ -67,7 +67,23 @@
                         {{ __('Jangan ragu untuk menghubungi kami. Tim kami siap membantu menjawab semua pertanyaan Anda.') }}
                     </p>
 
-                    <!-- Contact Cards -->
+                    <!-- Contact Cards (synced with OfficeLocation from Dashboard -> Alamat Kantor) -->
+                    @php
+                        $contactOffice = $primaryOffice ?? null;
+                        $contactPhoneRaw = $contactOffice?->phone ?: '+62 812 6145 7547 / +62 21-3005-3504';
+                        $contactPhones = collect(explode('/', $contactPhoneRaw))
+                            ->map(fn ($p) => trim($p))
+                            ->filter()
+                            ->map(function ($phone) {
+                                $digits = preg_replace('/[^0-9]/', '', $phone);
+                                $isLandline = str_starts_with($digits, '021') || str_starts_with($digits, '6221');
+                                $href = $isLandline
+                                    ? 'tel:+' . (str_starts_with($digits, '0') ? '62' . substr($digits, 1) : $digits)
+                                    : 'https://wa.me/' . (str_starts_with($digits, '0') ? '62' . substr($digits, 1) : $digits);
+                                return ['label' => $phone, 'href' => $href, 'external' => ! $isLandline];
+                            });
+                        $contactEmail = $contactOffice?->email ?: 'admin@visiyosindo.com';
+                    @endphp
                     <div class="space-y-6" data-gsap-stagger="fade-up">
                         <!-- Address -->
                         <div
@@ -84,13 +100,21 @@
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-1">{{ __('Alamat Kantor') }}</h3>
+                                <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-1">
+                                    {{ $contactOffice ? ($contactOffice->name . ' - ' . $contactOffice->city) : __('Alamat Kantor') }}
+                                </h3>
                                 <p class="text-slate-600 dark:text-slate-400">
-                                    Jl. Inpres No.268D<br>
-                                    Kec. Marpoyan Damai<br>
-                                    Kota Pekanbaru<br>
-                                    Riau 28293<br>
-                                    Indonesia
+                                    @if ($contactOffice)
+                                        {!! nl2br(e($contactOffice->address)) !!}<br>
+                                        {{ $contactOffice->city }}{{ $contactOffice->province ? ', ' . $contactOffice->province : '' }}<br>
+                                        Indonesia
+                                    @else
+                                        Jl. Inpres No.268D<br>
+                                        Kec. Marpoyan Damai<br>
+                                        Kota Pekanbaru<br>
+                                        Riau 28293<br>
+                                        Indonesia
+                                    @endif
                                 </p>
                             </div>
                         </div>
@@ -109,11 +133,14 @@
                             </div>
                             <div>
                                 <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-1">{{ __('Telepon') }}</h3>
-                                <p class="text-slate-600 dark:text-slate-400">
-                                    <a href="https://wa.me/6281261457547" target="_blank"
-                                        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">+62 812
-                                        6145 7547</a>
-                                </p>
+                                <div class="text-slate-600 dark:text-slate-400 space-y-1">
+                                    @foreach ($contactPhones as $phoneItem)
+                                        <div>
+                                            <a href="{{ $phoneItem['href'] }}" @if ($phoneItem['external']) target="_blank" rel="noopener noreferrer" @endif
+                                                class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{{ $phoneItem['label'] }}</a>
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
 
@@ -132,10 +159,13 @@
                             <div>
                                 <h3 class="text-lg font-semibold text-slate-900 dark:text-white mb-1">{{ __('Email') }}</h3>
                                 <p class="text-slate-600 dark:text-slate-400">
-                                    <a href="mailto:info@visiyosindo.co.id"
-                                        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">admin@visiyosindo.com</a><br>
-                                    <a href="mailto:sales@visiyosindo.co.id"
-                                        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">tamrin@visiyosindo.com</a>
+                                    <a href="mailto:{{ $contactEmail }}"
+                                        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{{ $contactEmail }}</a>
+                                    @if (strtolower($contactEmail) !== 'tamrin@visiyosindo.com')
+                                        <br>
+                                        <a href="mailto:tamrin@visiyosindo.com"
+                                            class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">tamrin@visiyosindo.com</a>
+                                    @endif
                                 </p>
                             </div>
                         </div>
@@ -338,10 +368,28 @@
         </div>
     </section>
 
-    {{-- Map Section --}}
+    {{-- All Offices Section (identical to Home bottom section) --}}
+    @if (isset($offices) && $offices->isNotEmpty())
+        <x-frontend.offices-section :offices="$offices" />
+    @endif
+
+    {{-- Map Section (synced with primary office) --}}
+    @php
+        $mapOffice = $primaryOffice ?? null;
+        if ($mapOffice && !empty($mapOffice->maps_embed_url) && str_contains($mapOffice->maps_embed_url, '/maps/embed')) {
+            $mapEmbedSrc = $mapOffice->maps_embed_url;
+        } elseif ($mapOffice && $mapOffice->latitude && $mapOffice->longitude) {
+            $mapEmbedSrc = 'https://maps.google.com/maps?q=' . $mapOffice->latitude . ',' . $mapOffice->longitude . '&z=16&output=embed';
+        } elseif ($mapOffice) {
+            $mapEmbedSrc = 'https://maps.google.com/maps?q=' . urlencode(trim($mapOffice->address . ', ' . $mapOffice->city . ', ' . $mapOffice->province)) . '&z=16&output=embed';
+        } else {
+            $mapEmbedSrc = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.6905849591008!2d101.42508749999999!3d0.4584773!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31d5a9db2ff94ab1%3A0x8e88676ec7a58947!2sPT.%20Visi%20Yosindo%20Medikal-%20Pekanbaru!5e0!3m2!1sid!2sid!4v1770625774331!5m2!1sid!2sid';
+        }
+        $mapDirectLink = $mapOffice ? $mapOffice->maps_url : 'https://maps.app.goo.gl/kMNWYSWzRVwPdS1F8';
+    @endphp
     <section class="relative h-125 bg-slate-100 dark:bg-slate-800" data-gsap="fade-up">
         <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.6905849591008!2d101.42508749999999!3d0.4584773!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31d5a9db2ff94ab1%3A0x8e88676ec7a58947!2sPT.%20Visi%20Yosindo%20Medikal-%20Pekanbaru!5e0!3m2!1sid!2sid!4v1770625774331!5m2!1sid!2sid"
+            src="{{ $mapEmbedSrc }}"
             class="w-full h-full grayscale hover:grayscale-0 transition-all duration-500" style="border:0;"
             allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
 
@@ -358,16 +406,21 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="font-bold text-slate-900 dark:text-white">{{ __('Kantor Pusat') }}</h3>
+                    <h3 class="font-bold text-slate-900 dark:text-white">{{ $mapOffice?->name ?? __('Kantor Pusat') }}</h3>
                     <p class="text-sm text-slate-500 dark:text-slate-400">PT Visi Yosindo Medikal</p>
                 </div>
             </div>
             <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                Jl. Inpres No.268D, Sidomulyo Tim<br>
-                Kec. Marpoyan Damai, Kota Pekanbaru<br>
-                Riau 28293
+                @if ($mapOffice)
+                    {!! nl2br(e($mapOffice->address)) !!}<br>
+                    {{ $mapOffice->city }}{{ $mapOffice->province ? ', ' . $mapOffice->province : '' }}
+                @else
+                    Jl. Inpres No.268D, Sidomulyo Tim<br>
+                    Kec. Marpoyan Damai, Kota Pekanbaru<br>
+                    Riau 28293
+                @endif
             </p>
-            <a href="https://maps.app.goo.gl/kMNWYSWzRVwPdS1F8" target="_blank"
+            <a href="{{ $mapDirectLink }}" target="_blank" rel="noopener noreferrer"
                 class="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 text-sm font-semibold hover:gap-3 transition-all">
                 {{ __('Buka di Google Maps') }}
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
