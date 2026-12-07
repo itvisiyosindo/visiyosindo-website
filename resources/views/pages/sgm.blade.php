@@ -376,6 +376,26 @@
         .sgm-loc-btn-secondary:hover { background: #ecfdf5; }
         html.dark .sgm-loc-btn-secondary { background: #0f172a; color: #6ee7b7; border-color: #065f46; }
         html.dark .sgm-loc-btn-secondary:hover { background: #1e293b; }
+        .sgm-loc-photos-wrap { margin-top: 2.5rem; }
+        .sgm-loc-photos-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; }
+        .sgm-loc-photos-title { font-size: 1.125rem; font-weight: 700; color: #0f172a; margin: 0; }
+        html.dark .sgm-loc-photos-title { color: #ffffff; }
+        .sgm-loc-photos-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+        @media (min-width: 640px) { .sgm-loc-photos-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .sgm-loc-photo-slot {
+            position: relative; aspect-ratio: 16 / 10; border-radius: 1.25rem; overflow: hidden;
+            background: #f8fafc; border: 2px dashed #cbd5e1;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
+            color: #64748b; text-align: center; padding: 1rem;
+        }
+        html.dark .sgm-loc-photo-slot { background: rgba(30, 41, 59, 0.55); border-color: #334155; color: #94a3b8; }
+        .sgm-loc-photo-card {
+            position: relative; aspect-ratio: 16 / 10; border-radius: 1.25rem; overflow: hidden;
+            border: 1px solid #e2e8f0; background: #f1f5f9;
+        }
+        html.dark .sgm-loc-photo-card { border-color: #334155; background: #1e293b; }
+        .sgm-loc-photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+        .sgm-loc-photo-card:hover img { transform: scale(1.05); }
     </style>
 
     <section class="sgm-loc-section relative overflow-hidden">
@@ -464,8 +484,41 @@
                         allowfullscreen=""
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade"
-                        title="Lokasi Manufacture SGM - Yogyakarta"
+                        title="Lokasi SGM Manufacture Office"
                     ></iframe>
+                </div>
+            </div>
+
+            <!-- Space Foto Kantor & Fasilitas SGM -->
+            @php
+                $sgmPhotoFiles = glob(base_path('public/assets/images/sgm/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}'), GLOB_BRACE) ?: [];
+            @endphp
+            <div class="sgm-loc-photos-wrap">
+                <div class="sgm-loc-photos-head">
+                    <h3 class="sgm-loc-photos-title">{{ __('Galeri Kantor & Fasilitas SGM') }}</h3>
+                </div>
+                <div class="sgm-loc-photos-grid">
+                    @if (count($sgmPhotoFiles) > 0)
+                        @foreach ($sgmPhotoFiles as $photoFile)
+                            @php
+                                $photoName = basename($photoFile);
+                                $photoUrl = asset('assets/images/sgm/' . $photoName) . '?v=' . filemtime($photoFile);
+                            @endphp
+                            <div class="sgm-loc-photo-card">
+                                <img src="{{ $photoUrl }}" alt="SGM Manufacture Office - {{ $loop->iteration }}" loading="lazy" decoding="async">
+                            </div>
+                        @endforeach
+                    @else
+                        @foreach (['Tampak Depan Kantor SGM', 'Area Manufaktur & Produksi', 'Fasilitas & Ruang Kerja'] as $slotLabel)
+                            <div class="sgm-loc-photo-slot">
+                                <svg class="w-8 h-8 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span style="font-size: 0.8125rem; font-weight: 600;">{{ $slotLabel }}</span>
+                                <span style="font-size: 0.72rem; opacity: 0.75;">{{ __('Foto segera hadir') }}</span>
+                            </div>
+                        @endforeach
+                    @endif
                 </div>
             </div>
         </div>

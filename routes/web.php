@@ -114,6 +114,27 @@ Route::get('/assets/images/flyers/{filename}', function (string $filename) {
     abort(404);
 });
 
+// SGM Office gallery images route (guarantees SGM photos load 200 OK on cPanel)
+Route::get('/assets/images/sgm/{filename}', function (string $filename) {
+    $filename = basename($filename);
+    $paths = [
+        base_path('public/assets/images/sgm/' . $filename),
+        public_path('assets/images/sgm/' . $filename),
+        storage_path('app/public/sgm/' . $filename),
+    ];
+
+    foreach ($paths as $path) {
+        if (file_exists($path)) {
+            return response()->file($path, [
+                'Content-Type' => str_ends_with(strtolower($filename), '.png') ? 'image/png' : (str_ends_with(strtolower($filename), '.webp') ? 'image/webp' : 'image/jpeg'),
+                'Cache-Control' => 'public, max-age=31536000',
+            ]);
+        }
+    }
+
+    abort(404);
+});
+
 // Team official images route (guarantees team photos load 200 OK on cPanel)
 Route::get('/assets/images/teams/{filename}', function (string $filename) {
     $filename = basename($filename);
