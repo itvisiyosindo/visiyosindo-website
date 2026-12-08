@@ -167,6 +167,16 @@
                                 $footerOffices = \App\Models\OfficeLocation::where('is_active', true)
                                     ->orderBy('display_order')
                                     ->get();
+
+                                // Hide SGM office address on all Visilab pages
+                                if (request()->is('visilab*')) {
+                                    $footerOffices = $footerOffices->reject(function ($office) {
+                                        $haystack = strtolower(($office->name ?? '') . ' ' . ($office->address ?? ''));
+                                        return str_contains($haystack, 'sgm')
+                                            || str_contains($haystack, 'sumpah gajah mada')
+                                            || str_contains($haystack, 'sampaan');
+                                    })->values();
+                                }
                             } catch (\Throwable $e) {
                                 $footerOffices = collect();
                             }
