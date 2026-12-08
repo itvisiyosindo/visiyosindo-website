@@ -581,7 +581,11 @@
 
             <!-- Space Foto Kantor & Fasilitas SGM -->
             @php
-                $sgmPhotoFiles = glob(base_path('public/assets/images/sgm/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}'), GLOB_BRACE) ?: [];
+                // Exclude certification badges & Head of SGM portrait from office gallery
+                $sgmPhotoFiles = array_values(array_filter(
+                    glob(base_path('public/assets/images/sgm/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}'), GLOB_BRACE) ?: [],
+                    fn ($file) => !preg_match('/^(cert-|shinta\.|sinta\.)/i', basename($file))
+                ));
             @endphp
             <div class="sgm-loc-photos-wrap">
                 <div class="sgm-loc-photos-head">
