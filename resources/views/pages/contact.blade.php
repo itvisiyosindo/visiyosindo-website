@@ -161,11 +161,6 @@
                                 <p class="text-slate-600 dark:text-slate-400">
                                     <a href="mailto:{{ $contactEmail }}"
                                         class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{{ $contactEmail }}</a>
-                                    @if (strtolower($contactEmail) !== 'tamrin@visiyosindo.com')
-                                        <br>
-                                        <a href="mailto:tamrin@visiyosindo.com"
-                                            class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">tamrin@visiyosindo.com</a>
-                                    @endif
                                 </p>
                             </div>
                         </div>
