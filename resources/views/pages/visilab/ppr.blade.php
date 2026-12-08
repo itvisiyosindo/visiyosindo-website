@@ -32,7 +32,7 @@
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
-                <span>Visilab Training</span>
+                <span>Visi Academy</span>
             </span>
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
                 {!! str_replace(['Pelatihan Petugas Radiasi', 'Petugas Radiasi'], [__('Pelatihan') . ' <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-violet-400">' . __('Petugas Radiasi') . '</span>', '<span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-violet-400">' . __('Petugas Radiasi') . '</span>'], $page->hero_title ?? __('Pelatihan Petugas Radiasi')) !!}
@@ -43,106 +43,139 @@
         </div>
     </section>
 
-    {{-- Flyer & Information Section --}}
-    <section class="py-20 lg:py-32 bg-white dark:bg-slate-900 relative overflow-hidden">
+    {{-- Program Info & Two-Branch Flyers (Jakarta & Pekanbaru) --}}
+    <section class="py-20 lg:py-28 bg-white dark:bg-slate-900 relative overflow-hidden">
         <!-- Background Decoration -->
         <div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-purple-50 to-transparent dark:from-purple-950/20 dark:to-transparent"></div>
         <div class="absolute bottom-0 left-0 w-96 h-96 bg-purple-100/50 dark:bg-purple-900/20 rounded-full blur-3xl -translate-x-1/2 translate-y-1/2"></div>
 
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-                <!-- Flyer Image -->
-                <div class="relative group" x-data="{ loaded: false }" x-init="setTimeout(() => loaded = true, 100)" data-gsap="fade-right">
-                    <!-- Decorative Frame -->
-                    <div class="absolute -inset-4 bg-gradient-to-r from-purple-500 via-violet-500 to-purple-500 rounded-3xl opacity-20 blur-xl group-hover:opacity-30 transition-opacity duration-500"></div>
-                    
-                    <!-- Main Flyer Container -->
-                    <div 
-                        class="relative bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/30 dark:to-violet-900/30 rounded-3xl p-4 shadow-2xl transform transition-all duration-700"
-                        :class="loaded ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'"
-                    >
-                        <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-inner">
-                            <!-- Dynamic Flyer Image from Database -->
-                            <img 
-                                src="{{ $page->additional_data['flyer_image'] ?? asset('assets/images/flyers/ppr-batch-6.jpg') }}" 
-                                alt="{{ __('Flyer') }} {{ $page->hero_title }}" 
+            <!-- Tentang Program -->
+            <div class="text-center max-w-3xl mx-auto mb-12" data-gsap="fade-up">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-sm font-medium mb-4">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {{ __('Tentang Program') }}
+                </span>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-4">
+                    {{ $page->intro_title ?? __('Apa itu PPR?') }}
+                </h2>
+                <p class="text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {{ $page->intro_description ?? __('Pelatihan Petugas Radiasi (PPR) adalah program pelatihan yang dirancang khusus untuk membekali peserta dengan pengetahuan dan keterampilan dalam pengelolaan radiasi di fasilitas kesehatan. Program ini sesuai dengan regulasi BAPETEN dan standar keselamatan radiasi internasional.') }}
+                </p>
+            </div>
+
+            <!-- 2-Branch Showcase: Jakarta & Pekanbaru -->
+            @php
+                $flyerJakarta = $page->additional_data['flyer_image'] ?? asset('assets/images/flyers/ppr-batch-6.jpg');
+                $flyerPekanbaru = $page->additional_data['flyer_image_pku'] ?? null;
+            @endphp
+            <div class="va-branch-grid mb-14" data-gsap="fade-up">
+                <!-- Branch 1: Jakarta -->
+                <div class="va-branch-card group bg-gradient-to-br from-purple-50 to-white dark:from-slate-800 dark:to-slate-900 border border-purple-100 dark:border-slate-700 rounded-3xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">Cabang Pelaksanaan</span>
+                            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">PPR TK. 2 Medik — Jakarta</h3>
+                        </div>
+                        <span class="va-coming-badge">COMING SOON</span>
+                    </div>
+                    <div class="relative bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/30 dark:to-violet-900/30 rounded-2xl p-3">
+                        <div class="va-flyer-frame rounded-xl overflow-hidden bg-white dark:bg-slate-800 shadow-inner">
+                            <img
+                                src="{{ $flyerJakarta }}"
+                                alt="Flyer PPR TK. 2 Medik Jakarta"
                                 loading="lazy"
                                 decoding="async"
                                 fetchpriority="low"
                                 class="w-full h-full object-cover"
                             >
                         </div>
-                        
-                        <!-- Corner Decorations -->
-                        <div class="absolute -top-2 -left-2 w-8 h-8 border-t-4 border-l-4 border-purple-500 rounded-tl-xl"></div>
-                        <div class="absolute -bottom-2 -right-2 w-8 h-8 border-b-4 border-r-4 border-violet-500 rounded-br-xl"></div>
                     </div>
-                    
-                    <!-- Floating Badge -->
-                    <div class="absolute -top-4 -right-4 bg-gradient-to-r from-purple-600 to-violet-600 text-white px-4 py-2 rounded-full shadow-lg transform rotate-6 group-hover:rotate-0 transition-transform duration-300">
-                        <span class="text-sm font-bold">{{ __('COMING SOON') }}</span>
-                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-4">
+                        Jadwal pelaksanaan dan pendaftaran PPR TK. 2 Medik cabang Jakarta segera dibuka.
+                    </p>
                 </div>
-                
-                <!-- Information Content -->
-                <div class="space-y-8" data-gsap="fade-left">
-                    <div>
-                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 text-sm font-medium mb-4">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            {{ __('Tentang Program') }}
-                        </span>
-                        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-4">
-                            {{ $page->intro_title ?? __('Apa itu PPR?') }}
-                        </h2>
-                        <p class="text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {{ $page->intro_description ?? __('Pelatihan Petugas Radiasi (PPR) adalah program pelatihan yang dirancang khusus untuk membekali peserta dengan pengetahuan dan keterampilan dalam pengelolaan radiasi di fasilitas kesehatan. Program ini sesuai dengan regulasi BAPETEN dan standar keselamatan radiasi internasional.') }}
-                        </p>
+
+                <!-- Branch 2: Pekanbaru -->
+                <div class="va-branch-card group bg-gradient-to-br from-violet-50 to-white dark:from-slate-800 dark:to-slate-900 border border-violet-100 dark:border-slate-700 rounded-3xl p-6 shadow-xl">
+                    <div class="flex items-center justify-between gap-3 mb-4">
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">Cabang Pelaksanaan</span>
+                            <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">PPR TK. 2 Medik — Pekanbaru</h3>
+                        </div>
+                        <span class="va-coming-badge">COMING SOON</span>
                     </div>
-                    
-                    <!-- Key Highlights -->
-                    <div class="grid grid-cols-2 gap-4">
-                        <div class="bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-slate-800 rounded-2xl p-5 border border-purple-100 dark:border-purple-900/30">
-                            <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/50 rounded-xl flex items-center justify-center mb-3">
-                                <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                                </svg>
-                            </div>
-                            <h3 class="font-bold text-slate-900 dark:text-white mb-1">{{ __('Tersertifikasi') }}</h3>
-                            <p class="text-sm text-slate-600 dark:text-slate-400">{{ __('Sertifikat resmi BAPETEN') }}</p>
-                        </div>
-                        
-                        <div class="bg-gradient-to-br from-violet-50 to-white dark:from-violet-900/20 dark:to-slate-800 rounded-2xl p-5 border border-violet-100 dark:border-violet-900/30">
-                            <div class="w-12 h-12 bg-violet-100 dark:bg-violet-900/50 rounded-xl flex items-center justify-center mb-3">
-                                <svg class="w-6 h-6 text-violet-600 dark:text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <h3 class="font-bold text-slate-900 dark:text-white mb-1">{{ $page->additional_data['duration'] ?? __('5 Hari') }}</h3>
-                            <p class="text-sm text-slate-600 dark:text-slate-400">{{ __('Durasi pelatihan') }}</p>
-                        </div>
-                        
-                        <div class="bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-800 rounded-2xl p-5 border border-indigo-100 dark:border-indigo-900/30">
-                            <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/50 rounded-xl flex items-center justify-center mb-3">
-                                <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                </svg>
-                            </div>
-                            <h3 class="font-bold text-slate-900 dark:text-white mb-1">{{ __('Max') }} {{ $page->additional_data['max_participants'] ?? 30 }} {{ __('Peserta') }}</h3>
-                            <p class="text-sm text-slate-600 dark:text-slate-400">{{ __('Per batch pelatihan') }}</p>
-                        </div>
-                        
-                        <div class="bg-gradient-to-br from-fuchsia-50 to-white dark:from-fuchsia-900/20 dark:to-slate-800 rounded-2xl p-5 border border-fuchsia-100 dark:border-fuchsia-900/30">
-                            <div class="w-12 h-12 bg-fuchsia-100 dark:bg-fuchsia-900/50 rounded-xl flex items-center justify-center mb-3">
-                                <svg class="w-6 h-6 text-fuchsia-600 dark:text-fuchsia-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                                </svg>
-                            </div>
-                            <h3 class="font-bold text-slate-900 dark:text-white mb-1">{{ __('Praktek Langsung') }}</h3>
-                            <p class="text-sm text-slate-600 dark:text-slate-400">{{ __('Hands-on training') }}</p>
+                    <div class="relative bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl p-3">
+                        <div class="va-flyer-frame rounded-xl overflow-hidden bg-white dark:bg-slate-800 shadow-inner">
+                            @if(!empty($flyerPekanbaru))
+                                <img
+                                    src="{{ $flyerPekanbaru }}"
+                                    alt="Flyer PPR TK. 2 Medik Pekanbaru"
+                                    loading="lazy"
+                                    decoding="async"
+                                    fetchpriority="low"
+                                    class="w-full h-full object-cover"
+                                >
+                            @else
+                                <div class="va-flyer-placeholder">
+                                    <span class="va-coming-badge mb-4">COMING SOON</span>
+                                    <h4 class="text-2xl font-bold text-white mb-2">PPR TK. 2 Medik</h4>
+                                    <p class="text-purple-200 font-semibold text-lg mb-4">Cabang Pekanbaru</p>
+                                    <p class="text-sm text-slate-300 max-w-xs">
+                                        Flyer & jadwal pelaksanaan untuk wilayah Pekanbaru sedang dipersiapkan dan akan segera diumumkan.
+                                    </p>
+                                </div>
+                            @endif
                         </div>
                     </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-4">
+                        Jadwal pelaksanaan dan pendaftaran PPR TK. 2 Medik cabang Pekanbaru segera dibuka.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Key Highlights -->
+            <div class="va-highlights-grid" data-gsap="fade-up">
+                <div class="bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-slate-800 rounded-2xl p-5 border border-purple-100 dark:border-purple-900/30">
+                    <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/50 rounded-xl flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-slate-900 dark:text-white mb-1">{{ __('Tersertifikasi') }}</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">{{ __('Sertifikat resmi BAPETEN') }}</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-violet-50 to-white dark:from-violet-900/20 dark:to-slate-800 rounded-2xl p-5 border border-violet-100 dark:border-violet-900/30">
+                    <div class="w-12 h-12 bg-violet-100 dark:bg-violet-900/50 rounded-xl flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6 text-violet-600 dark:text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-slate-900 dark:text-white mb-1">{{ $page->additional_data['duration'] ?? __('5 Hari') }}</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">{{ __('Durasi pelatihan') }}</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-indigo-50 to-white dark:from-indigo-900/20 dark:to-slate-800 rounded-2xl p-5 border border-indigo-100 dark:border-indigo-900/30">
+                    <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/50 rounded-xl flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6 text-indigo-600 dark:text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-slate-900 dark:text-white mb-1">{{ __('Max') }} {{ $page->additional_data['max_participants'] ?? 30 }} {{ __('Peserta') }}</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">{{ __('Per batch pelatihan') }}</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-fuchsia-50 to-white dark:from-fuchsia-900/20 dark:to-slate-800 rounded-2xl p-5 border border-fuchsia-100 dark:border-fuchsia-900/30">
+                    <div class="w-12 h-12 bg-fuchsia-100 dark:bg-fuchsia-900/50 rounded-xl flex items-center justify-center mb-3">
+                        <svg class="w-6 h-6 text-fuchsia-600 dark:text-fuchsia-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-bold text-slate-900 dark:text-white mb-1">{{ __('Praktek Langsung') }}</h3>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">{{ __('Hands-on training') }}</p>
                 </div>
             </div>
         </div>
@@ -172,9 +205,9 @@
                 </p>
             </div>
 
-            <!-- Details Grid -->
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" x-data="{ activeTab: null }" data-gsap-stagger="scale">
-                {{-- Biaya (dinonaktifkan sementara)
+            <!-- Details Grid (4 cards: Biaya Coming Soon, Fasilitas, Persyaratan, Peserta) -->
+            <div class="va-details-grid" x-data="{ activeTab: null }" data-gsap-stagger="scale">
+                <!-- Biaya (Coming Soon) -->
                 <div 
                     class="group bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-700 transform hover:-translate-y-2"
                     @mouseenter="activeTab = 'biaya'"
@@ -187,38 +220,16 @@
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">{{ __('Biaya') }}</h3>
-                    @php
-                        // Guard against empty/formatted strings stored by Alpine x-model in PHP 8.4
-                        $formatPprPrice = function ($val, int $default): string {
-                            if (!is_scalar($val) || trim((string) $val) === '') {
-                                return 'Rp ' . number_format($default, 0, ',', '.');
-                            }
-                            if (is_numeric($val)) {
-                                return 'Rp ' . number_format((float) $val, 0, ',', '.');
-                            }
-                            $digits = preg_replace('/[^\d]/', '', (string) $val);
-                            return $digits !== ''
-                                ? 'Rp ' . number_format((float) $digits, 0, ',', '.')
-                                : (string) $val;
-                        };
-                    @endphp
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                            <span class="text-slate-600 dark:text-slate-400">{{ __('Biaya Pelatihan') }}</span>
-                            <span class="font-bold text-green-600 dark:text-green-400">{{ $formatPprPrice($page->additional_data['pricing']['regular'] ?? null, 6000000) }}</span>
-                        </div>
-                        <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                            <span class="text-slate-600 dark:text-slate-400">{{ __('Ujian SIB') }}</span>
-                            <span class="font-bold text-purple-600 dark:text-purple-400">{{ $formatPprPrice($page->additional_data['pricing']['early_bird'] ?? null, 950000) }}</span>
-                        </div>
-                        <div class="flex items-center justify-between py-2">
-                            <span class="text-slate-600 dark:text-slate-400">{{ __('Promo Diskon') }}</span>
-                            <span class="font-bold text-violet-600 dark:text-violet-400">10% (S&K Berlaku)</span>
-                        </div>
+                    <div class="rounded-2xl bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 p-5 text-center mb-4">
+                        <span class="va-coming-badge mb-2">COMING SOON</span>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
+                            Rincian biaya pelatihan PPR TK. 2 Medik untuk cabang Jakarta &amp; Pekanbaru akan segera diumumkan.
+                        </p>
                     </div>
-                    <p class="mt-4 text-sm text-slate-500 dark:text-slate-500">*{{ __('Biaya pelatihan belum termasuk PPN') }}</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">
+                        Hubungi admin Visi Academy untuk informasi jadwal dan estimasi biaya.
+                    </p>
                 </div>
-                --}}
 
                 <!-- Fasilitas -->
                 <div 
@@ -698,21 +709,84 @@
                 </a>
                 --}}
                 <a 
-                    href="https://wa.me/6281234567890" 
+                    href="https://wa.me/6289507240145?text={{ urlencode('Halo Admin Visi Academy, saya ingin menanyakan informasi PPR TK. 2 Medik (Jakarta / Pekanbaru).') }}" 
                     target="_blank"
+                    rel="noopener noreferrer"
                     class="inline-flex items-center justify-center gap-3 px-8 py-4 bg-transparent border-2 border-white/30 text-white font-bold rounded-2xl hover:bg-white/10 transform hover:-translate-y-1 transition-all duration-300"
                 >
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                     </svg>
-                    {{ __('Hubungi Kami') }}
+                    {{ __('Hubungi Admin Visi Academy') }}
                 </a>
             </div>
         </div>
     </section>
 
-    {{-- Custom Styles for Marquee Animation --}}
+    {{-- Custom Styles for Visi Academy & Marquee --}}
     <style>
+        .va-branch-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            max-width: 64rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (min-width: 768px) {
+            .va-branch-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .va-flyer-frame {
+            aspect-ratio: 3 / 4;
+            width: 100%;
+        }
+        .va-flyer-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(145deg, #1e1b4b 0%, #581c87 55%, #0f172a 100%);
+        }
+        .va-coming-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #9333ea, #7c3aed);
+            color: #ffffff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+        .va-highlights-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        @media (min-width: 1024px) {
+            .va-highlights-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 1.5rem;
+            }
+        }
+        .va-details-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 768px) {
+            .va-details-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         @keyframes marquee-left {
             0% {
                 transform: translateX(0);

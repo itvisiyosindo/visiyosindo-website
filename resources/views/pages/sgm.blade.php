@@ -112,6 +112,34 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Head SGM Card (Shinta) -->
+                    @php
+                        $shintaPhotoFiles = glob(base_path('public/assets/images/sgm/shinta.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}'), GLOB_BRACE) ?: [];
+                        $shintaPhotoUrl = count($shintaPhotoFiles) > 0
+                            ? asset('assets/images/sgm/' . basename($shintaPhotoFiles[0])) . '?v=' . filemtime($shintaPhotoFiles[0])
+                            : null;
+                    @endphp
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-xl" style="margin-top: 1.5rem;">
+                        <div style="display: flex; align-items: center; gap: 1.25rem;">
+                            <div style="width: 5.5rem; height: 5.5rem; border-radius: 1rem; overflow: hidden; flex-shrink: 0; background: #ecfdf5; border: 2px solid #a7f3d0; display: flex; align-items: center; justify-content: center;">
+                                @if ($shintaPhotoUrl)
+                                    <img src="{{ $shintaPhotoUrl }}" alt="Shinta - Head SGM" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                @else
+                                    <svg style="width: 2.5rem; height: 2.5rem; color: #059669; opacity: 0.7;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                @endif
+                            </div>
+                            <div style="min-width: 0;">
+                                <span style="display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; background: #d1fae5; color: #047857; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.35rem;">
+                                    Head of SGM
+                                </span>
+                                <h3 class="text-xl font-bold text-slate-900 dark:text-white" style="margin: 0;">Sinta Kartika, S.E</h3>
+                                <p class="text-sm text-slate-500 dark:text-slate-400" style="margin: 0.2rem 0 0;">PT Sumpah Gajah Mada</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 
                 <!-- Company Information -->
@@ -232,8 +260,13 @@
                 @endif
             </div>
 
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @foreach($page->services as $index => $service)
+            @php
+                $filteredServices = collect($page->services ?? [])
+                    ->reject(fn ($s) => str_contains(strtolower($s['title'] ?? ''), 'certif') || str_contains(strtolower($s['title'] ?? ''), 'sertif'))
+                    ->values();
+            @endphp
+            <div class="grid md:grid-cols-2 {{ $filteredServices->count() >= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2' }} gap-8">
+                @foreach($filteredServices as $index => $service)
                 @php
                     $gradientColors = [
                         'emerald' => 'from-emerald-400 to-emerald-600',
@@ -256,6 +289,48 @@
                     </p>
                 </div>
                 @endforeach
+            </div>
+
+            <!-- Certification Logos Showcase (TKDN, AKD, CPAKB) -->
+            @php
+                $certItems = [
+                    ['key' => 'tkdn', 'title' => 'TKDN', 'subtitle' => 'Tingkat Komponen Dalam Negeri (> 40%)'],
+                    ['key' => 'akd', 'title' => 'AKD', 'subtitle' => 'Alat Kesehatan Dalam Negeri'],
+                    ['key' => 'cpakb', 'title' => 'CDAKB', 'subtitle' => 'Cara Pembuatan Alat Kesehatan yang Baik'],
+                ];
+            @endphp
+            <div style="margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid rgba(148, 163, 184, 0.25);">
+                <div class="text-center" style="margin-bottom: 2rem;">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-sm font-semibold mb-3">
+                        Certification
+                    </span>
+                    <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                        Sertifikasi <span class="text-emerald-600 dark:text-emerald-400">Resmi SGM</span>
+                    </h3>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    @foreach ($certItems as $cert)
+                        @php
+                            $certLogoFiles = glob(base_path('public/assets/images/sgm/cert-' . $cert['key'] . '.{jpg,jpeg,png,webp,svg,JPG,JPEG,PNG,WEBP,SVG}'), GLOB_BRACE) ?: [];
+                            $certLogoUrl = count($certLogoFiles) > 0
+                                ? asset('assets/images/sgm/' . basename($certLogoFiles[0])) . '?v=' . filemtime($certLogoFiles[0])
+                                : null;
+                        @endphp
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-700 text-center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;">
+                            <div style="height: 5rem; width: 100%; display: flex; align-items: center; justify-content: center;">
+                                @if ($certLogoUrl)
+                                    <img src="{{ $certLogoUrl }}" alt="Logo {{ $cert['title'] }}" style="max-height: 4.5rem; max-width: 100%; object-fit: contain;">
+                                @else
+                                    <div style="padding: 0.65rem 1.5rem; border-radius: 1rem; background: linear-gradient(135deg, #059669, #0d9488); color: #ffffff; font-weight: 800; font-size: 1.35rem; letter-spacing: 0.06em; box-shadow: 0 8px 20px -8px rgba(5, 150, 105, 0.5);">
+                                        {{ $cert['title'] }}
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="font-bold text-slate-900 dark:text-white text-base">{{ $cert['title'] }}</div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" style="margin: 0;">{{ $cert['subtitle'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
@@ -396,6 +471,21 @@
         html.dark .sgm-loc-photo-card { border-color: #334155; background: #1e293b; }
         .sgm-loc-photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
         .sgm-loc-photo-card:hover img { transform: scale(1.05); }
+        .sgm-prod-section { padding: 4.5rem 0 5rem; background: #f8fafc; }
+        html.dark .sgm-prod-section { background: rgba(15, 23, 42, 0.7); }
+        .sgm-prod-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        @media (min-width: 768px) { .sgm-prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } }
+        @media (min-width: 1024px) { .sgm-prod-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; } }
+        .sgm-prod-card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1.25rem; padding: 1rem;
+            aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; cursor: pointer;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .sgm-prod-card:hover { transform: translateY(-4px); border-color: #34d399; box-shadow: 0 14px 28px -12px rgba(16, 185, 129, 0.25); }
+        html.dark .sgm-prod-card { background: #ffffff; border-color: #334155; }
+        .sgm-prod-card img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.35s ease; }
+        .sgm-prod-card:hover img { transform: scale(1.06); }
     </style>
 
     <section class="sgm-loc-section relative overflow-hidden">
@@ -439,10 +529,10 @@
                                 </svg>
                             </div>
                             <div class="min-w-0">
-                                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">{{ __('Kontak Admin SGM') }}</h3>
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">{{ __('Kontak Khusus SGM Manufacture') }}</h3>
                                 <a href="https://wa.me/6281386997580" target="_blank" rel="noopener noreferrer"
                                     class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
-                                    +62 813-8699-7580 (Admin SGM)
+                                    +62 813-8699-7580
                                 </a>
                             </div>
                         </div>
@@ -455,9 +545,9 @@
                             </div>
                             <div class="min-w-0">
                                 <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">{{ __('Email') }}</h3>
-                                <a href="mailto:admin@visiyosindo.com"
+                                <a href="mailto:ptsumpahgajahmada@gmail.com"
                                     class="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">
-                                    admin@visiyosindo.com
+                                    ptsumpahgajahmada@gmail.com
                                 </a>
                             </div>
                         </div>
@@ -472,7 +562,7 @@
                             {{ __('Buka di Google Maps') }}
                         </a>
                         <a href="https://wa.me/6281386997580" target="_blank" rel="noopener noreferrer" class="sgm-loc-btn-secondary">
-                            WhatsApp Admin SGM
+                            WhatsApp SGM Manufacture
                         </a>
                     </div>
                 </div>
@@ -524,6 +614,53 @@
         </div>
     </section>
 
+    {{-- Produksi SGM Section --}}
+    @php
+        $sgmProductFiles = glob(base_path('public/assets/images/sgm-products/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}'), GLOB_BRACE) ?: [];
+        sort($sgmProductFiles);
+    @endphp
+    @if (count($sgmProductFiles) > 0)
+    <section class="sgm-prod-section" x-data="{ lightboxSrc: null }" @keydown.escape.window="lightboxSrc = null">
+        <div class="sgm-loc-wrap">
+            <div class="text-center mb-10">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-sm font-semibold mb-4">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    {{ __('Manufaktur Alat Kesehatan') }}
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white">
+                    SGM <span class="text-emerald-600 dark:text-emerald-400">Production</span>
+                </h2>
+            </div>
+
+            <div class="sgm-prod-grid">
+                @foreach ($sgmProductFiles as $prodFile)
+                    @php
+                        $prodName = basename($prodFile);
+                        $prodUrl = asset('assets/images/sgm-products/' . $prodName) . '?v=' . filemtime($prodFile);
+                    @endphp
+                    <button type="button" class="sgm-prod-card" @click="lightboxSrc = '{{ $prodUrl }}'" aria-label="Produksi SGM {{ $loop->iteration }}">
+                        <img src="{{ $prodUrl }}" alt="Produksi SGM {{ $loop->iteration }}" loading="lazy" decoding="async">
+                    </button>
+                @endforeach
+            </div>
+        </div>
+
+        <!-- Lightbox Preview -->
+        <div x-cloak x-show="lightboxSrc" x-transition.opacity @click="lightboxSrc = null"
+            style="position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.85); display: flex; align-items: center; justify-content: center; padding: 1.5rem;">
+            <div @click.stop style="position: relative; max-width: 48rem; width: 100%; background: #ffffff; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);">
+                <button type="button" @click="lightboxSrc = null" aria-label="Tutup"
+                    style="position: absolute; top: 0.75rem; right: 0.75rem; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: #f1f5f9; color: #334155; display: flex; align-items: center; justify-content: center; border: 0; cursor: pointer; font-weight: 700;">
+                    ✕
+                </button>
+                <img :src="lightboxSrc" alt="Preview Produksi SGM" style="width: 100%; max-height: 75vh; object-fit: contain; display: block;">
+            </div>
+        </div>
+    </section>
+    @endif
+
     {{-- CTA Section --}}
     <section class="py-20 bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 dark:from-emerald-800 dark:via-teal-800 dark:to-emerald-900 relative overflow-hidden">
         <div class="absolute inset-0">
@@ -568,7 +705,7 @@
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
                     </svg>
-                    WhatsApp Admin SGM
+                    WhatsApp SGM Manufacture
                 </a>
             </div>
         </div>

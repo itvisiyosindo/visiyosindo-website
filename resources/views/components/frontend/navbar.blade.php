@@ -269,15 +269,39 @@
                             </svg>
                             {{ __('Evaluasi TLD') }}
                         </a>
-                        <a href="{{ route('visilab.ppr') }}"
-                            class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-                            <svg class="w-4 h-4 shrink-0 text-purple-500" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            {{ __('PPR JKT Coming Soon') }}
-                        </a>
+                        <div x-data="{ academyOpen: false }" class="border-t border-slate-100 dark:border-slate-700/70 mt-1 pt-1">
+                            <button type="button" @click.stop="academyOpen = !academyOpen"
+                                class="w-full flex items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                                <span class="flex items-center gap-3">
+                                    <svg class="w-4 h-4 shrink-0 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                                    </svg>
+                                    <span class="notranslate" translate="no">Visi Academy</span>
+                                </span>
+                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="academyOpen ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="academyOpen" x-cloak class="bg-slate-50/80 dark:bg-slate-900/50 py-1">
+                                <a href="{{ route('visilab.ppr') }}"
+                                    class="flex items-center gap-2.5 pl-9 pr-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0"></span>
+                                    {{ __('PPR TK. 2 Medik') }}
+                                </a>
+                                <a href="{{ route('visilab.penyegaran-ppr') }}"
+                                    class="flex items-center gap-2.5 pl-9 pr-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                                    {{ __('Penyegaran TK. 2 Medik') }}
+                                </a>
+                                <a href="{{ route('visilab.webinar-edukasi') }}"
+                                    class="flex items-center gap-2.5 pl-9 pr-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                                    {{ __('Webinar Edukasi') }}
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -502,9 +526,28 @@
                         <a href="{{ route('visilab.evaluasi-tld') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
                             :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Evaluasi TLD') }}</a>
-                        <a href="{{ route('visilab.ppr') }}" @click="mobileOpen = false"
-                            class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('PPR JKT Coming Soon') }}</a>
+                        <div x-data="{ academyOpen: false }">
+                            <button type="button" @click="academyOpen = !academyOpen"
+                                class="w-full flex items-center justify-between px-4 py-2 text-sm font-medium"
+                                :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">
+                                <span class="notranslate" translate="no">Visi Academy</span>
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="academyOpen ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="academyOpen" x-cloak class="pl-4">
+                                <a href="{{ route('visilab.ppr') }}" @click="mobileOpen = false"
+                                    class="block px-4 py-1.5 text-xs"
+                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">{{ __('PPR TK. 2 Medik') }}</a>
+                                <a href="{{ route('visilab.penyegaran-ppr') }}" @click="mobileOpen = false"
+                                    class="block px-4 py-1.5 text-xs"
+                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">{{ __('Penyegaran TK. 2 Medik') }}</a>
+                                <a href="{{ route('visilab.webinar-edukasi') }}" @click="mobileOpen = false"
+                                    class="block px-4 py-1.5 text-xs"
+                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">{{ __('Webinar Edukasi') }}</a>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

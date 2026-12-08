@@ -18,6 +18,7 @@ class VisilabPageController extends Controller
     public function index(): View
     {
         VisilabPage::ensureEvaluasiTldExists();
+        VisilabPage::ensureVisiAcademyPagesExist();
         $pages = VisilabPage::orderBy('name')->get();
         
         return view('dashboard.visilab-pages.index', compact('pages'));
@@ -30,6 +31,8 @@ class VisilabPageController extends Controller
     {
         if ($slug === 'evaluasi-tld') {
             VisilabPage::ensureEvaluasiTldExists();
+        } elseif (VisilabPage::isAcademyPage($slug)) {
+            VisilabPage::ensureVisiAcademyPagesExist();
         }
 
         $page = VisilabPage::where('slug', $slug)->firstOrFail();
@@ -71,16 +74,18 @@ class VisilabPageController extends Controller
             'cta_description' => 'required|string',
             'additional_data' => 'nullable|json',
             'is_active' => 'boolean',
-            // PPR file uploads
+            // Visi Academy file uploads (PPR, Penyegaran PPR, Webinar Edukasi)
             'flyer_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'flyer_image_pku_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_images_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_captions' => 'nullable|array',
             'delete_gallery_images' => 'nullable|array',
         ];
 
         $introImageLimit = VisilabPage::introImageLimit($slug);
+        $isAcademyPage = VisilabPage::isAcademyPage($slug);
 
-        if ($slug !== 'ppr') {
+        if (!$isAcademyPage) {
             $rules = array_merge($rules, [
                 'intro_title' => 'required|string|max:255',
                 'intro_description' => 'required|string',
@@ -97,7 +102,7 @@ class VisilabPageController extends Controller
 
         $validated = $request->validate($rules);
 
-        if ($slug !== 'ppr') {
+        if (!$isAcademyPage) {
             // Handle image uploads if new images are provided
             $introImages = [];
             foreach (array_slice($request->input('intro_images', []), 0, $introImageLimit) as $index => $imageData) {
@@ -127,65 +132,77 @@ class VisilabPageController extends Controller
         }
         $validated['is_active'] = $request->has('is_active');
 
-        // Handle PPR-specific uploads (flyer and gallery)
-        if ($slug === 'ppr') {
-            $additionalData = json_decode($validated['additional_data'] ?? '{}', true);
-            
-            // Handle Flyer Image Upload
+        // Handle Visi Academy uploads (flyers and gallery)
+        if ($isAcademyPage) {
+            $additionalData = json_decode($validated['additional_data'] ?? '{}', true) ?: [];
+
+            // Handle Flyer Jakarta Upload
             if ($request->hasFile('flyer_image_file')) {
                 $file = $request->file('flyer_image_file');
-                $path = $file->store('visilab/ppr/flyer', 'public');
+                $path = $file->store("visilab/{$slug}/flyer", 'public');
                 $flyerUrl = Storage::url($path);
-                
-                // Delete old flyer if exists
-                if (!empty($additionalData['flyer_image']) && 
+
+                if (!empty($additionalData['flyer_image']) &&
                     str_starts_with($additionalData['flyer_image'], '/storage/')) {
                     Storage::disk('public')->delete(str_replace('/storage/', '', $additionalData['flyer_image']));
                 }
-                
+
                 $additionalData['flyer_image'] = $flyerUrl;
             }
-            
-            // Handle Gallery Images Upload
+
+            // Handle Flyer Pekanbaru Upload
+            if ($request->hasFile('flyer_image_pku_file')) {
+                $file = $request->file('flyer_image_pku_file');
+                $path = $file->store("visilab/{$slug}/flyer", 'public');
+                $flyerPkuUrl = Storage::url($path);
+
+                if (!empty($additionalData['flyer_image_pku']) &&
+                    str_starts_with($additionalData['flyer_image_pku'], '/storage/')) {
+                    Storage::disk('public')->delete(str_replace('/storage/', '', $additionalData['flyer_image_pku']));
+                }
+
+                $additionalData['flyer_image_pku'] = $flyerPkuUrl;
+            }
+
+            // Handle Gallery / Webinar Agenda Images Upload
             if ($request->hasFile('gallery_images_files')) {
                 $galleryImages = $additionalData['gallery_images'] ?? [];
                 $captions = $request->input('gallery_captions', []);
-                
-                // Process new uploads
+                $defaultCaption = $slug === 'webinar-edukasi' ? 'Agenda Webinar Edukasi' : 'Dokumentasi ' . $page->name;
+
                 foreach ($request->file('gallery_images_files') as $index => $file) {
                     if ($file) {
-                        $path = $file->store('visilab/ppr/gallery', 'public');
+                        $path = $file->store("visilab/{$slug}/gallery", 'public');
                         $imageUrl = Storage::url($path);
-                        
+
                         $galleryImages[] = [
                             'image' => $imageUrl,
-                            'caption' => $captions[$index] ?? 'Dokumentasi PPR'
+                            'caption' => $captions[$index] ?: $defaultCaption,
                         ];
                     }
                 }
-                
+
                 $additionalData['gallery_images'] = $galleryImages;
             }
-            
+
             // Handle Gallery Image Deletions
             if ($request->has('delete_gallery_images')) {
                 $galleryImages = $additionalData['gallery_images'] ?? [];
                 $deleteIndices = $request->input('delete_gallery_images', []);
-                
+
                 foreach ($deleteIndices as $deleteIndex) {
                     if (isset($galleryImages[$deleteIndex])) {
                         $imageUrl = $galleryImages[$deleteIndex]['image'];
-                        // Delete file if it's a local storage file
                         if (str_starts_with($imageUrl, '/storage/')) {
                             Storage::disk('public')->delete(str_replace('/storage/', '', $imageUrl));
                         }
                         unset($galleryImages[$deleteIndex]);
                     }
                 }
-                
+
                 $additionalData['gallery_images'] = array_values($galleryImages);
             }
-            
+
             // Don't json_encode - let the model's cast handle it
             $validated['additional_data'] = $additionalData;
         }

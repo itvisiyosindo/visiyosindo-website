@@ -62,8 +62,18 @@ class VisilabPage extends Model
             'uji-paparan' => 'Uji Paparan',
             'uji-kesesuaian' => 'Uji Kesesuaian',
             'evaluasi-tld' => 'Evaluasi TLD',
-            'ppr' => 'Pelatihan Petugas Radiasi (PPR)',
+            'ppr' => 'PPR TK. 2 Medik (Visi Academy)',
+            'penyegaran-ppr' => 'Penyegaran TK. 2 Medik (Visi Academy)',
+            'webinar-edukasi' => 'Webinar Edukasi (Visi Academy)',
         ];
+    }
+
+    /**
+     * Check whether slug belongs to Visi Academy training/webinar pages (uses flyer/gallery instead of intro_images)
+     */
+    public static function isAcademyPage(string $slug): bool
+    {
+        return in_array($slug, ['ppr', 'penyegaran-ppr', 'webinar-edukasi'], true);
     }
 
     /**
@@ -72,7 +82,7 @@ class VisilabPage extends Model
     public static function introImageLimit(string $slug): int
     {
         return match ($slug) {
-            'ppr' => 0,
+            'ppr', 'penyegaran-ppr', 'webinar-edukasi' => 0,
             'uji-kalibrasi', 'evaluasi-tld' => 2,
             'uji-kesesuaian' => 3,
             default => 4,
@@ -157,13 +167,88 @@ class VisilabPage extends Model
     }
 
     /**
-     * Ensure Evaluasi TLD record exists in database
+     * Ensure Evaluasi TLD and Visi Academy sub-pages exist in database
      */
     public static function ensureEvaluasiTldExists(): self
     {
         return static::firstOrCreate(
             ['slug' => 'evaluasi-tld'],
             static::defaultEvaluasiTldData()
+        );
+    }
+
+    public static function ensureVisiAcademyPagesExist(): void
+    {
+        static::firstOrCreate(
+            ['slug' => 'penyegaran-ppr'],
+            [
+                'name' => 'Penyegaran TK. 2 Medik',
+                'hero_title' => 'Penyegaran Petugas Proteksi Radiasi TK. 2 Medik',
+                'hero_description' => 'Program penyegaran kompetensi Petugas Proteksi Radiasi (PPR) TK. 2 Medik untuk perpanjangan SIB sesuai regulasi BAPETEN.',
+                'intro_title' => 'Apa itu Penyegaran PPR TK. 2 Medik?',
+                'intro_description' => 'Program Penyegaran PPR TK. 2 Medik ditujukan bagi pemegang SIB PPR yang akan memperpanjang masa berlaku izin bekerja sesuai ketentuan BAPETEN, diselenggarakan di Jakarta dan Pekanbaru.',
+                'intro_images' => [],
+                'services_title' => 'Informasi Lengkap',
+                'services_content' => [],
+                'process_title' => 'Alur Penyegaran PPR',
+                'process_steps' => [],
+                'cta_title' => 'Tertarik Mengikuti Penyegaran PPR?',
+                'cta_description' => 'Hubungi tim Visi Academy untuk informasi jadwal terbaru di Jakarta dan Pekanbaru.',
+                'additional_data' => [
+                    'flyer_image' => '',
+                    'flyer_image_pku' => '',
+                    'duration' => '2-3 Hari',
+                    'schedule' => 'Coming Soon (Jakarta & Pekanbaru)',
+                    'max_participants' => 30,
+                    'facilities' => [
+                        'Modul & Materi Penyegaran Terbaru',
+                        'Coffee Break & Makan Siang',
+                        'Sertifikat Resmi BAPETEN',
+                        'Training Kit',
+                    ],
+                    'requirements' => [
+                        'Fotokopi KTP',
+                        'Salinan SIB PPR TK. 2 Medik',
+                        'Pas Foto 3x4 (2 lembar)',
+                        'Surat Tugas dari Instansi',
+                    ],
+                    'target_participants' => [
+                        'Pemegang SIB PPR TK. 2 Medik',
+                        'Radiografer',
+                        'Fisikawan Medis',
+                        'Dokter Radiologi',
+                    ],
+                    'gallery_images' => [],
+                ],
+                'is_active' => true,
+            ]
+        );
+
+        static::firstOrCreate(
+            ['slug' => 'webinar-edukasi'],
+            [
+                'name' => 'Webinar Edukasi',
+                'hero_title' => 'Webinar Edukasi Visi Academy',
+                'hero_description' => 'Rangkaian agenda webinar edukasi radiologi, regulasi BAPETEN, dan keselamatan radiasi bersama narasumber ahli.',
+                'intro_title' => 'Agenda Webinar yang Sudah Berjalan',
+                'intro_description' => 'Dokumentasi dan informasi rangkaian webinar edukasi yang telah diselenggarakan oleh Visi Academy bersama praktisi dan regulator di bidang radiologi.',
+                'intro_images' => [],
+                'services_title' => 'Agenda Webinar',
+                'services_content' => [],
+                'process_title' => 'Dokumentasi Webinar',
+                'process_steps' => [],
+                'cta_title' => 'Ingin Ikut Webinar Berikutnya?',
+                'cta_description' => 'Hubungi Admin Visi Academy untuk mendapatkan informasi jadwal webinar SKP terbaru.',
+                'additional_data' => [
+                    'gallery_images' => [
+                        [
+                            'image' => '/assets/images/flyers/webinar-portable-xray.jpg',
+                            'caption' => 'Webinar Visi Academy: Pemahaman Regulasi Penggunaan Portable X-Ray bersama BAPETEN',
+                        ],
+                    ],
+                ],
+                'is_active' => true,
+            ]
         );
     }
 }

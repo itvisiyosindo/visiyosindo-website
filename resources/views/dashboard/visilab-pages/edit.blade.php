@@ -70,7 +70,7 @@
                 </div>
             </x-dashboard.card>
 
-            @if($page->slug !== 'ppr')
+            @if(!\App\Models\VisilabPage::isAcademyPage($page->slug))
             <!-- Introduction Section -->
             <x-dashboard.card>
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-6">
@@ -473,18 +473,23 @@
                 </div>
             </x-dashboard.card>
 
-            <!-- PPR Additional Data (Only for PPR page) -->
-            @if($page->slug === 'ppr')
+            <!-- Visi Academy Additional Data (PPR, Penyegaran PPR, Webinar Edukasi) -->
+            @if(\App\Models\VisilabPage::isAcademyPage($page->slug))
             <x-dashboard.card x-data="pprDataManager({{ json_encode($page->additional_data ?? []) }})">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-6">
-                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Informasi Pelatihan PPR</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Data khusus untuk halaman Pelatihan Petugas Radiasi</p>
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+                        {{ $page->slug === 'webinar-edukasi' ? 'Galeri & Agenda Webinar Edukasi' : 'Informasi ' . $page->name }}
+                    </h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        {{ $page->slug === 'webinar-edukasi' ? 'Upload foto atau poster agenda webinar yang sudah berjalan' : 'Data khusus untuk halaman ' . $page->name . ' (Jakarta & Pekanbaru)' }}
+                    </p>
                 </div>
 
                 <!-- Store as JSON -->
                 <input type="hidden" name="additional_data" x-model="getJSON()">
 
                 <div class="space-y-6">
+                    @if($page->slug !== 'webinar-edukasi')
                     <!-- Pricing Section -->
                     <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-lg">
                         <h3 class="font-medium text-slate-900 dark:text-white mb-4">Biaya Pelatihan</h3>
@@ -602,48 +607,84 @@
                         ></textarea>
                     </div>
 
-                    <!-- Flyer Image Upload -->
-                    <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-                        <h3 class="font-medium text-slate-900 dark:text-white mb-3 flex items-center gap-2">
-                            <svg class="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                            </svg>
-                            Upload Gambar Flyer/Banner
-                        </h3>
-                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Upload gambar untuk banner "OPEN REGISTRATION" (Aspect ratio 3:4 portrait, max 5MB)</p>
-                        
-                        @if(!empty($page->additional_data['flyer_image']))
-                        <div class="mb-3 p-3 bg-white dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600">
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Gambar saat ini:</p>
-                            <img src="{{ $page->additional_data['flyer_image'] }}" alt="Current Flyer" class="w-32 h-40 object-cover rounded-lg mb-2">
-                            <p class="text-xs text-slate-600 dark:text-slate-400 break-all">{{ $page->additional_data['flyer_image'] }}</p>
-                        </div>
-                        @endif
-                        
-                        <input 
-                            type="file" 
-                            name="flyer_image_file"
-                            accept="image/jpeg,image/png,image/jpg,image/webp"
-                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-900 dark:file:text-purple-300"
-                            onchange="previewFlyerImage(this)"
-                        >
-                        <div id="flyer_preview" class="mt-3 hidden">
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Preview:</p>
-                            <img id="flyer_preview_img" src="" alt="Preview" class="w-32 h-40 object-cover rounded-lg">
-                        </div>
-                        <p class="text-xs text-slate-400 dark:text-slate-500 mt-2">Upload gambar baru untuk mengganti yang lama. Kosongkan jika tidak ingin mengubah.</p>
-                    </div>
+                    <!-- Flyer Image Uploads (Jakarta & Pekanbaru) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Flyer Jakarta -->
+                        <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                            <h3 class="font-medium text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                Upload Flyer Jakarta
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Aspect ratio 3:4 portrait, max 5MB</p>
 
-                    <!-- Gallery Images Upload -->
+                            @if(!empty($page->additional_data['flyer_image']))
+                            <div class="mb-3 p-3 bg-white dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600">
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Flyer Jakarta saat ini:</p>
+                                <img src="{{ $page->additional_data['flyer_image'] }}" alt="Current Flyer Jakarta" class="w-32 h-40 object-cover rounded-lg mb-2">
+                                <p class="text-xs text-slate-600 dark:text-slate-400 break-all">{{ $page->additional_data['flyer_image'] }}</p>
+                            </div>
+                            @endif
+
+                            <input
+                                type="file"
+                                name="flyer_image_file"
+                                accept="image/jpeg,image/png,image/jpg,image/webp"
+                                class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-900 dark:file:text-purple-300"
+                                onchange="previewFlyerImage(this, 'flyer_preview', 'flyer_preview_img')"
+                            >
+                            <div id="flyer_preview" class="mt-3 hidden">
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Preview:</p>
+                                <img id="flyer_preview_img" src="" alt="Preview" class="w-32 h-40 object-cover rounded-lg">
+                            </div>
+                        </div>
+
+                        <!-- Flyer Pekanbaru -->
+                        <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50">
+                            <h3 class="font-medium text-slate-900 dark:text-white mb-2 flex items-center gap-2">
+                                <svg class="w-5 h-5 text-violet-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                Upload Flyer Pekanbaru
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Aspect ratio 3:4 portrait, max 5MB</p>
+
+                            @if(!empty($page->additional_data['flyer_image_pku']))
+                            <div class="mb-3 p-3 bg-white dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600">
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Flyer Pekanbaru saat ini:</p>
+                                <img src="{{ $page->additional_data['flyer_image_pku'] }}" alt="Current Flyer Pekanbaru" class="w-32 h-40 object-cover rounded-lg mb-2">
+                                <p class="text-xs text-slate-600 dark:text-slate-400 break-all">{{ $page->additional_data['flyer_image_pku'] }}</p>
+                            </div>
+                            @endif
+
+                            <input
+                                type="file"
+                                name="flyer_image_pku_file"
+                                accept="image/jpeg,image/png,image/jpg,image/webp"
+                                class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-900 dark:file:text-purple-300"
+                                onchange="previewFlyerImage(this, 'flyer_pku_preview', 'flyer_pku_preview_img')"
+                            >
+                            <div id="flyer_pku_preview" class="mt-3 hidden">
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Preview:</p>
+                                <img id="flyer_pku_preview_img" src="" alt="Preview" class="w-32 h-40 object-cover rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
+                    <!-- Gallery / Webinar Agenda Images Upload -->
                     <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50" 
                          x-data='galleryManager(@json($page->additional_data["gallery_images"] ?? []))'>
                         <h3 class="font-medium text-slate-900 dark:text-white mb-3 flex items-center gap-2">
                             <svg class="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
-                            Upload Galeri PPR
+                            {{ $page->slug === 'webinar-edukasi' ? 'Upload Foto Agenda Webinar' : 'Upload Galeri ' . $page->name }}
                         </h3>
-                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Upload gambar-gambar untuk carousel gallery di halaman PPR (max 5MB per file)</p>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">
+                            {{ $page->slug === 'webinar-edukasi' ? 'Upload poster atau dokumentasi webinar yang sudah berjalan beserta judul/caption (max 5MB per file)' : 'Upload gambar-gambar dokumentasi untuk halaman ' . $page->name . ' (max 5MB per file)' }}
+                        </p>
                         
                         <!-- Existing Gallery Images -->
                         <template x-if="existingImages.length > 0">
@@ -976,6 +1017,7 @@ function pprDataManager(initialData) {
         benefits: [],
         materials: [],
         flyer_image: '',
+        flyer_image_pku: '',
         gallery_images: []
     };
     
@@ -1003,13 +1045,13 @@ function pprDataManager(initialData) {
 }
 
 // Flyer image preview
-async function previewFlyerImage(input) {
+async function previewFlyerImage(input, previewWrapId = 'flyer_preview', previewImgId = 'flyer_preview_img') {
     const file = await replaceInputWithCompressed(input);
     if (file) {
         const reader = new FileReader();
         reader.onload = function(e) {
-            document.getElementById('flyer_preview').classList.remove('hidden');
-            document.getElementById('flyer_preview_img').src = e.target.result;
+            document.getElementById(previewWrapId).classList.remove('hidden');
+            document.getElementById(previewImgId).src = e.target.result;
         };
         reader.readAsDataURL(file);
     }

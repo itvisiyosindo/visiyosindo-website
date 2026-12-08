@@ -114,6 +114,27 @@ Route::get('/assets/images/flyers/{filename}', function (string $filename) {
     abort(404);
 });
 
+// SGM Products gallery images route (guarantees SGM product photos load 200 OK on cPanel)
+Route::get('/assets/images/sgm-products/{filename}', function (string $filename) {
+    $filename = basename($filename);
+    $paths = [
+        base_path('public/assets/images/sgm-products/' . $filename),
+        public_path('assets/images/sgm-products/' . $filename),
+        storage_path('app/public/sgm-products/' . $filename),
+    ];
+
+    foreach ($paths as $path) {
+        if (file_exists($path)) {
+            return response()->file($path, [
+                'Content-Type' => str_ends_with(strtolower($filename), '.png') ? 'image/png' : (str_ends_with(strtolower($filename), '.webp') ? 'image/webp' : 'image/jpeg'),
+                'Cache-Control' => 'public, max-age=31536000',
+            ]);
+        }
+    }
+
+    abort(404);
+});
+
 // SGM Office gallery images route (guarantees SGM photos load 200 OK on cPanel)
 Route::get('/assets/images/sgm/{filename}', function (string $filename) {
     $filename = basename($filename);
@@ -715,6 +736,8 @@ Route::get('/visilab/uji-paparan', [VisilabController::class, 'ujiPaparan'])->na
 Route::get('/visilab/uji-kalibrasi', [VisilabController::class, 'ujiKalibrasi'])->name('visilab.uji-kalibrasi');
 Route::get('/visilab/evaluasi-tld', [VisilabController::class, 'evaluasiTld'])->name('visilab.evaluasi-tld');
 Route::get('/visilab/ppr', [VisilabController::class, 'ppr'])->name('visilab.ppr');
+Route::get('/visilab/penyegaran-ppr', [VisilabController::class, 'penyegaranPpr'])->name('visilab.penyegaran-ppr');
+Route::get('/visilab/webinar-edukasi', [VisilabController::class, 'webinarEdukasi'])->name('visilab.webinar-edukasi');
 
 Route::get('/sgm', [\App\Http\Controllers\Dashboard\SgmPageController::class, 'show'])->name('sgm');
 

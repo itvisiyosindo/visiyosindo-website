@@ -98,4 +98,38 @@ class VisilabController extends Controller
         
         return view('pages.visilab.ppr', compact('page', 'testimonials', 'gallerySlides'));
     }
+
+    /**
+     * Display Penyegaran PPR TK. 2 Medik page
+     */
+    public function penyegaranPpr(): View
+    {
+        VisilabPage::ensureVisiAcademyPagesExist();
+        $page = VisilabPage::getBySlug('penyegaran-ppr');
+
+        if (!$page || !$page->is_active) {
+            abort(404);
+        }
+
+        $gallerySlides = $page->additional_data['gallery_images'] ?? [];
+
+        return view('pages.visilab.penyegaran-ppr', compact('page', 'gallerySlides'));
+    }
+
+    /**
+     * Display Webinar Edukasi page
+     */
+    public function webinarEdukasi(): View
+    {
+        VisilabPage::ensureVisiAcademyPagesExist();
+        $page = VisilabPage::getBySlug('webinar-edukasi');
+
+        if (!$page || !$page->is_active) {
+            abort(404);
+        }
+
+        $webinarItems = $page->additional_data['gallery_images'] ?? [];
+
+        return view('pages.visilab.webinar-edukasi', compact('page', 'webinarItems'));
+    }
 }

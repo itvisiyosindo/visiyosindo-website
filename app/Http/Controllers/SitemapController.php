@@ -117,6 +117,18 @@ class SitemapController extends Controller
                 'changefreq' => 'monthly',
                 'priority' => '0.7',
             ],
+            [
+                'loc' => route('visilab.penyegaran-ppr'),
+                'lastmod' => $lastmod,
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
+            ],
+            [
+                'loc' => route('visilab.webinar-edukasi'),
+                'lastmod' => $lastmod,
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
+            ],
             // SGM page
             [
                 'loc' => route('sgm'),
