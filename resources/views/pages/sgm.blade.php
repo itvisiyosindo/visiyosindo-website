@@ -121,22 +121,22 @@
                             : null;
                     @endphp
                     <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-xl" style="margin-top: 1.5rem;">
-                        <div style="display: flex; align-items: center; gap: 1.25rem;">
-                            <div style="width: 5.5rem; height: 5.5rem; border-radius: 1rem; overflow: hidden; flex-shrink: 0; background: #ecfdf5; border: 2px solid #a7f3d0; display: flex; align-items: center; justify-content: center;">
+                        <div style="display: flex; align-items: center; gap: 1.5rem;">
+                            <div style="width: 9rem; height: 10.5rem; border-radius: 1.25rem; overflow: hidden; flex-shrink: 0; background: #ecfdf5; border: 2px solid #a7f3d0; display: flex; align-items: center; justify-content: center;">
                                 @if ($shintaPhotoUrl)
-                                    <img src="{{ $shintaPhotoUrl }}" alt="Shinta - Head SGM" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                                    <img src="{{ $shintaPhotoUrl }}" alt="Sinta Kartika, S.E - Head of SGM" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;">
                                 @else
-                                    <svg style="width: 2.5rem; height: 2.5rem; color: #059669; opacity: 0.7;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg style="width: 3.5rem; height: 3.5rem; color: #059669; opacity: 0.7;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
                                 @endif
                             </div>
                             <div style="min-width: 0;">
-                                <span style="display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; background: #d1fae5; color: #047857; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.35rem;">
+                                <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: #d1fae5; color: #047857; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem;">
                                     Head of SGM
                                 </span>
-                                <h3 class="text-xl font-bold text-slate-900 dark:text-white" style="margin: 0;">Sinta Kartika, S.E</h3>
-                                <p class="text-sm text-slate-500 dark:text-slate-400" style="margin: 0.2rem 0 0;">PT Sumpah Gajah Mada</p>
+                                <h3 class="text-2xl font-bold text-slate-900 dark:text-white" style="margin: 0;">Sinta Kartika, S.E</h3>
+                                <p class="text-sm text-slate-500 dark:text-slate-400" style="margin: 0.3rem 0 0;">PT Sumpah Gajah Mada</p>
                             </div>
                         </div>
                     </div>
@@ -316,17 +316,17 @@
                                 ? asset('assets/images/sgm/' . basename($certLogoFiles[0])) . '?v=' . filemtime($certLogoFiles[0])
                                 : null;
                         @endphp
-                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-md border border-slate-200 dark:border-slate-700 text-center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;">
-                            <div style="height: 5rem; width: 100%; display: flex; align-items: center; justify-content: center;">
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-md border border-slate-200 dark:border-slate-700 text-center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.85rem;">
+                            <div style="height: 9.5rem; width: 100%; display: flex; align-items: center; justify-content: center;">
                                 @if ($certLogoUrl)
-                                    <img src="{{ $certLogoUrl }}" alt="Logo {{ $cert['title'] }}" style="max-height: 4.5rem; max-width: 100%; object-fit: contain;">
+                                    <img src="{{ $certLogoUrl }}" alt="Logo {{ $cert['title'] }}" style="max-height: 9rem; max-width: 100%; object-fit: contain;">
                                 @else
                                     <div style="padding: 0.65rem 1.5rem; border-radius: 1rem; background: linear-gradient(135deg, #059669, #0d9488); color: #ffffff; font-weight: 800; font-size: 1.35rem; letter-spacing: 0.06em; box-shadow: 0 8px 20px -8px rgba(5, 150, 105, 0.5);">
                                         {{ $cert['title'] }}
                                     </div>
                                 @endif
                             </div>
-                            <div class="font-bold text-slate-900 dark:text-white text-base">{{ $cert['title'] }}</div>
+                            <div class="font-bold text-slate-900 dark:text-white text-lg">{{ $cert['title'] }}</div>
                             <p class="text-xs text-slate-500 dark:text-slate-400" style="margin: 0;">{{ $cert['subtitle'] }}</p>
                         </div>
                     @endforeach
@@ -475,16 +475,16 @@
         html.dark .sgm-prod-section { background: rgba(15, 23, 42, 0.7); }
         .sgm-prod-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
         @media (min-width: 768px) { .sgm-prod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; } }
-        @media (min-width: 1024px) { .sgm-prod-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; } }
+        @media (min-width: 1024px) { .sgm-prod-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } }
         .sgm-prod-card {
-            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1.25rem; padding: 1rem;
-            aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+            background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 1.25rem; padding: 0;
+            aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center;
             overflow: hidden; cursor: pointer;
             transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
         .sgm-prod-card:hover { transform: translateY(-4px); border-color: #34d399; box-shadow: 0 14px 28px -12px rgba(16, 185, 129, 0.25); }
-        html.dark .sgm-prod-card { background: #ffffff; border-color: #334155; }
-        .sgm-prod-card img { width: 100%; height: 100%; object-fit: contain; display: block; transition: transform 0.35s ease; }
+        html.dark .sgm-prod-card { background: #1e293b; border-color: #334155; }
+        .sgm-prod-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
         .sgm-prod-card:hover img { transform: scale(1.06); }
     </style>
 
