@@ -113,19 +113,37 @@ class AfterSalesPage extends Model
         try {
             $allActive = Team::active()->ordered()->get();
             $matched = $allActive->filter(function (Team $member) {
-                $haystack = strtolower(($member->name ?? '') . ' ' . ($member->position ?? ''));
-                foreach (['teknisi', 'technician', 'engineer', 'elektromed', 'electromed', 'after sales', 'service', 'arifa'] as $kw) {
-                    if (str_contains($haystack, $kw)) {
+                $name = strtolower(trim($member->name ?? ''));
+                $pos = strtolower(trim($member->position ?? ''));
+
+                if (str_contains($name, 'syarifah') || str_contains($pos, 'customer service')) {
+                    return false;
+                }
+
+                if (preg_match('/\barifa\b/', $name) || str_contains($name, 'ricky arindi') || str_contains($name, 'arindi')) {
+                    return true;
+                }
+
+                foreach (['teknisi', 'technician', 'engineer', 'elektromed', 'electromed', 'after sales'] as $kw) {
+                    if (str_contains($pos, $kw)) {
                         return true;
                     }
                 }
+
                 return false;
             })->values();
 
-            // Put Head / Lead / Arifa first
+            // Put Head / Arifa first, ensure Ricky Arindi is included in the 4 slots
             $sorted = $matched->sortByDesc(function (Team $member) {
-                $haystack = strtolower(($member->name ?? '') . ' ' . ($member->position ?? ''));
-                return (str_contains($haystack, 'head') || str_contains($haystack, 'arifa')) ? 1 : 0;
+                $name = strtolower(trim($member->name ?? ''));
+                $pos = strtolower(trim($member->position ?? ''));
+                if (str_contains($pos, 'head') || preg_match('/\barifa\b/', $name)) {
+                    return 3;
+                }
+                if (str_contains($name, 'ricky arindi') || str_contains($name, 'arindi')) {
+                    return 2;
+                }
+                return 1;
             })->take(4)->values();
 
             if ($sorted->isNotEmpty()) {
