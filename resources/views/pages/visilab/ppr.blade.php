@@ -34,8 +34,11 @@
                 </svg>
                 <span>Visi Academy</span>
             </span>
+            @php
+                $pprHeroTitle = trim(preg_replace('/\s+di\s+jakarta\b/i', '', $page->hero_title ?? __('Pelatihan Petugas Radiasi')));
+            @endphp
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
-                {!! str_replace(['Pelatihan Petugas Radiasi', 'Petugas Radiasi'], [__('Pelatihan') . ' <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-violet-400">' . __('Petugas Radiasi') . '</span>', '<span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-violet-400">' . __('Petugas Radiasi') . '</span>'], $page->hero_title ?? __('Pelatihan Petugas Radiasi')) !!}
+                {!! str_replace(['Pelatihan Petugas Radiasi', 'Petugas Radiasi'], [__('Pelatihan') . ' <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-violet-400">' . __('Petugas Radiasi') . '</span>', '<span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-violet-400">' . __('Petugas Radiasi') . '</span>'], $pprHeroTitle) !!}
             </h1>
             <p class="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
                 {{ $page->hero_description ?? __('Program pelatihan komprehensif untuk meningkatkan kompetensi dan keahlian petugas radiasi sesuai standar keselamatan nasional.') }}
