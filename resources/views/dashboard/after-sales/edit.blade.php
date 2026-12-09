@@ -59,7 +59,7 @@
             </x-dashboard.card>
 
             {{-- Jenis Layanan (Dynamic, also populates Form dropdown) --}}
-            <x-dashboard.card x-data="assServicesManager(@js($config['services'] ?? []))">
+            <x-dashboard.card x-data="assServicesManager()">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Jenis Layanan &amp; Opsi Problem Form</h2>
                     <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Setiap layanan otomatis tampil sebagai kartu layanan dan pilihan dropdown Problem di Form Pelayanan</p>
@@ -113,7 +113,7 @@
             </x-dashboard.card>
 
             {{-- Technician Team --}}
-            <x-dashboard.card x-data="assTeamManager(@js($config['technicians'] ?? []), @js($teamMembers ?? []))">
+            <x-dashboard.card x-data="assTeamManager()">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Technician Team</h2>
                     <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pilih langsung dari data <strong>Our Team</strong> (foto, nama &amp; jabatan otomatis terisi) atau ubah manual</p>
@@ -180,7 +180,7 @@
             </x-dashboard.card>
 
             {{-- Info Kontak & Alamat --}}
-            <x-dashboard.card x-data="assAddressesManager(@js($config['addresses'] ?? []))">
+            <x-dashboard.card x-data="assAddressesManager()">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Info Kontak &amp; Alamat</h2>
                 </div>
@@ -230,7 +230,7 @@
             </x-dashboard.card>
 
             {{-- Galeri Foto Slide --}}
-            <x-dashboard.card x-data="assGalleryManager(@js($config['gallery'] ?? []))">
+            <x-dashboard.card x-data="assGalleryManager()">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Galeri Foto Dokumentasi (Slide)</h2>
                     <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola foto slide dokumentasi After Sales Service (max 5MB per file)</p>
@@ -304,9 +304,18 @@
 
 @push('scripts')
 <script>
-function assServicesManager(initial) {
+window.__ASS_INIT__ = @json([
+    'services' => array_values($config['services'] ?? []),
+    'technicians' => array_values($config['technicians'] ?? []),
+    'teamMembers' => array_values($teamMembers ?? []),
+    'addresses' => array_values($config['addresses'] ?? []),
+    'gallery' => array_values($config['gallery'] ?? []),
+]);
+
+function assServicesManager() {
+    const initial = window.__ASS_INIT__.services || [];
     return {
-        services: (initial && initial.length)
+        services: initial.length
             ? initial.map(s => ({ title: s.title || '', description: s.description || '', image: s.image || '', preview: null, remove_image: false }))
             : [{ title: '', description: '', image: '', preview: null, remove_image: false }],
         add() { this.services.push({ title: '', description: '', image: '', preview: null, remove_image: false }); },
@@ -326,18 +335,21 @@ function assServicesManager(initial) {
     };
 }
 
-function assAddressesManager(initial) {
+function assAddressesManager() {
+    const initial = window.__ASS_INIT__.addresses || [];
     return {
-        addresses: initial || [],
+        addresses: initial.map(a => ({ label: a.label || '', detail: a.detail || '' })),
         add() { this.addresses.push({ label: '', detail: '' }); },
         remove(idx) { this.addresses.splice(idx, 1); }
     };
 }
 
-function assTeamManager(initial, teamOptions) {
+function assTeamManager() {
+    const initial = window.__ASS_INIT__.technicians || [];
+    const teamOptions = window.__ASS_INIT__.teamMembers || [];
     return {
-        teamOptions: teamOptions || [],
-        technicians: (initial && initial.length)
+        teamOptions: teamOptions,
+        technicians: initial.length
             ? initial.map(t => ({ name: t.name || '', title: t.title || '', photo: t.photo || '', preview: null, remove_photo: false }))
             : [],
         add() { this.technicians.push({ name: '', title: '', photo: '', preview: null, remove_photo: false }); },
@@ -366,9 +378,10 @@ function assTeamManager(initial, teamOptions) {
     };
 }
 
-function assGalleryManager(initial) {
+function assGalleryManager() {
+    const initial = window.__ASS_INIT__.gallery || [];
     return {
-        existing: (initial || []).map((item, idx) => ({ ...item, _origIdx: idx, _uid: 'g-' + idx })),
+        existing: initial.map((item, idx) => ({ ...item, _origIdx: idx, _uid: 'g-' + idx })),
         deletedOrigIndices: [],
         newUploads: [{ preview: null, caption: '' }],
         removeExisting(idx) {
