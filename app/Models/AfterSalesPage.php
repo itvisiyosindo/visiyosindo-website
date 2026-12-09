@@ -66,7 +66,7 @@ class AfterSalesPage extends Model
                 ],
             ],
             'contact_email' => 'admin@visiyosindo.com',
-            'contact_whatsapp' => '081261457547',
+            'contact_whatsapp' => '+62 896-3098-5976',
             'contact_phone' => '021-3005-3504',
             'addresses' => [
                 [
@@ -99,7 +99,15 @@ class AfterSalesPage extends Model
                 return $defaults;
             }
 
-            return array_merge($defaults, $record->data);
+            $merged = array_merge($defaults, $record->data);
+
+            // Auto-migrate previously saved old admin WA number to Head Teknisi WA
+            $savedDigits = preg_replace('/\D+/', '', (string) ($merged['contact_whatsapp'] ?? ''));
+            if ($savedDigits === '081261457547' || $savedDigits === '6281261457547') {
+                $merged['contact_whatsapp'] = $defaults['contact_whatsapp'];
+            }
+
+            return $merged;
         } catch (\Throwable $e) {
             return $defaults;
         }
@@ -125,6 +133,6 @@ class AfterSalesPage extends Model
         if (str_starts_with($digits, '0')) {
             return '62' . substr($digits, 1);
         }
-        return $digits ?: '6281261457547';
+        return $digits ?: '6289630985976';
     }
 }

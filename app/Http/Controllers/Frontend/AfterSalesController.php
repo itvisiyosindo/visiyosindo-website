@@ -11,7 +11,7 @@ class AfterSalesController extends Controller
     public function index(): View
     {
         $config = AfterSalesPage::getConfig();
-        $waNumber = AfterSalesPage::whatsappNumber($config['contact_whatsapp'] ?? '081261457547');
+        $waNumber = AfterSalesPage::whatsappNumber($config['contact_whatsapp'] ?? '+62 896-3098-5976');
 
         return view('pages.after-sales', compact('config', 'waNumber'));
     }
