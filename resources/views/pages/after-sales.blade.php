@@ -3,6 +3,7 @@
         $services = array_values($config['services'] ?? []);
         $addresses = array_values($config['addresses'] ?? []);
         $gallerySlides = array_values($config['gallery'] ?? []);
+        $technicians = array_values($config['technicians'] ?? []);
         $serviceIcons = [
             'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
             'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z',
@@ -188,6 +189,50 @@
         .ass-card-btn:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
         html.dark .ass-card-btn { background: rgba(59, 130, 246, 0.14); border-color: rgba(96, 165, 250, 0.3); color: #93c5fd; }
         html.dark .ass-card-btn:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+
+        /* Technician Team */
+        .ass-team-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+        @media (min-width: 640px) { .ass-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .ass-team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
+        .ass-team-card {
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1.35rem; overflow: hidden;
+            box-shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.12);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        html.dark .ass-team-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
+        .ass-team-card:hover {
+            transform: translateY(-5px); border-color: #93c5fd;
+            box-shadow: 0 20px 38px -18px rgba(37, 99, 235, 0.24);
+        }
+        html.dark .ass-team-card:hover { border-color: rgba(96, 165, 250, 0.45); }
+        .ass-team-photo {
+            aspect-ratio: 3 / 4; width: 100%; overflow: hidden;
+            background: linear-gradient(155deg, #eff6ff 0%, #e2e8f0 100%);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        html.dark .ass-team-photo { background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%); }
+        .ass-team-photo img {
+            width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+            transition: transform 0.45s ease;
+        }
+        .ass-team-card:hover .ass-team-photo img { transform: scale(1.04); }
+        .ass-team-placeholder-icon {
+            width: 4.5rem; height: 4.5rem; border-radius: 999px;
+            background: rgba(37, 99, 235, 0.12); color: #2563eb;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        html.dark .ass-team-placeholder-icon { background: rgba(96, 165, 250, 0.16); color: #60a5fa; }
+        .ass-team-placeholder-icon svg { width: 2.35rem; height: 2.35rem; }
+        .ass-team-placeholder-text { font-size: 0.74rem; font-weight: 600; color: #64748b; }
+        html.dark .ass-team-placeholder-text { color: #94a3b8; }
+        .ass-team-body { padding: 1.25rem 1.15rem 1.35rem; text-align: center; }
+        .ass-team-name { margin: 0 0 0.35rem; font-size: 1.08rem; font-weight: 700; color: #0f172a; line-height: 1.3; }
+        html.dark .ass-team-name { color: #ffffff; }
+        .ass-team-role {
+            display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px;
+            font-size: 0.75rem; font-weight: 600; color: #2563eb; background: #eff6ff; border: 1px solid #dbeafe;
+        }
+        html.dark .ass-team-role { color: #93c5fd; background: rgba(59, 130, 246, 0.15); border-color: rgba(96, 165, 250, 0.28); }
 
         /* Form + Contact Layout */
         .ass-contact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
@@ -489,8 +534,47 @@
             </div>
         </section>
 
+        {{-- Technician Team --}}
+        @if(count($technicians) > 0)
+        <section class="ass-section-muted">
+            <div class="ass-wrap">
+                <div class="ass-head">
+                    <span class="ass-eyebrow"><i></i> Technician Team</span>
+                    <h2 class="ass-title">Tim <span>Teknisi Kami</span></h2>
+                    <p class="ass-desc">
+                        Didukung oleh tim teknisi profesional dan tersertifikasi yang siap menangani instalasi, perawatan, dan perbaikan alat kesehatan Anda.
+                    </p>
+                </div>
+
+                <div class="ass-team-grid">
+                    @foreach($technicians as $tech)
+                        @php $techPhoto = trim((string) ($tech['photo'] ?? '')); @endphp
+                        <div class="ass-team-card">
+                            <div class="ass-team-photo">
+                                @if($techPhoto !== '')
+                                    <img src="{{ $techPhoto }}" alt="{{ $tech['name'] }} - {{ $tech['title'] }}" loading="lazy" decoding="async">
+                                @else
+                                    <div class="ass-team-placeholder-icon">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                        </svg>
+                                    </div>
+                                    <span class="ass-team-placeholder-text">Foto segera hadir</span>
+                                @endif
+                            </div>
+                            <div class="ass-team-body">
+                                <h3 class="ass-team-name">{{ $tech['name'] }}</h3>
+                                <span class="ass-team-role">{{ $tech['title'] }}</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+        @endif
+
         {{-- Form Pelayanan & Info Kontak --}}
-        <section id="form-pelayanan" class="ass-section-muted">
+        <section id="form-pelayanan" class="ass-section-light">
             <div class="ass-wrap">
                 <div class="ass-contact-grid">
                     {{-- Form Pelayanan --}}
@@ -623,7 +707,7 @@
 
         {{-- Galeri Dokumentasi (Slide) --}}
         @if(count($gallerySlides) > 0)
-        <section class="ass-section-light">
+        <section class="ass-section-muted">
             <div class="ass-wrap">
                 <div class="ass-head">
                     <span class="ass-eyebrow"><i></i> Dokumentasi</span>

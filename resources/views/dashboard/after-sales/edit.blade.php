@@ -112,6 +112,60 @@
                 </div>
             </x-dashboard.card>
 
+            {{-- Technician Team --}}
+            <x-dashboard.card x-data="assTeamManager(@js($config['technicians'] ?? []))">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Technician Team</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola foto, nama, dan jabatan tim teknisi After Sales Service (4 orang default)</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <template x-for="(tech, index) in technicians" :key="index">
+                        <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-slate-800 dark:text-slate-200" x-text="'Teknisi #' + (index + 1)"></span>
+                                <button type="button" @click="remove(index)" class="text-xs text-red-600 hover:underline">Hapus</button>
+                            </div>
+
+                            <input type="hidden" :name="'technicians[' + index + '][photo]'" :value="tech.photo || ''">
+                            <input type="hidden" :name="'technicians[' + index + '][remove_photo]'" :value="tech.remove_photo ? 1 : 0">
+
+                            <div class="flex gap-3 items-start">
+                                <template x-if="(tech.preview || tech.photo) && !tech.remove_photo">
+                                    <div class="shrink-0">
+                                        <img :src="tech.preview || tech.photo" :alt="tech.name" class="w-20 h-24 object-cover object-top rounded-lg border border-slate-200 dark:border-slate-600">
+                                        <button type="button" @click="clearPhoto(index)" class="mt-1 block text-xs text-red-600 hover:underline">Hapus foto</button>
+                                    </div>
+                                </template>
+                                <div class="flex-1 space-y-2.5">
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Nama <span class="text-red-500">*</span></label>
+                                        <input type="text" :name="'technicians[' + index + '][name]'" x-model="tech.name" required placeholder="Contoh: Arifa Sakya"
+                                            class="w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Jabatan / Title <span class="text-red-500">*</span></label>
+                                        <input type="text" :name="'technicians[' + index + '][title]'" x-model="tech.title" required placeholder="Contoh: Head Teknisi"
+                                            class="w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Foto (portrait 3:4, max 5MB)</label>
+                                        <input type="file" :name="'technician_photos[' + index + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                            @change="onPhotoChange($event, index)"
+                                            class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <button type="button" @click="add()"
+                    class="w-full py-2.5 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600 transition-colors">
+                    + Tambah Anggota Technician Team
+                </button>
+            </x-dashboard.card>
+
             {{-- Info Kontak & Alamat --}}
             <x-dashboard.card x-data="assAddressesManager(@js($config['addresses'] ?? []))">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
@@ -264,6 +318,28 @@ function assAddressesManager(initial) {
         addresses: initial || [],
         add() { this.addresses.push({ label: '', detail: '' }); },
         remove(idx) { this.addresses.splice(idx, 1); }
+    };
+}
+
+function assTeamManager(initial) {
+    return {
+        technicians: (initial && initial.length)
+            ? initial.map(t => ({ name: t.name || '', title: t.title || '', photo: t.photo || '', preview: null, remove_photo: false }))
+            : [],
+        add() { this.technicians.push({ name: '', title: '', photo: '', preview: null, remove_photo: false }); },
+        remove(idx) { this.technicians.splice(idx, 1); },
+        onPhotoChange(event, idx) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            this.technicians[idx].remove_photo = false;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.technicians[idx].preview = e.target.result; };
+            reader.readAsDataURL(file);
+        },
+        clearPhoto(idx) {
+            this.technicians[idx].preview = null;
+            this.technicians[idx].remove_photo = true;
+        }
     };
 }
 

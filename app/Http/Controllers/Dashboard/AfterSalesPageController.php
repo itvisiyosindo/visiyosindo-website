@@ -41,6 +41,12 @@ class AfterSalesPageController extends Controller
             'delete_gallery_images' => 'nullable|array',
             'gallery_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_captions' => 'nullable|array',
+            'technicians' => 'nullable|array',
+            'technicians.*.name' => 'required|string|max:255',
+            'technicians.*.title' => 'required|string|max:255',
+            'technicians.*.photo' => 'nullable|string|max:500',
+            'technicians.*.remove_photo' => 'nullable|boolean',
+            'technician_photos.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ]);
 
         $currentConfig = AfterSalesPage::getConfig();
@@ -117,6 +123,33 @@ class AfterSalesPageController extends Controller
             'detail' => trim($a['detail'] ?? ''),
         ], $validated['addresses'] ?? []), fn ($a) => $a['label'] !== ''));
 
+        $technicians = [];
+        foreach (($validated['technicians'] ?? []) as $idx => $tech) {
+            $photoUrl = trim((string) ($tech['photo'] ?? ''));
+
+            if (!empty($tech['remove_photo'])) {
+                if (str_starts_with($photoUrl, '/storage/')) {
+                    Storage::disk('public')->delete(str_replace('/storage/', '', $photoUrl));
+                }
+                $photoUrl = '';
+            }
+
+            if ($request->hasFile("technician_photos.{$idx}")) {
+                $file = $request->file("technician_photos.{$idx}");
+                $path = $file->store('after-sales/technicians', 'public');
+                if (str_starts_with($photoUrl, '/storage/')) {
+                    Storage::disk('public')->delete(str_replace('/storage/', '', $photoUrl));
+                }
+                $photoUrl = Storage::url($path);
+            }
+
+            $technicians[] = [
+                'name' => trim($tech['name']),
+                'title' => trim($tech['title']),
+                'photo' => $photoUrl,
+            ];
+        }
+
         AfterSalesPage::saveConfig([
             'hero_title' => trim($validated['hero_title']),
             'hero_subtitle' => trim($validated['hero_subtitle']),
@@ -126,6 +159,7 @@ class AfterSalesPageController extends Controller
             'services' => $services,
             'addresses' => $addresses,
             'gallery' => $gallery,
+            'technicians' => $technicians,
         ]);
 
         return redirect()

@@ -83,6 +83,28 @@ class AfterSalesPage extends Model
                 ],
             ],
             'gallery' => $gallery,
+            'technicians' => [
+                [
+                    'name' => 'Arifa Sakya',
+                    'title' => 'Head Teknisi',
+                    'photo' => '',
+                ],
+                [
+                    'name' => 'Teknisi 2',
+                    'title' => 'Field Service Engineer',
+                    'photo' => '',
+                ],
+                [
+                    'name' => 'Teknisi 3',
+                    'title' => 'Field Service Engineer',
+                    'photo' => '',
+                ],
+                [
+                    'name' => 'Teknisi 4',
+                    'title' => 'Field Service Engineer',
+                    'photo' => '',
+                ],
+            ],
         ];
     }
 
