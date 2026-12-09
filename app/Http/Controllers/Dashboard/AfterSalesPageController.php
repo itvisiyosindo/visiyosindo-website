@@ -29,6 +29,9 @@ class AfterSalesPageController extends Controller
             'services' => 'required|array|min:1',
             'services.*.title' => 'required|string|max:255',
             'services.*.description' => 'required|string|max:2000',
+            'services.*.image' => 'nullable|string|max:500',
+            'services.*.remove_image' => 'nullable|boolean',
+            'service_images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'addresses' => 'nullable|array',
             'addresses.*.label' => 'required|string|max:255',
             'addresses.*.detail' => 'nullable|string|max:500',
@@ -82,10 +85,32 @@ class AfterSalesPageController extends Controller
             }
         }
 
-        $services = array_values(array_map(fn ($s) => [
-            'title' => trim($s['title']),
-            'description' => trim($s['description']),
-        ], $validated['services']));
+        $services = [];
+        foreach ($validated['services'] as $idx => $s) {
+            $imageUrl = trim((string) ($s['image'] ?? ''));
+
+            if (!empty($s['remove_image'])) {
+                if (str_starts_with($imageUrl, '/storage/')) {
+                    Storage::disk('public')->delete(str_replace('/storage/', '', $imageUrl));
+                }
+                $imageUrl = '';
+            }
+
+            if ($request->hasFile("service_images.{$idx}")) {
+                $file = $request->file("service_images.{$idx}");
+                $path = $file->store('after-sales/services', 'public');
+                if (str_starts_with($imageUrl, '/storage/')) {
+                    Storage::disk('public')->delete(str_replace('/storage/', '', $imageUrl));
+                }
+                $imageUrl = Storage::url($path);
+            }
+
+            $services[] = [
+                'title' => trim($s['title']),
+                'description' => trim($s['description']),
+                'image' => $imageUrl,
+            ];
+        }
 
         $addresses = array_values(array_filter(array_map(fn ($a) => [
             'label' => trim($a['label'] ?? ''),

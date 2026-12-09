@@ -83,6 +83,25 @@
                                 <textarea :name="'services[' + index + '][description]'" x-model="service.description" required rows="2"
                                     class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"></textarea>
                             </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Foto Layanan (opsional, rasio 16:10, max 5MB)</label>
+                                <input type="hidden" :name="'services[' + index + '][image]'" :value="service.image || ''">
+                                <input type="hidden" :name="'services[' + index + '][remove_image]'" :value="service.remove_image ? 1 : 0">
+                                <div class="flex flex-col sm:flex-row gap-3 items-start">
+                                    <template x-if="(service.preview || service.image) && !service.remove_image">
+                                        <div class="relative shrink-0">
+                                            <img :src="service.preview || service.image" :alt="service.title" class="w-36 h-24 object-cover rounded-lg border border-slate-200 dark:border-slate-600">
+                                            <button type="button" @click="clearImage(index)"
+                                                class="mt-1 block text-xs text-red-600 hover:underline">Hapus foto</button>
+                                        </div>
+                                    </template>
+                                    <div class="flex-1 w-full">
+                                        <input type="file" :name="'service_images[' + index + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                            @change="onImageChange($event, index)"
+                                            class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </template>
 
@@ -220,9 +239,23 @@
 <script>
 function assServicesManager(initial) {
     return {
-        services: (initial && initial.length) ? initial : [{ title: '', description: '' }],
-        add() { this.services.push({ title: '', description: '' }); },
-        remove(idx) { if (this.services.length > 1) this.services.splice(idx, 1); }
+        services: (initial && initial.length)
+            ? initial.map(s => ({ title: s.title || '', description: s.description || '', image: s.image || '', preview: null, remove_image: false }))
+            : [{ title: '', description: '', image: '', preview: null, remove_image: false }],
+        add() { this.services.push({ title: '', description: '', image: '', preview: null, remove_image: false }); },
+        remove(idx) { if (this.services.length > 1) this.services.splice(idx, 1); },
+        onImageChange(event, idx) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            this.services[idx].remove_image = false;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.services[idx].preview = e.target.result; };
+            reader.readAsDataURL(file);
+        },
+        clearImage(idx) {
+            this.services[idx].preview = null;
+            this.services[idx].remove_image = true;
+        }
     };
 }
 

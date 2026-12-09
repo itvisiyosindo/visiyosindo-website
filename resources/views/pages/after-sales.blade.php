@@ -131,6 +131,35 @@
         }
         html.dark .ass-service-card:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(96, 165, 250, 0.45); }
 
+        .ass-card-media {
+            position: relative; aspect-ratio: 16 / 10; border-radius: 1rem; overflow: hidden;
+            margin-bottom: 1.25rem; background: #eff6ff; border: 1px solid #dbeafe;
+        }
+        html.dark .ass-card-media { background: rgba(30, 41, 59, 0.7); border-color: rgba(255, 255, 255, 0.08); }
+        .ass-card-media img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transition: transform 0.45s ease;
+        }
+        .ass-service-card:hover .ass-card-media img { transform: scale(1.05); }
+        .ass-card-media-placeholder {
+            width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 0.55rem; padding: 1rem; text-align: center;
+            background: linear-gradient(145deg, #eff6ff 0%, #f1f5f9 100%);
+            border: 1.5px dashed #bfdbfe; border-radius: 1rem; box-sizing: border-box;
+        }
+        html.dark .ass-card-media-placeholder {
+            background: linear-gradient(145deg, rgba(30, 58, 138, 0.22) 0%, rgba(15, 23, 42, 0.65) 100%);
+            border-color: rgba(96, 165, 250, 0.25);
+        }
+        .ass-card-media-placeholder span { font-size: 0.75rem; font-weight: 600; color: #64748b; }
+        html.dark .ass-card-media-placeholder span { color: #94a3b8; }
+        .ass-card-num-overlay {
+            position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2;
+            font-size: 0.75rem; font-weight: 800; letter-spacing: 0.06em; padding: 0.25rem 0.65rem; border-radius: 999px;
+            color: #ffffff; background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
         .ass-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.35rem; }
         .ass-card-icon {
             width: 3.1rem; height: 3.1rem; border-radius: 0.95rem;
@@ -424,16 +453,26 @@
 
                 <div class="ass-services-grid">
                     @foreach($services as $index => $service)
-                        @php $iconPath = $serviceIcons[$index % count($serviceIcons)]; @endphp
+                        @php
+                            $iconPath = $serviceIcons[$index % count($serviceIcons)];
+                            $serviceImg = trim((string) ($service['image'] ?? ''));
+                        @endphp
                         <div class="ass-service-card">
                             <div>
-                                <div class="ass-card-top">
-                                    <div class="ass-card-icon">
-                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="{{ $iconPath }}" />
-                                        </svg>
-                                    </div>
-                                    <span class="ass-card-num">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                <div class="ass-card-media">
+                                    <span class="ass-card-num-overlay">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
+                                    @if($serviceImg !== '')
+                                        <img src="{{ $serviceImg }}" alt="{{ $service['title'] }}" loading="lazy" decoding="async">
+                                    @else
+                                        <div class="ass-card-media-placeholder">
+                                            <div class="ass-card-icon">
+                                                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="{{ $iconPath }}" />
+                                                </svg>
+                                            </div>
+                                            <span>Foto layanan segera hadir</span>
+                                        </div>
+                                    @endif
                                 </div>
                                 <h3 class="ass-card-title">{{ $service['title'] }}</h3>
                                 <p class="ass-card-text">{{ $service['description'] }}</p>
