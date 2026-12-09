@@ -303,14 +303,17 @@
     </form>
 
 @push('scripts')
+@php
+    $assInitData = [
+        'services' => array_values($config['services'] ?? []),
+        'technicians' => array_values($config['technicians'] ?? []),
+        'teamMembers' => array_values($teamMembers ?? []),
+        'addresses' => array_values($config['addresses'] ?? []),
+        'gallery' => array_values($config['gallery'] ?? []),
+    ];
+@endphp
 <script>
-window.__ASS_INIT__ = @json([
-    'services' => array_values($config['services'] ?? []),
-    'technicians' => array_values($config['technicians'] ?? []),
-    'teamMembers' => array_values($teamMembers ?? []),
-    'addresses' => array_values($config['addresses'] ?? []),
-    'gallery' => array_values($config['gallery'] ?? []),
-]);
+window.__ASS_INIT__ = {!! json_encode($assInitData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) !!};
 
 function assServicesManager() {
     const initial = window.__ASS_INIT__.services || [];
