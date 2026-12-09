@@ -315,6 +315,50 @@
 <script>
 window.__ASS_INIT__ = {!! json_encode($assInitData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) !!};
 
+// Shrink big photos in the browser before upload so the shared host is not overloaded (503)
+function assCompressImage(file, maxDimension = 1600, quality = 0.82) {
+    return new Promise((resolve) => {
+        if (!file || file.size <= 350 * 1024 || !file.type.startsWith('image/')) return resolve(file);
+        const reader = new FileReader();
+        reader.onerror = () => resolve(file);
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => resolve(file);
+            img.onload = () => {
+                let { width, height } = img;
+                if (width > maxDimension || height > maxDimension) {
+                    const ratio = Math.min(maxDimension / width, maxDimension / height);
+                    width = Math.round(width * ratio);
+                    height = Math.round(height * ratio);
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                canvas.toBlob((blob) => {
+                    if (!blob || blob.size >= file.size) return resolve(file);
+                    const base = file.name.replace(/\.[^/.]+$/, '');
+                    resolve(new File([blob], base + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+                }, 'image/jpeg', quality);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function assShrinkInput(input) {
+    const original = input?.files?.[0];
+    if (!original) return null;
+    const compressed = await assCompressImage(original);
+    if (compressed !== original && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        dt.items.add(compressed);
+        input.files = dt.files;
+    }
+    return compressed;
+}
+
 function assServicesManager() {
     const initial = window.__ASS_INIT__.services || [];
     return {
@@ -323,8 +367,8 @@ function assServicesManager() {
             : [{ title: '', description: '', image: '', preview: null, remove_image: false }],
         add() { this.services.push({ title: '', description: '', image: '', preview: null, remove_image: false }); },
         remove(idx) { if (this.services.length > 1) this.services.splice(idx, 1); },
-        onImageChange(event, idx) {
-            const file = event.target.files?.[0];
+        async onImageChange(event, idx) {
+            const file = await assShrinkInput(event.target);
             if (!file) return;
             this.services[idx].remove_image = false;
             const reader = new FileReader();
@@ -366,8 +410,8 @@ function assTeamManager() {
             this.technicians[idx].preview = null;
             this.technicians[idx].remove_photo = false;
         },
-        onPhotoChange(event, idx) {
-            const file = event.target.files?.[0];
+        async onPhotoChange(event, idx) {
+            const file = await assShrinkInput(event.target);
             if (!file) return;
             this.technicians[idx].remove_photo = false;
             const reader = new FileReader();
@@ -395,8 +439,8 @@ function assGalleryManager() {
         },
         addSlot() { this.newUploads.push({ preview: null, caption: '' }); },
         removeSlot(idx) { this.newUploads.splice(idx, 1); },
-        onFileChange(event, idx) {
-            const file = event.target.files?.[0];
+        async onFileChange(event, idx) {
+            const file = await assShrinkInput(event.target);
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (e) => { this.newUploads[idx].preview = e.target.result; };
