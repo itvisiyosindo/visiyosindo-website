@@ -120,19 +120,19 @@
                 <div class="space-y-3">
                     <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Daftar Alamat / Warehouse</label>
                     <template x-for="(addr, index) in addresses" :key="index">
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50 items-end">
-                            <div class="md:col-span-4">
+                        <div class="flex flex-col md:flex-row gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50 md:items-end">
+                            <div class="md:w-1/3">
                                 <label class="block text-xs text-slate-500 mb-1">Nama Lokasi</label>
                                 <input type="text" :name="'addresses[' + index + '][label]'" x-model="addr.label" required placeholder="Contoh: Head Quarter AXA"
                                     class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                             </div>
-                            <div class="md:col-span-7">
+                            <div class="flex-1">
                                 <label class="block text-xs text-slate-500 mb-1">Detail Alamat (opsional)</label>
                                 <input type="text" :name="'addresses[' + index + '][detail]'" x-model="addr.detail" placeholder="Alamat lengkap"
                                     class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                             </div>
-                            <div class="md:col-span-1 text-right">
-                                <button type="button" @click="remove(index)" class="text-xs text-red-600 hover:underline py-2">Hapus</button>
+                            <div class="shrink-0">
+                                <button type="button" @click="remove(index)" class="text-xs font-medium text-red-600 hover:underline py-2 px-2">Hapus</button>
                             </div>
                         </div>
                     </template>
@@ -181,20 +181,20 @@
                 <div class="space-y-3">
                     <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Tambah Foto Baru:</p>
                     <template x-for="(slot, idx) in newUploads" :key="idx">
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 items-start">
-                            <div class="md:col-span-5">
+                        <div class="flex flex-col md:flex-row gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 items-start">
+                            <div class="w-full md:w-2/5">
                                 <input type="file" :name="'gallery_files[' + idx + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
                                     @change="onFileChange($event, idx)"
                                     class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
                                 <img x-show="slot.preview" :src="slot.preview" class="mt-2 w-24 h-20 object-cover rounded-lg">
                             </div>
-                            <div class="md:col-span-6">
+                            <div class="w-full flex-1">
                                 <input type="text" :name="'gallery_captions[' + idx + ']'" x-model="slot.caption"
                                     placeholder="Caption foto (contoh: Instalasi X-Ray di RS ...)"
                                     class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                             </div>
-                            <div class="md:col-span-1 text-right">
-                                <button type="button" @click="removeSlot(idx)" class="text-xs text-red-600 hover:underline py-2">Hapus</button>
+                            <div class="shrink-0">
+                                <button type="button" @click="removeSlot(idx)" class="text-xs font-medium text-red-600 hover:underline py-2 px-2">Hapus</button>
                             </div>
                         </div>
                     </template>
