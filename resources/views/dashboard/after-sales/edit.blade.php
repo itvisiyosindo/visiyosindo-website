@@ -113,10 +113,10 @@
             </x-dashboard.card>
 
             {{-- Technician Team --}}
-            <x-dashboard.card x-data="assTeamManager(@js($config['technicians'] ?? []))">
+            <x-dashboard.card x-data="assTeamManager(@js($config['technicians'] ?? []), @js($teamMembers ?? []))">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Technician Team</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola foto, nama, dan jabatan tim teknisi After Sales Service (4 orang default)</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Pilih langsung dari data <strong>Our Team</strong> (foto, nama &amp; jabatan otomatis terisi) atau ubah manual</p>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -127,13 +127,26 @@
                                 <button type="button" @click="remove(index)" class="text-xs text-red-600 hover:underline">Hapus</button>
                             </div>
 
+                            <template x-if="teamOptions.length > 0">
+                                <div>
+                                    <label class="block text-xs font-medium text-blue-600 dark:text-blue-400 mb-1">Ambil dari Our Team (otomatis pakai foto yang ada)</label>
+                                    <select @change="pickFromTeam($event.target.value, index); $event.target.value = ''"
+                                        class="w-full px-3 py-1.5 text-xs border border-blue-200 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 dark:text-white">
+                                        <option value="">-- Pilih anggota Our Team --</option>
+                                        <template x-for="member in teamOptions" :key="member.id">
+                                            <option :value="member.id" x-text="member.name + ' — ' + member.position"></option>
+                                        </template>
+                                    </select>
+                                </div>
+                            </template>
+
                             <input type="hidden" :name="'technicians[' + index + '][photo]'" :value="tech.photo || ''">
                             <input type="hidden" :name="'technicians[' + index + '][remove_photo]'" :value="tech.remove_photo ? 1 : 0">
 
                             <div class="flex gap-3 items-start">
                                 <template x-if="(tech.preview || tech.photo) && !tech.remove_photo">
                                     <div class="shrink-0">
-                                        <img :src="tech.preview || tech.photo" :alt="tech.name" class="w-20 h-24 object-cover object-top rounded-lg border border-slate-200 dark:border-slate-600">
+                                        <img :src="tech.preview || tech.photo" :alt="tech.name" class="w-20 h-20 object-cover object-top rounded-lg border border-slate-200 dark:border-slate-600">
                                         <button type="button" @click="clearPhoto(index)" class="mt-1 block text-xs text-red-600 hover:underline">Hapus foto</button>
                                     </div>
                                 </template>
@@ -149,7 +162,7 @@
                                             class="w-full px-3 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Foto (portrait 3:4, max 5MB)</label>
+                                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Upload Foto Baru (opsional, max 5MB)</label>
                                         <input type="file" :name="'technician_photos[' + index + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
                                             @change="onPhotoChange($event, index)"
                                             class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
@@ -321,13 +334,23 @@ function assAddressesManager(initial) {
     };
 }
 
-function assTeamManager(initial) {
+function assTeamManager(initial, teamOptions) {
     return {
+        teamOptions: teamOptions || [],
         technicians: (initial && initial.length)
             ? initial.map(t => ({ name: t.name || '', title: t.title || '', photo: t.photo || '', preview: null, remove_photo: false }))
             : [],
         add() { this.technicians.push({ name: '', title: '', photo: '', preview: null, remove_photo: false }); },
         remove(idx) { this.technicians.splice(idx, 1); },
+        pickFromTeam(memberId, idx) {
+            const found = this.teamOptions.find(m => String(m.id) === String(memberId));
+            if (!found) return;
+            this.technicians[idx].name = found.name || '';
+            this.technicians[idx].title = found.position || '';
+            this.technicians[idx].photo = found.photo || '';
+            this.technicians[idx].preview = null;
+            this.technicians[idx].remove_photo = false;
+        },
         onPhotoChange(event, idx) {
             const file = event.target.files?.[0];
             if (!file) return;

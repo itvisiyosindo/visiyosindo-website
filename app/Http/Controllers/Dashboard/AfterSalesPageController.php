@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\AfterSalesPage;
+use App\Models\Team;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -15,7 +16,18 @@ class AfterSalesPageController extends Controller
     {
         $config = AfterSalesPage::getConfig();
 
-        return view('dashboard.after-sales.edit', compact('config'));
+        try {
+            $teamMembers = Team::active()->ordered()->get()->map(fn (Team $m) => [
+                'id' => $m->id,
+                'name' => $m->name,
+                'position' => $m->position,
+                'photo' => $m->image_url ?? '',
+            ])->values()->all();
+        } catch (\Throwable $e) {
+            $teamMembers = [];
+        }
+
+        return view('dashboard.after-sales.edit', compact('config', 'teamMembers'));
     }
 
     public function update(Request $request): RedirectResponse

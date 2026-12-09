@@ -108,9 +108,49 @@ class AfterSalesPage extends Model
         ];
     }
 
+    public static function defaultTechniciansFromTeams(): array
+    {
+        try {
+            $allActive = Team::active()->ordered()->get();
+            $matched = $allActive->filter(function (Team $member) {
+                $haystack = strtolower(($member->name ?? '') . ' ' . ($member->position ?? ''));
+                foreach (['teknisi', 'technician', 'engineer', 'elektromed', 'electromed', 'after sales', 'service', 'arifa'] as $kw) {
+                    if (str_contains($haystack, $kw)) {
+                        return true;
+                    }
+                }
+                return false;
+            })->values();
+
+            // Put Head / Lead / Arifa first
+            $sorted = $matched->sortByDesc(function (Team $member) {
+                $haystack = strtolower(($member->name ?? '') . ' ' . ($member->position ?? ''));
+                return (str_contains($haystack, 'head') || str_contains($haystack, 'arifa')) ? 1 : 0;
+            })->take(4)->values();
+
+            if ($sorted->isNotEmpty()) {
+                return $sorted->map(fn (Team $m) => [
+                    'name' => $m->name,
+                    'title' => $m->position,
+                    'photo' => $m->image_url ?? '',
+                ])->all();
+            }
+        } catch (\Throwable $e) {
+            // Fallback below if DB not ready
+        }
+
+        return [
+            ['name' => 'Arifa Sakya', 'title' => 'Head Teknisi', 'photo' => ''],
+            ['name' => 'Teknisi 2', 'title' => 'Field Service Engineer', 'photo' => ''],
+            ['name' => 'Teknisi 3', 'title' => 'Field Service Engineer', 'photo' => ''],
+            ['name' => 'Teknisi 4', 'title' => 'Field Service Engineer', 'photo' => ''],
+        ];
+    }
+
     public static function getConfig(): array
     {
         $defaults = static::defaultConfig();
+        $defaults['technicians'] = static::defaultTechniciansFromTeams();
 
         try {
             $record = static::where('page_key', 'after-sales')
@@ -127,6 +167,28 @@ class AfterSalesPage extends Model
             $savedDigits = preg_replace('/\D+/', '', (string) ($merged['contact_whatsapp'] ?? ''));
             if ($savedDigits === '081261457547' || $savedDigits === '6281261457547') {
                 $merged['contact_whatsapp'] = $defaults['contact_whatsapp'];
+            }
+
+            // If saved technicians are still placeholder names without photos, auto-pull from Our Team
+            $savedTechs = $merged['technicians'] ?? [];
+            $hasAnyPhoto = collect($savedTechs)->contains(fn ($t) => !empty($t['photo']));
+            $isPlaceholder = empty($savedTechs)
+                || (!$hasAnyPhoto && collect($savedTechs)->contains(fn ($t) => ($t['name'] ?? '') === 'Teknisi 2'));
+
+            if ($isPlaceholder) {
+                $merged['technicians'] = $defaults['technicians'];
+            } elseif (!$hasAnyPhoto) {
+                // Fill missing photos by matching name in Our Team
+                $teamsByName = Team::active()->get()->keyBy(fn (Team $m) => strtolower(trim($m->name)));
+                $merged['technicians'] = array_map(function ($t) use ($teamsByName) {
+                    if (empty($t['photo'])) {
+                        $match = $teamsByName->get(strtolower(trim($t['name'] ?? '')));
+                        if ($match && $match->image_url) {
+                            $t['photo'] = $match->image_url;
+                        }
+                    }
+                    return $t;
+                }, $savedTechs);
             }
 
             return $merged;

@@ -206,7 +206,7 @@
         }
         html.dark .ass-team-card:hover { border-color: rgba(96, 165, 250, 0.45); }
         .ass-team-photo {
-            aspect-ratio: 3 / 4; width: 100%; overflow: hidden;
+            aspect-ratio: 1 / 1; width: 100%; overflow: hidden;
             background: linear-gradient(155deg, #eff6ff 0%, #e2e8f0 100%);
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem;
         }
