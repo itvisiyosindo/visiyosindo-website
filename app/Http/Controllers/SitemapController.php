@@ -57,6 +57,12 @@ class SitemapController extends Controller
                 'priority' => '0.9',
             ],
             [
+                'loc' => route('after-sales'),
+                'lastmod' => $lastmod,
+                'changefreq' => 'monthly',
+                'priority' => '0.8',
+            ],
+            [
                 'loc' => route('our-team'),
                 'lastmod' => $lastmod,
                 'changefreq' => 'monthly',

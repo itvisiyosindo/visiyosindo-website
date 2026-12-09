@@ -195,6 +195,14 @@
                     {{ __('Products') }}
                 </a>
 
+                <!-- After Sales Service -->
+                <a href="{{ route('after-sales') }}"
+                    class="vn-nav-link font-medium rounded-full transition-all duration-300"
+                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                        'text-white/90 hover:text-white hover:bg-white/10'">
+                    {{ __('After Sales') }}
+                </a>
+
                 <!-- News & Event -->
                 <a href="{{ route('news') }}"
                     class="vn-nav-link font-medium rounded-full transition-all duration-300"
@@ -479,6 +487,13 @@
                     :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white hover:bg-white/10'">
                     {{ __('Products') }}
+                </a>
+
+                <a href="{{ route('after-sales') }}" @click="mobileOpen = false"
+                    class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
+                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                        'text-white hover:bg-white/10'">
+                    {{ __('After Sales Service') }}
                 </a>
 
                 <a href="{{ route('news') }}" @click="mobileOpen = false"

@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Http\Controllers\Controller;
+use App\Models\AfterSalesPage;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
+
+class AfterSalesPageController extends Controller
+{
+    public function edit(): View
+    {
+        $config = AfterSalesPage::getConfig();
+
+        return view('dashboard.after-sales.edit', compact('config'));
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'hero_title' => 'required|string|max:255',
+            'hero_subtitle' => 'required|string|max:1000',
+            'contact_email' => 'required|email|max:255',
+            'contact_whatsapp' => 'required|string|max:50',
+            'contact_phone' => 'nullable|string|max:50',
+            'services' => 'required|array|min:1',
+            'services.*.title' => 'required|string|max:255',
+            'services.*.description' => 'required|string|max:2000',
+            'addresses' => 'nullable|array',
+            'addresses.*.label' => 'required|string|max:255',
+            'addresses.*.detail' => 'nullable|string|max:500',
+            'existing_gallery' => 'nullable|array',
+            'existing_gallery.*.image' => 'required|string|max:500',
+            'existing_gallery.*.caption' => 'nullable|string|max:255',
+            'delete_gallery_images' => 'nullable|array',
+            'gallery_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'gallery_captions' => 'nullable|array',
+        ]);
+
+        $currentConfig = AfterSalesPage::getConfig();
+
+        // Delete removed /storage/ files using original indices from current config
+        $deleteIndices = array_map('intval', $request->input('delete_gallery_images', []));
+        $currentGallery = $currentConfig['gallery'] ?? [];
+        foreach ($deleteIndices as $delIdx) {
+            $oldUrl = $currentGallery[$delIdx]['image'] ?? '';
+            if (str_starts_with($oldUrl, '/storage/')) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $oldUrl));
+            }
+        }
+
+        // Keep remaining existing gallery items (with edited captions)
+        $existingInput = $request->input('existing_gallery', []);
+        $gallery = [];
+
+        foreach ($existingInput as $index => $item) {
+            if (in_array((int) $index, $deleteIndices, true)) {
+                continue;
+            }
+            if (!empty($item['image'])) {
+                $gallery[] = [
+                    'image' => $item['image'],
+                    'caption' => $item['caption'] ?? '',
+                ];
+            }
+        }
+
+        // Append newly uploaded gallery photos
+        if ($request->hasFile('gallery_files')) {
+            $newCaptions = $request->input('gallery_captions', []);
+            foreach ($request->file('gallery_files') as $idx => $file) {
+                if ($file) {
+                    $path = $file->store('after-sales/gallery', 'public');
+                    $gallery[] = [
+                        'image' => Storage::url($path),
+                        'caption' => trim((string) ($newCaptions[$idx] ?? '')) ?: 'Dokumentasi After Sales Service',
+                    ];
+                }
+            }
+        }
+
+        $services = array_values(array_map(fn ($s) => [
+            'title' => trim($s['title']),
+            'description' => trim($s['description']),
+        ], $validated['services']));
+
+        $addresses = array_values(array_filter(array_map(fn ($a) => [
+            'label' => trim($a['label'] ?? ''),
+            'detail' => trim($a['detail'] ?? ''),
+        ], $validated['addresses'] ?? []), fn ($a) => $a['label'] !== ''));
+
+        AfterSalesPage::saveConfig([
+            'hero_title' => trim($validated['hero_title']),
+            'hero_subtitle' => trim($validated['hero_subtitle']),
+            'contact_email' => trim($validated['contact_email']),
+            'contact_whatsapp' => trim($validated['contact_whatsapp']),
+            'contact_phone' => trim((string) ($validated['contact_phone'] ?? '')),
+            'services' => $services,
+            'addresses' => $addresses,
+            'gallery' => $gallery,
+        ]);
+
+        return redirect()
+            ->route('dashboard.after-sales.edit')
+            ->with('success', 'Halaman After Sales Service berhasil diperbarui!');
+    }
+}

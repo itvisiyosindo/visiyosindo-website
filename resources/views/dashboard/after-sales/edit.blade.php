@@ -1,0 +1,261 @@
+<x-layouts.dashboard
+    :breadcrumbs="[
+        ['label' => 'Dashboard', 'url' => route('dashboard')],
+        ['label' => 'After Sales Service']
+    ]"
+    title="Kelola After Sales Service"
+>
+    <x-slot:pageHeader>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">After Sales Service (ASS)</h1>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">Kelola jenis layanan, info kontak, alamat, dan galeri dokumentasi ASS</p>
+            </div>
+            <a href="{{ route('after-sales') }}" target="_blank"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors">
+                Lihat Halaman Publik →
+            </a>
+        </div>
+    </x-slot:pageHeader>
+
+    @if(session('success'))
+        <div class="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm font-medium">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('dashboard.after-sales.update') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+
+        <div class="space-y-6">
+            {{-- Hero Section --}}
+            <x-dashboard.card>
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Hero Section</h2>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Halaman <span class="text-red-500">*</span></label>
+                        <input type="text" name="hero_title" required value="{{ old('hero_title', $config['hero_title'] ?? 'After Sales Service') }}"
+                            class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Subjudul / Deskripsi Singkat <span class="text-red-500">*</span></label>
+                        <textarea name="hero_subtitle" required rows="3"
+                            class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">{{ old('hero_subtitle', $config['hero_subtitle'] ?? '') }}</textarea>
+                    </div>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Jenis Layanan (Dynamic, also populates Form dropdown) --}}
+            <x-dashboard.card x-data="assServicesManager(@js($config['services'] ?? []))">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Jenis Layanan &amp; Opsi Problem Form</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Setiap layanan otomatis tampil sebagai kartu layanan dan pilihan dropdown Problem di Form Pelayanan</p>
+                </div>
+
+                <div class="space-y-4">
+                    <template x-for="(service, index) in services" :key="index">
+                        <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-slate-800 dark:text-slate-200" x-text="'Layanan #' + (index + 1)"></span>
+                                <button type="button" @click="remove(index)" x-show="services.length > 1"
+                                    class="text-xs text-red-600 hover:underline">Hapus</button>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Judul Layanan</label>
+                                <input type="text" :name="'services[' + index + '][title]'" x-model="service.title" required
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Deskripsi</label>
+                                <textarea :name="'services[' + index + '][description]'" x-model="service.description" required rows="2"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"></textarea>
+                            </div>
+                        </div>
+                    </template>
+
+                    <button type="button" @click="add()"
+                        class="w-full py-2.5 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600 transition-colors">
+                        + Tambah Jenis Layanan
+                    </button>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Info Kontak & Alamat --}}
+            <x-dashboard.card x-data="assAddressesManager(@js($config['addresses'] ?? []))">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Info Kontak &amp; Alamat</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email <span class="text-red-500">*</span></label>
+                        <input type="email" name="contact_email" required value="{{ old('contact_email', $config['contact_email'] ?? 'admin@visiyosindo.com') }}"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">WhatsApp (Tujuan Form) <span class="text-red-500">*</span></label>
+                        <input type="text" name="contact_whatsapp" required value="{{ old('contact_whatsapp', $config['contact_whatsapp'] ?? '081261457547') }}"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Telepon Kantor</label>
+                        <input type="text" name="contact_phone" value="{{ old('contact_phone', $config['contact_phone'] ?? '021-3005-3504') }}"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <label class="block text-sm font-medium text-slate-700 dark:text-slate-300">Daftar Alamat / Warehouse</label>
+                    <template x-for="(addr, index) in addresses" :key="index">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50 items-end">
+                            <div class="md:col-span-4">
+                                <label class="block text-xs text-slate-500 mb-1">Nama Lokasi</label>
+                                <input type="text" :name="'addresses[' + index + '][label]'" x-model="addr.label" required placeholder="Contoh: Head Quarter AXA"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                            <div class="md:col-span-7">
+                                <label class="block text-xs text-slate-500 mb-1">Detail Alamat (opsional)</label>
+                                <input type="text" :name="'addresses[' + index + '][detail]'" x-model="addr.detail" placeholder="Alamat lengkap"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                            <div class="md:col-span-1 text-right">
+                                <button type="button" @click="remove(index)" class="text-xs text-red-600 hover:underline py-2">Hapus</button>
+                            </div>
+                        </div>
+                    </template>
+                    <button type="button" @click="add()"
+                        class="w-full py-2 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600">
+                        + Tambah Alamat
+                    </button>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Galeri Foto Slide --}}
+            <x-dashboard.card x-data="assGalleryManager(@js($config['gallery'] ?? []))">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Galeri Foto Dokumentasi (Slide)</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola foto slide dokumentasi After Sales Service (max 5MB per file)</p>
+                </div>
+
+                {{-- Existing Images --}}
+                <template x-if="existing.length > 0">
+                    <div class="mb-6">
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">Foto saat ini (<span x-text="existing.length"></span>):</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <template x-for="(item, index) in existing" :key="item._uid">
+                                <div class="relative bg-slate-50 dark:bg-slate-800 rounded-xl p-3 border border-slate-200 dark:border-slate-700 space-y-2">
+                                    <img :src="item.image" :alt="item.caption" class="w-full h-36 object-cover rounded-lg">
+                                    <input type="hidden" :name="'existing_gallery[' + item._origIdx + '][image]'" :value="item.image">
+                                    <input type="text" :name="'existing_gallery[' + item._origIdx + '][caption]'" x-model="item.caption"
+                                        placeholder="Caption foto"
+                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                    <button type="button" @click="removeExisting(index)"
+                                        class="w-full py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 rounded-lg transition-colors">
+                                        Hapus Foto
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                {{-- Hidden deletion inputs --}}
+                <template x-for="(delIdx, i) in deletedOrigIndices" :key="'del-' + i">
+                    <input type="hidden" name="delete_gallery_images[]" :value="delIdx">
+                </template>
+
+                {{-- Upload New Photos --}}
+                <div class="space-y-3">
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Tambah Foto Baru:</p>
+                    <template x-for="(slot, idx) in newUploads" :key="idx">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 items-start">
+                            <div class="md:col-span-5">
+                                <input type="file" :name="'gallery_files[' + idx + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                    @change="onFileChange($event, idx)"
+                                    class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
+                                <img x-show="slot.preview" :src="slot.preview" class="mt-2 w-24 h-20 object-cover rounded-lg">
+                            </div>
+                            <div class="md:col-span-6">
+                                <input type="text" :name="'gallery_captions[' + idx + ']'" x-model="slot.caption"
+                                    placeholder="Caption foto (contoh: Instalasi X-Ray di RS ...)"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                            <div class="md:col-span-1 text-right">
+                                <button type="button" @click="removeSlot(idx)" class="text-xs text-red-600 hover:underline py-2">Hapus</button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <button type="button" @click="addSlot()"
+                        class="w-full py-2.5 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600">
+                        + Tambah Slot Upload Foto
+                    </button>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Save Button --}}
+            <div class="flex justify-end gap-3">
+                <button type="submit"
+                    class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow transition-colors cursor-pointer">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </form>
+
+@push('scripts')
+<script>
+function assServicesManager(initial) {
+    return {
+        services: (initial && initial.length) ? initial : [{ title: '', description: '' }],
+        add() { this.services.push({ title: '', description: '' }); },
+        remove(idx) { if (this.services.length > 1) this.services.splice(idx, 1); }
+    };
+}
+
+function assAddressesManager(initial) {
+    return {
+        addresses: initial || [],
+        add() { this.addresses.push({ label: '', detail: '' }); },
+        remove(idx) { this.addresses.splice(idx, 1); }
+    };
+}
+
+function assGalleryManager(initial) {
+    return {
+        existing: (initial || []).map((item, idx) => ({ ...item, _origIdx: idx, _uid: 'g-' + idx })),
+        deletedOrigIndices: [],
+        newUploads: [{ preview: null, caption: '' }],
+        removeExisting(idx) {
+            if (confirm('Hapus foto ini dari galeri ASS?')) {
+                const removed = this.existing.splice(idx, 1)[0];
+                this.deletedOrigIndices.push(removed._origIdx);
+            }
+        },
+        addSlot() { this.newUploads.push({ preview: null, caption: '' }); },
+        removeSlot(idx) { this.newUploads.splice(idx, 1); },
+        onFileChange(event, idx) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.newUploads[idx].preview = e.target.result; };
+            reader.readAsDataURL(file);
+        }
+    };
+}
+</script>
+@endpush
+</x-layouts.dashboard>

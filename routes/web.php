@@ -135,6 +135,27 @@ Route::get('/assets/images/sgm-products/{filename}', function (string $filename)
     abort(404);
 });
 
+// After Sales Service gallery images route (guarantees ASS photos load 200 OK on cPanel)
+Route::get('/assets/images/after-sales/{filename}', function (string $filename) {
+    $filename = basename($filename);
+    $paths = [
+        base_path('public/assets/images/after-sales/' . $filename),
+        public_path('assets/images/after-sales/' . $filename),
+        storage_path('app/public/after-sales/gallery/' . $filename),
+    ];
+
+    foreach ($paths as $path) {
+        if (file_exists($path)) {
+            return response()->file($path, [
+                'Content-Type' => str_ends_with(strtolower($filename), '.png') ? 'image/png' : (str_ends_with(strtolower($filename), '.webp') ? 'image/webp' : 'image/jpeg'),
+                'Cache-Control' => 'public, max-age=31536000',
+            ]);
+        }
+    }
+
+    abort(404);
+});
+
 // SGM Office gallery images route (guarantees SGM photos load 200 OK on cPanel)
 Route::get('/assets/images/sgm/{filename}', function (string $filename) {
     $filename = basename($filename);
@@ -740,6 +761,7 @@ Route::get('/visilab/penyegaran-ppr', [VisilabController::class, 'penyegaranPpr'
 Route::get('/visilab/webinar-edukasi', [VisilabController::class, 'webinarEdukasi'])->name('visilab.webinar-edukasi');
 
 Route::get('/sgm', [\App\Http\Controllers\Dashboard\SgmPageController::class, 'show'])->name('sgm');
+Route::get('/after-sales', [\App\Http\Controllers\Frontend\AfterSalesController::class, 'index'])->name('after-sales');
 
 /*
 |--------------------------------------------------------------------------
@@ -915,6 +937,12 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('dashboard/sgm-page')->name('dashboard.sgm-page.')->group(function () {
         Route::get('/edit', [\App\Http\Controllers\Dashboard\SgmPageController::class, 'edit'])->name('edit')->middleware('permission:view-sgm-page');
         Route::put('/update', [\App\Http\Controllers\Dashboard\SgmPageController::class, 'update'])->name('update')->middleware('permission:edit-sgm-page');
+    });
+
+    // After Sales Service Page Management
+    Route::prefix('dashboard/after-sales')->name('dashboard.after-sales.')->group(function () {
+        Route::get('/edit', [\App\Http\Controllers\Dashboard\AfterSalesPageController::class, 'edit'])->name('edit');
+        Route::put('/update', [\App\Http\Controllers\Dashboard\AfterSalesPageController::class, 'update'])->name('update');
     });
 
     // Director Message Management

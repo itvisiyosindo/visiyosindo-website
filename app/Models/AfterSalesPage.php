@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class AfterSalesPage extends Model
+{
+    protected $table = 'page_contents';
+
+    protected $fillable = [
+        'page_key',
+        'section_key',
+        'title',
+        'subtitle',
+        'content',
+        'data',
+        'image_path',
+        'is_active',
+        'display_order',
+    ];
+
+    protected $casts = [
+        'data' => 'array',
+        'is_active' => 'boolean',
+    ];
+
+    public static function defaultConfig(): array
+    {
+        $gallery = [];
+        for ($i = 1; $i <= 9; $i++) {
+            $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+            $gallery[] = [
+                'image' => "/assets/images/after-sales/ass-{$num}.jpg",
+                'caption' => "Dokumentasi Instalasi & After Sales Service #{$i}",
+            ];
+        }
+
+        return [
+            'hero_title' => 'After Sales Service',
+            'hero_subtitle' => 'Layanan purna jual profesional untuk menjamin keandalan, keamanan, dan keberlangsungan operasional alat kesehatan Anda.',
+            'services' => [
+                [
+                    'title' => 'Garansi Resmi',
+                    'description' => 'Alat masih dalam masa garansi dan mengalami kendala. Siapkan nomor seri (SN) untuk kami cek status garansinya.',
+                ],
+                [
+                    'title' => 'Guide Maintenance',
+                    'description' => 'Panduan perawatan alat secara mandiri, dibantu tim kami lewat WhatsApp, video call, atau buku panduan.',
+                ],
+                [
+                    'title' => 'Visit Maintenance',
+                    'description' => 'Teknisi kami datang langsung ke lokasi Anda untuk pengecekan dan perawatan alat.',
+                ],
+                [
+                    'title' => 'Preventive Maintenance',
+                    'description' => 'Perawatan berkala terjadwal untuk mencegah kerusakan dan menjaga performa alat tetap optimal.',
+                ],
+                [
+                    'title' => 'Service Perbaikan',
+                    'description' => 'Alat rusak, error, atau tidak berfungsi normal. Teknisi akan mendiagnosa dan memperbaikinya.',
+                ],
+                [
+                    'title' => 'Suku Cadang & Aksesori',
+                    'description' => 'Pemesanan suku cadang, aksesori, atau consumable untuk alat Anda. Ketersediaan sparepart terjamin hingga 10 tahun, sehingga alat Anda tetap bisa digunakan dan dirawat dalam jangka panjang.',
+                ],
+            ],
+            'contact_email' => 'admin@visiyosindo.com',
+            'contact_whatsapp' => '081261457547',
+            'contact_phone' => '021-3005-3504',
+            'addresses' => [
+                [
+                    'label' => 'Head Quarter AXA',
+                    'detail' => 'AXA Tower, Kuningan City, Jakarta Selatan',
+                ],
+                [
+                    'label' => 'Warehouse Pusat (PKU)',
+                    'detail' => 'Jl. Inpres No. 268D, Kec. Marpoyan Damai, Kota Pekanbaru, Riau',
+                ],
+                [
+                    'label' => 'Warehouse Yogya',
+                    'detail' => 'Sleman, Daerah Istimewa Yogyakarta',
+                ],
+            ],
+            'gallery' => $gallery,
+        ];
+    }
+
+    public static function getConfig(): array
+    {
+        $defaults = static::defaultConfig();
+
+        try {
+            $record = static::where('page_key', 'after-sales')
+                ->where('section_key', 'main')
+                ->first();
+
+            if (!$record || !is_array($record->data)) {
+                return $defaults;
+            }
+
+            return array_merge($defaults, $record->data);
+        } catch (\Throwable $e) {
+            return $defaults;
+        }
+    }
+
+    public static function saveConfig(array $config): void
+    {
+        static::updateOrCreate(
+            ['page_key' => 'after-sales', 'section_key' => 'main'],
+            [
+                'title' => $config['hero_title'] ?? 'After Sales Service',
+                'subtitle' => $config['hero_subtitle'] ?? '',
+                'data' => $config,
+                'is_active' => true,
+                'display_order' => 1,
+            ]
+        );
+    }
+
+    public static function whatsappNumber(string $raw): string
+    {
+        $digits = preg_replace('/\D+/', '', $raw);
+        if (str_starts_with($digits, '0')) {
+            return '62' . substr($digits, 1);
+        }
+        return $digits ?: '6281261457547';
+    }
+}
