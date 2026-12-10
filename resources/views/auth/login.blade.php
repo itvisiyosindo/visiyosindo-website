@@ -264,8 +264,7 @@
                 </div>
 
                 <!-- Theme Toggle - Top Right -->
-                <div class="flex justify-between items-center mb-4">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pilih Tipe Masuk</span>
+                <div class="flex justify-end items-center mb-6">
                     <button @click="toggleDarkMode()"
                         class="relative w-14 h-7 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
                         :aria-label="isDark ? 'Switch to light mode' : 'Switch to dark mode'">
@@ -301,49 +300,19 @@
                     </button>
                 </div>
 
-                <!-- Role Selector Tabs -->
-                <div class="grid grid-cols-2 p-1 mb-6 rounded-2xl bg-slate-200/80 dark:bg-slate-800 border border-slate-300/60 dark:border-slate-700 text-center">
-                    <button type="button" @click="role = 'student'"
-                        class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                        :class="role === 'student' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
-                        <span>Portal Member</span>
-                    </button>
-                    <button type="button" @click="role = 'admin'"
-                        class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                        :class="role === 'admin' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                        </svg>
-                        <span>Staff / Admin</span>
-                    </button>
-                </div>
-
                 <!-- Login Card -->
                 <div class="w-full">
-                    <!-- Dynamic Header -->
+                    <!-- Unified Portal Header -->
                     <div class="text-center mb-6">
                         <a href="/" class="va-login-card-logo va-logo-adaptive mb-3 group" title="Visi Academy">
                             @include('student.partials.logo')
                         </a>
-                        <template x-if="role === 'student'">
-                            <div>
-                                <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Visi Academy</h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                    Masuk ke akun belajar Anda untuk mengakses kelas & unduh sertifikat.
-                                </p>
-                            </div>
-                        </template>
-                        <template x-if="role === 'admin'">
-                            <div>
-                                <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Management Portal</h2>
-                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                    Login khusus administrator, instruktur & manajemen Visiyosindo.
-                                </p>
-                            </div>
-                        </template>
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white">Portal Login</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                Masuk dengan akun Member, Staff, atau Admin — sistem otomatis mengarahkan sesuai role Anda.
+                            </p>
+                        </div>
                     </div>
 
                     <!-- General Error Alert -->
@@ -472,7 +441,7 @@
                                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
                                 </path>
                             </svg>
-                            <span x-text="loading ? 'Memproses...' : (role === 'student' ? 'Masuk ke Portal Member' : 'Masuk ke Dashboard Admin')"></span>
+                            <span x-text="loading ? 'Memproses...' : 'Masuk'"></span>
                             <svg x-show="!loading" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -481,20 +450,10 @@
                         </button>
                     </form>
 
-                    <!-- Member Account Notice (When role is student) -->
-                    <div x-show="role === 'student'" class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700 text-center">
+                    <!-- Account Notice -->
+                    <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700 text-center">
                         <p class="text-xs text-slate-500 dark:text-slate-400">
-                            Belum memiliki akun member? Akun Visi Academy dibuatkan oleh Admin.
-                        </p>
-                    </div>
-
-                    <!-- Admin Helper Notice (When role is admin) -->
-                    <div x-show="role === 'admin'" class="mt-6 pt-4 text-center">
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
-                            Bukan staff atau admin?
-                            <button type="button" @click="role = 'student'" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">
-                                Beralih ke Login Member (Visi Academy)
-                            </button>
+                            Belum memiliki akun? Akun Visi Academy dibuatkan oleh Admin.
                         </p>
                     </div>
                 </div>
@@ -513,7 +472,6 @@
     <script>
         function loginForm() {
             return {
-                role: 'student',
                 form: {
                     email: '',
                     password: '',
