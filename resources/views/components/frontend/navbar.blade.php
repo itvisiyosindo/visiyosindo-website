@@ -89,9 +89,10 @@
 <nav x-data="{
     mobileOpen: false,
     aboutDropdown: false,
+    productsDropdown: false,
     visilabDropdown: false,
     solidPage: document.documentElement.dataset.navbarSolid === 'true'
-}" @click.away="aboutDropdown = false; visilabDropdown = false"
+}" @click.away="aboutDropdown = false; productsDropdown = false; visilabDropdown = false"
     class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-3 px-3 sm:px-4" :class="(scrolled || solidPage) && 'py-2'">
     <div class="navbar-bg-scrolled max-w-7xl mx-auto transition-all duration-500"
         :class="(scrolled || solidPage) ?
@@ -187,13 +188,54 @@
                     </div>
                 </div>
 
-                <!-- Produk Kami -->
-                <a href="{{ route('products') }}"
-                    class="vn-nav-link font-medium rounded-full transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
-                        'text-white/90 hover:text-white hover:bg-white/10'">
-                    {{ __('Products') }}
-                </a>
+                <!-- Products Dropdown -->
+                <div class="relative shrink-0" @mouseenter="productsDropdown = true" @mouseleave="productsDropdown = false">
+                    <button type="button" @click="productsDropdown = !productsDropdown"
+                        class="vn-nav-link inline-flex items-center gap-1 font-medium rounded-full transition-all duration-300 cursor-pointer"
+                        :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                            'text-white/90 hover:text-white hover:bg-white/10'">
+                        <span>{{ __('Products') }}</span>
+                        <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200"
+                            :class="productsDropdown ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="productsDropdown" x-cloak x-transition:enter="transition ease-out duration-200"
+                        x-transition:enter-start="opacity-0 translate-y-2"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-150"
+                        x-transition:leave-start="opacity-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 translate-y-2"
+                        class="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden py-2">
+                        <a href="{{ route('products.segment', 'rsia') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                            RSIA
+                        </a>
+                        <a href="{{ route('products.segment', 'klinik') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                            Klinik
+                        </a>
+                        <a href="{{ route('products.segment', 'mcu') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span>
+                            MCU
+                        </a>
+                        <a href="{{ route('products.segment', 'vet') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                            VET
+                        </a>
+                        <div class="border-t border-slate-100 dark:border-slate-700/70 my-1"></div>
+                        <a href="{{ route('products') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
+                            All Product
+                        </a>
+                    </div>
+                </div>
 
                 <!-- Service -->
                 <a href="{{ route('after-sales') }}"
@@ -482,12 +524,36 @@
                     </div>
                 </div>
 
-                <a href="{{ route('products') }}" @click="mobileOpen = false"
-                    class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
-                        'text-white hover:bg-white/10'">
-                    {{ __('Products') }}
-                </a>
+                <!-- Mobile Products Accordion -->
+                <div x-data="{ open: false }">
+                    <button type="button" @click="open = !open"
+                        class="w-full flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
+                        :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                            'text-white hover:bg-white/10'">
+                        <span>{{ __('Products') }}</span>
+                        <svg class="w-4 h-4 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div x-show="open" x-cloak class="pl-4 mt-1 space-y-1">
+                        <a href="{{ route('products.segment', 'rsia') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm"
+                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">RSIA</a>
+                        <a href="{{ route('products.segment', 'klinik') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm"
+                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">Klinik</a>
+                        <a href="{{ route('products.segment', 'mcu') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm"
+                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">MCU</a>
+                        <a href="{{ route('products.segment', 'vet') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm"
+                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">VET</a>
+                        <a href="{{ route('products') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm font-semibold"
+                            :class="(scrolled || solidPage) ? 'text-blue-600 dark:text-blue-400' : 'text-white'">All Product</a>
+                    </div>
+                </div>
 
                 <a href="{{ route('after-sales') }}" @click="mobileOpen = false"
                     class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"

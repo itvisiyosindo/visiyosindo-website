@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\ProductCategoryContent;
 use App\Models\ProductContent;
+use App\Models\ProductInstallation;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -81,12 +82,19 @@ class ProductController extends Controller
             'count' => $products->count(),
         ]);
 
+        try {
+            $installations = ProductInstallation::active()->ordered()->get();
+        } catch (\Throwable $e) {
+            $installations = collect();
+        }
+
         return view('pages.products', [
             'productsJson' => $productsData->toJson(),
             'categoriesJson' => $categoriesData->toJson(),
             'categories' => $categories,
             'productCount' => $products->count(),
             'categoryCount' => $categories->count(),
+            'installations' => $installations,
         ]);
     }
 

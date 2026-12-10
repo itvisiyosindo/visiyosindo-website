@@ -738,6 +738,7 @@ Route::get('/certificates', [\App\Http\Controllers\Frontend\CertificateControlle
 Route::get('/certificates/{slug}', [\App\Http\Controllers\Frontend\CertificateController::class, 'category'])->name('certificates.category');
 
 Route::get('/products', [ProductController::class, 'index'])->name('products');
+Route::get('/products/segment/{slug}', [\App\Http\Controllers\Frontend\ProductSegmentController::class, 'show'])->name('products.segment');
 
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('product.detail');
 
@@ -943,6 +944,12 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('dashboard/after-sales')->name('dashboard.after-sales.')->group(function () {
         Route::get('/edit', [\App\Http\Controllers\Dashboard\AfterSalesPageController::class, 'edit'])->name('edit');
         Route::put('/update', [\App\Http\Controllers\Dashboard\AfterSalesPageController::class, 'update'])->name('update');
+    });
+
+    // Product Segments Management (RSIA, Klinik, MCU, VET)
+    Route::prefix('dashboard/product-segments')->name('dashboard.product-segments.')->group(function () {
+        Route::get('/{slug?}', [\App\Http\Controllers\Dashboard\ProductSegmentController::class, 'edit'])->name('edit');
+        Route::put('/{slug}', [\App\Http\Controllers\Dashboard\ProductSegmentController::class, 'update'])->name('update');
     });
 
     // Director Message Management

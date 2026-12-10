@@ -1,0 +1,304 @@
+<x-layouts.dashboard
+    :breadcrumbs="[
+        ['label' => 'Dashboard', 'url' => route('dashboard')],
+        ['label' => 'Segmen Produk (' . ($config['label'] ?? strtoupper($slug)) . ')']
+    ]"
+    :title="'Segmen Produk - ' . ($config['label'] ?? strtoupper($slug))"
+>
+    <x-slot:pageHeader>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">Segmen Produk (RSIA, Klinik, MCU, VET)</h1>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">Pilih produk dan kelola foto dokumentasi instalasi untuk tiap segmen</p>
+            </div>
+            <a href="{{ route('products.segment', $slug) }}" target="_blank"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors">
+                Lihat Halaman {{ $config['label'] ?? strtoupper($slug) }} →
+            </a>
+        </div>
+    </x-slot:pageHeader>
+
+    {{-- Segment Tabs --}}
+    <div class="flex flex-wrap gap-2 mb-6">
+        @foreach($allSegments as $segSlug => $segMeta)
+            <a href="{{ route('dashboard.product-segments.edit', $segSlug) }}"
+                class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors {{ $segSlug === $slug ? 'bg-blue-600 text-white shadow' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700' }}">
+                {{ $segMeta['label'] }}
+            </a>
+        @endforeach
+        <a href="{{ route('dashboard.product-installations.index') }}"
+            class="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100">
+            Instalasi All Product (Home) →
+        </a>
+    </div>
+
+    @if(session('success'))
+        <div class="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm font-medium">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-sm">
+            <ul class="list-disc pl-5 space-y-1">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('dashboard.product-segments.update', $slug) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+
+        <div class="space-y-6">
+            {{-- Header & Deskripsi Segmen --}}
+            <x-dashboard.card>
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Informasi Halaman {{ $config['label'] ?? strtoupper($slug) }}</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Hero <span class="text-red-500">*</span></label>
+                        <input type="text" name="title" required value="{{ old('title', $config['title'] ?? '') }}"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Section Instalasi</label>
+                        <input type="text" name="installation_title" value="{{ old('installation_title', $config['installation_title'] ?? '') }}"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Subjudul Hero <span class="text-red-500">*</span></label>
+                        <textarea name="subtitle" required rows="2"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">{{ old('subtitle', $config['subtitle'] ?? '') }}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Subjudul Section Instalasi</label>
+                        <textarea name="installation_subtitle" rows="2"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">{{ old('installation_subtitle', $config['installation_subtitle'] ?? '') }}</textarea>
+                    </div>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Pilih Produk untuk Segmen --}}
+            <x-dashboard.card x-data="psProductPicker()">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+                            Pilih Produk {{ $config['label'] ?? strtoupper($slug) }}
+                            <span class="ml-2 px-2.5 py-0.5 text-xs rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" x-text="selectedIds.length + ' dipilih'"></span>
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Centang produk dari katalog yang ingin ditampilkan di halaman {{ $config['label'] ?? strtoupper($slug) }}</p>
+                    </div>
+                    <input type="text" x-model="query" placeholder="Cari nama / brand / kategori..."
+                        class="w-full sm:w-72 px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                </div>
+
+                {{-- Hidden inputs for selected product IDs --}}
+                <template x-for="pid in selectedIds" :key="'pid-' + pid">
+                    <input type="hidden" name="product_ids[]" :value="pid">
+                </template>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1">
+                    <template x-for="prod in filteredProducts()" :key="prod.id">
+                        <label
+                            class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
+                            :class="isSelected(prod.id) ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 hover:border-slate-300'"
+                        >
+                            <input type="checkbox" :checked="isSelected(prod.id)" @change="toggle(prod.id)" class="w-4 h-4 rounded text-blue-600">
+                            <img :src="prod.image" :alt="prod.name" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-slate-200">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 truncate" x-text="prod.category"></div>
+                                <div class="text-sm font-bold text-slate-900 dark:text-white truncate" x-text="prod.name"></div>
+                                <div class="text-xs text-slate-500 truncate" x-text="prod.brand || prod.sku"></div>
+                            </div>
+                        </label>
+                    </template>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Dokumentasi Instalasi Segmen --}}
+            <x-dashboard.card x-data="psInstallationManager()">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Dokumentasi Instalasi {{ $config['label'] ?? strtoupper($slug) }}</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Upload foto-foto instalasi produk khusus untuk segmen {{ $config['label'] ?? strtoupper($slug) }} (otomatis dikompres sebelum upload, max 5MB)</p>
+                </div>
+
+                <template x-if="existing.length > 0">
+                    <div class="mb-6">
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">Foto instalasi saat ini (<span x-text="existing.length"></span>):</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <template x-for="(item, index) in existing" :key="item._uid">
+                                <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3 border border-slate-200 dark:border-slate-700 space-y-2">
+                                    <img :src="item.image" :alt="item.caption" class="w-full h-36 object-cover rounded-lg">
+                                    <input type="hidden" :name="'existing_installations[' + item._origIdx + '][image]'" :value="item.image">
+                                    <input type="text" :name="'existing_installations[' + item._origIdx + '][caption]'" x-model="item.caption"
+                                        placeholder="Caption instalasi (contoh: Instalasi X-Ray di Klinik Hewan ...)"
+                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                    <button type="button" @click="removeExisting(index)"
+                                        class="w-full py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 rounded-lg">
+                                        Hapus Foto
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <template x-for="(delIdx, i) in deletedOrigIndices" :key="'del-' + i">
+                    <input type="hidden" name="delete_installations[]" :value="delIdx">
+                </template>
+
+                <div class="space-y-3">
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Tambah Foto Instalasi Baru:</p>
+                    <template x-for="(slot, idx) in newUploads" :key="idx">
+                        <div class="flex flex-col md:flex-row gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 items-start">
+                            <div class="w-full md:w-2/5">
+                                <input type="file" :name="'installation_files[' + idx + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                    @change="onFileChange($event, idx)"
+                                    class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
+                                <img x-show="slot.preview" :src="slot.preview" class="mt-2 w-24 h-20 object-cover rounded-lg">
+                            </div>
+                            <div class="w-full flex-1">
+                                <input type="text" :name="'installation_captions[' + idx + ']'" x-model="slot.caption"
+                                    placeholder="Caption foto instalasi"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                            <div class="shrink-0">
+                                <button type="button" @click="removeSlot(idx)" class="text-xs font-medium text-red-600 hover:underline py-2 px-2">Hapus</button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <button type="button" @click="addSlot()"
+                        class="w-full py-2.5 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600">
+                        + Tambah Slot Upload Foto Instalasi
+                    </button>
+                </div>
+            </x-dashboard.card>
+
+            <div class="flex justify-end">
+                <button type="submit"
+                    class="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow transition-colors cursor-pointer">
+                    Simpan Segmen {{ $config['label'] ?? strtoupper($slug) }}
+                </button>
+            </div>
+        </div>
+    </form>
+
+@push('scripts')
+@php
+    $psInitData = [
+        'selectedIds' => array_values(array_map('intval', $config['product_ids'] ?? [])),
+        'products' => $allProducts->map(fn ($p) => [
+            'id' => (int) $p->id,
+            'name' => $p->name,
+            'brand' => $p->brand ?? '',
+            'sku' => $p->sku ?? '',
+            'category' => $p->category->name ?? 'Umum',
+            'image' => $p->thumbnail ? asset('storage/' . $p->thumbnail) : 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=200&h=200&fit=crop',
+        ])->values()->all(),
+        'installations' => array_values($config['installations'] ?? []),
+    ];
+@endphp
+<script>
+window.__PS_INIT__ = {!! json_encode($psInitData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) !!};
+
+function psCompressImage(file, maxDimension = 1600, quality = 0.82) {
+    return new Promise((resolve) => {
+        if (!file || file.size <= 350 * 1024 || !file.type.startsWith('image/')) return resolve(file);
+        const reader = new FileReader();
+        reader.onerror = () => resolve(file);
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => resolve(file);
+            img.onload = () => {
+                let { width, height } = img;
+                if (width > maxDimension || height > maxDimension) {
+                    const ratio = Math.min(maxDimension / width, maxDimension / height);
+                    width = Math.round(width * ratio);
+                    height = Math.round(height * ratio);
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                canvas.toBlob((blob) => {
+                    if (!blob || blob.size >= file.size) return resolve(file);
+                    const base = file.name.replace(/\.[^/.]+$/, '');
+                    resolve(new File([blob], base + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+                }, 'image/jpeg', quality);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+async function psShrinkInput(input) {
+    const original = input?.files?.[0];
+    if (!original) return null;
+    const compressed = await psCompressImage(original);
+    if (compressed !== original && typeof DataTransfer !== 'undefined') {
+        const dt = new DataTransfer();
+        dt.items.add(compressed);
+        input.files = dt.files;
+    }
+    return compressed;
+}
+
+function psProductPicker() {
+    return {
+        query: '',
+        products: window.__PS_INIT__.products || [],
+        selectedIds: (window.__PS_INIT__.selectedIds || []).map(Number),
+        filteredProducts() {
+            const q = this.query.trim().toLowerCase();
+            if (!q) return this.products;
+            return this.products.filter(p =>
+                (p.name || '').toLowerCase().includes(q) ||
+                (p.brand || '').toLowerCase().includes(q) ||
+                (p.category || '').toLowerCase().includes(q) ||
+                (p.sku || '').toLowerCase().includes(q)
+            );
+        },
+        isSelected(id) {
+            return this.selectedIds.includes(Number(id));
+        },
+        toggle(id) {
+            const num = Number(id);
+            const idx = this.selectedIds.indexOf(num);
+            if (idx >= 0) this.selectedIds.splice(idx, 1);
+            else this.selectedIds.push(num);
+        }
+    };
+}
+
+function psInstallationManager() {
+    const initial = window.__PS_INIT__.installations || [];
+    return {
+        existing: initial.map((item, idx) => ({ ...item, _origIdx: idx, _uid: 'inst-' + idx })),
+        deletedOrigIndices: [],
+        newUploads: [{ preview: null, caption: '' }],
+        removeExisting(idx) {
+            if (confirm('Hapus foto instalasi ini?')) {
+                const removed = this.existing.splice(idx, 1)[0];
+                this.deletedOrigIndices.push(removed._origIdx);
+            }
+        },
+        addSlot() { this.newUploads.push({ preview: null, caption: '' }); },
+        removeSlot(idx) { this.newUploads.splice(idx, 1); },
+        async onFileChange(event, idx) {
+            const file = await psShrinkInput(event.target);
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.newUploads[idx].preview = e.target.result; };
+            reader.readAsDataURL(file);
+        }
+    };
+}
+</script>
+@endpush
+</x-layouts.dashboard>

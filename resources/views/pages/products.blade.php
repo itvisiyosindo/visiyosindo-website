@@ -668,6 +668,100 @@
         </div>
     </section>
 
+    {{-- Dokumentasi Instalasi Produk (Terintegrasi langsung dengan Instalasi di Home) --}}
+    @if(isset($installations) && $installations->count() > 0)
+    <style>
+        .vpi-all-section { padding: 4.5rem 0; background: #ffffff; color: #0f172a; }
+        html.dark .vpi-all-section { background: #0b1220; color: #f8fafc; }
+        .vpi-all-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+        @media (min-width: 640px) { .vpi-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .vpi-all-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .vpi-all-card {
+            display: flex; flex-direction: column; overflow: hidden; border-radius: 1.35rem;
+            background: #f8fafc; border: 1px solid #e2e8f0;
+            box-shadow: 0 12px 26px -18px rgba(15, 23, 42, 0.14);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+        html.dark .vpi-all-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
+        .vpi-all-card:hover { transform: translateY(-4px); border-color: #93c5fd; box-shadow: 0 20px 38px -18px rgba(37, 99, 235, 0.22); }
+        .vpi-all-thumb { aspect-ratio: 4 / 3; overflow: hidden; background: #0f172a; cursor: zoom-in; position: relative; }
+        .vpi-all-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
+        .vpi-all-card:hover .vpi-all-thumb img { transform: scale(1.05); }
+        .vpi-all-badge {
+            position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.28rem 0.7rem; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px); color: #ffffff;
+            font-size: 0.72rem; font-weight: 700;
+        }
+        .vpi-all-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
+        .vpi-all-title { margin: 0; font-size: 1rem; font-weight: 700; color: #0f172a; line-height: 1.35; }
+        html.dark .vpi-all-title { color: #ffffff; }
+        .vpi-all-meta { font-size: 0.78rem; font-weight: 600; color: #2563eb; }
+        html.dark .vpi-all-meta { color: #60a5fa; }
+        .vpi-all-desc {
+            margin: 0; font-size: 0.82rem; line-height: 1.55; color: #64748b;
+            display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        html.dark .vpi-all-desc { color: #94a3b8; }
+        .vpi-all-lightbox {
+            position: fixed; inset: 0; z-index: 9999; background: rgba(2, 6, 23, 0.92);
+            backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+        }
+    </style>
+    <section
+        id="installations"
+        class="vpi-all-section"
+        x-data="{ lbImg: null, lbTitle: '' }"
+        @keydown.escape.window="lbImg = null"
+    >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-semibold mb-4">
+                    {{ __('Dokumentasi Instalasi') }}
+                </span>
+                <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white mb-3">
+                    {{ __('Dokumentasi Instalasi Produk') }}
+                </h2>
+                <p class="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+                    {{ __('Rekam jejak pemasangan, uji fungsi, dan serah terima perangkat medis kami di berbagai rumah sakit & klinik.') }}
+                </p>
+            </div>
+
+            <div class="vpi-all-grid">
+                @foreach($installations as $inst)
+                    <div class="vpi-all-card">
+                        <div class="vpi-all-thumb" @click="lbImg = @js($inst->image_url); lbTitle = @js($inst->title)">
+                            <img src="{{ $inst->image_url }}" alt="{{ $inst->title }}" loading="lazy" decoding="async">
+                            @if($inst->product_name)
+                                <span class="vpi-all-badge">{{ $inst->product_name }}</span>
+                            @endif
+                        </div>
+                        <div class="vpi-all-body">
+                            <h3 class="vpi-all-title">{{ $inst->title }}</h3>
+                            @if($inst->institution_name || $inst->location)
+                                <div class="vpi-all-meta">
+                                    {{ collect([$inst->institution_name, $inst->location])->filter()->implode(' • ') }}
+                                </div>
+                            @endif
+                            @if($inst->description)
+                                <p class="vpi-all-desc">{{ $inst->description }}</p>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        <div x-show="lbImg" x-cloak x-transition.opacity @click.self="lbImg = null" class="vpi-all-lightbox">
+            <div style="position: relative; max-width: 58rem; width: 100%; text-align: center;">
+                <button type="button" @click="lbImg = null" aria-label="Tutup"
+                    style="position: absolute; top: -2.75rem; right: 0; width: 2.35rem; height: 2.35rem; border-radius: 999px; background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.22); cursor: pointer;">✕</button>
+                <img :src="lbImg" :alt="lbTitle" style="max-height: 80vh; max-width: 100%; margin: 0 auto; border-radius: 1rem; object-fit: contain;">
+                <p x-show="lbTitle" x-text="lbTitle" style="color: #e2e8f0; font-size: 0.92rem; font-weight: 500; margin-top: 0.85rem;"></p>
+            </div>
+        </div>
+    </section>
+    @endif
+
     {{-- Brand Partners Section with Marquee --}}
     <section class="py-20 bg-white dark:bg-slate-900 overflow-hidden">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
