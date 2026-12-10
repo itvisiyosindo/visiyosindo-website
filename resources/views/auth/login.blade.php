@@ -481,23 +481,11 @@
                         </button>
                     </form>
 
-                    <!-- Member Registration CTA Box (When role is student) -->
-                    <div x-show="role === 'student'" class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700">
-                        <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-center">
-                            <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                                Belum Memiliki Akun Member?
-                            </p>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-3">
-                                Daftar mandiri sekarang untuk mengikuti program pelatihan & webinar serta akses sertifikat resmi.
-                            </p>
-                            <a href="{{ route('student.register') }}"
-                                class="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-sm shadow-blue-500/20">
-                                <span>Daftar Akun Member</span>
-                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                </svg>
-                            </a>
-                        </div>
+                    <!-- Member Account Notice (When role is student) -->
+                    <div x-show="role === 'student'" class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-700 text-center">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            Belum memiliki akun member? Akun Visi Academy dibuatkan oleh Admin.
+                        </p>
                     </div>
 
                     <!-- Admin Helper Notice (When role is admin) -->

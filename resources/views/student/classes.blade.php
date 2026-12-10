@@ -91,13 +91,9 @@
                             </a>
                         @endif
                     @else
-                        <a href="{{ route('login') }}" class="px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 hover:text-blue-600 transition-colors whitespace-nowrap">
-                            Masuk
-                        </a>
-                        <a href="{{ route('student.register') }}"
+                        <a href="{{ route('login') }}"
                             class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-xs sm:text-sm font-black text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all whitespace-nowrap">
-                            <span class="hidden sm:inline">Daftar Akun Member</span>
-                            <span class="sm:hidden">Daftar</span>
+                            Masuk
                         </a>
                     @endauth
                 </div>

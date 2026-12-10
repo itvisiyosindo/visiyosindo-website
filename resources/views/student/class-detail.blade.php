@@ -63,11 +63,8 @@
                         </a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-blue-600 whitespace-nowrap">
+                    <a href="{{ route('login') }}" style="background-color: #0c2a52; color: #ffffff;" class="px-4 py-2 rounded-xl text-xs font-black text-white hover:opacity-90 transition-opacity whitespace-nowrap">
                         Masuk
-                    </a>
-                    <a href="{{ route('student.register') }}" style="background-color: #0c2a52; color: #ffffff;" class="px-4 py-2 rounded-xl text-xs font-black text-white hover:opacity-90 transition-opacity whitespace-nowrap">
-                        Daftar Akun
                     </a>
                 @endauth
             </div>
@@ -253,13 +250,13 @@
                                     {{ $trainingClass->is_full ? 'Kuota Member Sudah Penuh' : 'Pendaftaran Ditutup' }}
                                 </button>
                             @else
-                                <a href="{{ route('student.register') }}"
+                                <a href="{{ route('login') }}"
                                     style="background: linear-gradient(135deg, #0c2a52 0%, #2563eb 100%); color: #ffffff;"
                                     class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs text-center block shadow-xl shadow-blue-500/25 transition-all leading-snug">
-                                    Daftar Akun Member & Gabung Program
+                                    Masuk untuk Gabung Program
                                 </a>
                                 <p class="text-center text-xs text-slate-500 dark:text-slate-400">
-                                    Sudah punya akun? <a href="{{ route('login') }}" class="text-blue-600 font-bold hover:underline">Masuk di sini</a>
+                                    Belum punya akun? Akun member Visi Academy dibuatkan oleh Admin.
                                 </p>
                             @endif
                         @endauth
