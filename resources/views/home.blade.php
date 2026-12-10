@@ -1,4 +1,224 @@
 <x-layouts.frontend>
+    {{-- Playful Minimalist + Smooth Scroll + Parallax + 3D Glass Layer (prefix vpm-; zero Tailwind rebuild needed) --}}
+    <div class="vpm-progress" id="vpmProgress" aria-hidden="true"></div>
+    <style>
+        html { scroll-behavior: smooth; }
+
+        /* Top Scroll Progress Bar */
+        .vpm-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            z-index: 9999;
+            transform-origin: 0 50%;
+            transform: scaleX(0);
+            background: linear-gradient(90deg, #3b82f6 0%, #06b6d4 50%, #fbbf24 100%);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.55);
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        /* Playful Minimalist Dot-Grid Canvas on Hero & Alternating Sections */
+        .vh-hero {
+            background: linear-gradient(180deg, #f7faff 0%, #ffffff 70%, #f8fafc 100%) !important;
+        }
+        html.dark .vh-hero {
+            background: linear-gradient(180deg, #070e1b 0%, #0b1426 65%, #091122 100%) !important;
+        }
+        .vh-hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background-image: radial-gradient(rgba(148, 163, 184, 0.34) 1.2px, transparent 1.2px);
+            background-size: 28px 28px;
+            mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 92%);
+            -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 92%);
+        }
+        html.dark .vh-hero::after {
+            background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1.2px, transparent 1.2px);
+        }
+
+        /* Floating 3D Glass Orbs (Hero Parallax) */
+        .vpm-orb {
+            position: absolute;
+            border-radius: 999px;
+            pointer-events: none;
+            z-index: 2;
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            will-change: transform;
+        }
+        .vpm-orb-blue {
+            top: 6.5rem;
+            left: 4%;
+            width: 5.5rem;
+            height: 5.5rem;
+            background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.92), rgba(147, 197, 253, 0.42) 55%, rgba(37, 99, 235, 0.18));
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.85), 0 20px 40px -15px rgba(37, 99, 235, 0.35);
+            animation: vpmBob 7s ease-in-out infinite;
+        }
+        .vpm-orb-amber {
+            bottom: 3.5rem;
+            left: 43%;
+            width: 3.75rem;
+            height: 3.75rem;
+            background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.94), rgba(253, 230, 138, 0.52) 55%, rgba(245, 158, 11, 0.2));
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.85), 0 16px 32px -12px rgba(245, 158, 11, 0.35);
+            animation: vpmBob 8.5s ease-in-out infinite reverse;
+        }
+        .vpm-orb-mint {
+            top: 8.5rem;
+            right: 4%;
+            width: 4.5rem;
+            height: 4.5rem;
+            background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9), rgba(167, 243, 208, 0.48) 55%, rgba(16, 185, 129, 0.18));
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.85), 0 18px 36px -14px rgba(16, 185, 129, 0.32);
+            animation: vpmBob 9.5s ease-in-out infinite;
+        }
+        html.dark .vpm-orb-blue {
+            background: radial-gradient(circle at 30% 28%, rgba(191, 219, 254, 0.45), rgba(37, 99, 235, 0.22) 60%, rgba(15, 23, 42, 0.3));
+            border-color: rgba(147, 197, 253, 0.35);
+            box-shadow: inset 0 1px 8px rgba(255, 255, 255, 0.25), 0 20px 44px -16px rgba(37, 99, 235, 0.45);
+        }
+        html.dark .vpm-orb-amber {
+            background: radial-gradient(circle at 32% 28%, rgba(254, 243, 199, 0.4), rgba(245, 158, 11, 0.2) 60%, rgba(15, 23, 42, 0.3));
+            border-color: rgba(253, 224, 71, 0.3);
+            box-shadow: inset 0 1px 6px rgba(255, 255, 255, 0.2), 0 16px 36px -14px rgba(245, 158, 11, 0.35);
+        }
+        html.dark .vpm-orb-mint {
+            background: radial-gradient(circle at 32% 28%, rgba(209, 250, 229, 0.4), rgba(16, 185, 129, 0.2) 60%, rgba(15, 23, 42, 0.3));
+            border-color: rgba(110, 231, 183, 0.3);
+            box-shadow: inset 0 1px 6px rgba(255, 255, 255, 0.2), 0 18px 36px -14px rgba(16, 185, 129, 0.35);
+        }
+        @media (max-width: 1023px) {
+            .vpm-orb-amber, .vpm-orb-mint { display: none; }
+            .vpm-orb-blue { width: 3.5rem; height: 3.5rem; top: 5.5rem; left: auto; right: 1.25rem; opacity: 0.7; }
+        }
+        @keyframes vpmBob {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -14px, 0); }
+        }
+
+        /* 3D Glass Hero Showcase & Floating Spec Badges */
+        .vh-hero-visual {
+            perspective: 1100px;
+        }
+        .vh-visual-card {
+            transform-style: preserve-3d;
+            border-radius: 1.75rem !important;
+            border: 1px solid rgba(255, 255, 255, 0.75) !important;
+            box-shadow:
+                0 28px 65px -24px rgba(37, 99, 235, 0.22),
+                0 6px 18px -6px rgba(15, 23, 42, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease !important;
+        }
+        html.dark .vh-visual-card {
+            border-color: rgba(148, 163, 184, 0.2) !important;
+            box-shadow:
+                0 30px 70px -24px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+        }
+        .vh-spec-badge {
+            backdrop-filter: blur(14px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+            background: rgba(255, 255, 255, 0.82) !important;
+            border: 1px solid rgba(255, 255, 255, 0.9) !important;
+            box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+            transform: translateZ(34px);
+            border-radius: 999px !important;
+        }
+        html.dark .vh-spec-badge {
+            background: rgba(15, 23, 42, 0.74) !important;
+            border-color: rgba(255, 255, 255, 0.18) !important;
+            box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.6) !important;
+        }
+
+        /* Playful Tactile Buttons */
+        .vh-hero-btn {
+            border-radius: 1rem !important;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.25s ease !important;
+        }
+        .vh-hero-btn:hover { transform: translateY(-3px) !important; }
+        .vh-hero-btn:active { transform: scale(0.97) !important; }
+
+        /* 3D Glass Polish + Cursor Specular Sheen on Key Cards */
+        .vpm-tilt {
+            position: relative;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        .vpm-tilt::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background: radial-gradient(
+                320px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(255, 255, 255, 0.32),
+                rgba(59, 130, 246, 0.08) 42%,
+                transparent 70%
+            );
+            z-index: 4;
+        }
+        html.dark .vpm-tilt::after {
+            background: radial-gradient(
+                320px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(147, 197, 253, 0.16),
+                rgba(34, 211, 238, 0.05) 42%,
+                transparent 70%
+            );
+        }
+        .vpm-tilt:hover::after { opacity: 1; }
+
+        /* Frosted Glass Elevation on Services, Offices, News & Contact Cards */
+        .vs-card, .vo-card, .vn-card, .vc-card {
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            border-radius: 1.6rem !important;
+        }
+        html:not(.dark) .vs-card,
+        html:not(.dark) .vo-card {
+            background: rgba(255, 255, 255, 0.78) !important;
+            border-color: rgba(226, 232, 240, 0.92) !important;
+            box-shadow: 0 16px 38px -22px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+        }
+        html:not(.dark) .vs-card:hover,
+        html:not(.dark) .vo-card:hover {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-color: rgba(147, 197, 253, 0.95) !important;
+            box-shadow: 0 24px 48px -20px rgba(37, 99, 235, 0.22) !important;
+        }
+
+        /* Spring Scroll-Reveal */
+        .vpm-reveal {
+            opacity: 0;
+            transform: translate3d(0, 26px, 0) scale(0.985);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .vpm-reveal.is-visible {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .vpm-orb { animation: none !important; }
+            .vpm-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+            .vpm-tilt::after { display: none !important; }
+        }
+    </style>
+
     {{-- Scoped styles for Split Hero Tech & Event Ticket Pass Promo (prefix vh- ; no Tailwind rebuild needed) --}}
     <style>
         /* ============ SPLIT HERO TECH SECTION ============ */
@@ -615,7 +835,10 @@
 
     {{-- Split Hero Tech Section --}}
     <section id="home" class="vh-hero">
-        <div class="vh-hero-mesh"></div>
+        <div class="vh-hero-mesh" data-vpm-parallax="0.12"></div>
+        <div class="vpm-orb vpm-orb-blue" data-vpm-parallax="-0.18" aria-hidden="true"></div>
+        <div class="vpm-orb vpm-orb-amber" data-vpm-parallax="0.22" aria-hidden="true"></div>
+        <div class="vpm-orb vpm-orb-mint" data-vpm-parallax="-0.14" aria-hidden="true"></div>
         <div class="vh-hero-container" x-data="heroTechCarousel()" x-init="initHeroTech()">
             <div class="vh-hero-grid">
                 {{-- Left: Headline, Info & Interactive Category Tabs --}}
@@ -650,7 +873,7 @@
 
                 {{-- Right: Visual Tech Showcase Card --}}
                 <div class="vh-hero-visual">
-                    <div class="vh-visual-card">
+                    <div class="vh-visual-card vpm-tilt" data-vpm-tilt="7">
                         <div class="vh-visual-stage">
                             @foreach ($heroSlides as $index => $slide)
                                 <div class="vh-visual-slide" :class="currentSlide === {{ $index }} ? 'is-active' : ''"
@@ -3141,5 +3364,124 @@
                 }
             };
         }
+
+        // Playful Minimalist Interactive Engine: Progress Bar, Lenis Smooth Scroll, Parallax, 3D Tilt & Reveal
+        (function initVisiPlayfulMinimal() {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+            // 1. Scroll Progress Bar + Parallax (single rAF loop on scroll)
+            const progressBar = document.getElementById('vpmProgress');
+            const parallaxEls = reducedMotion ? [] : Array.from(document.querySelectorAll('[data-vpm-parallax]'));
+            let scrollTicking = false;
+
+            function onScrollFrame() {
+                scrollTicking = false;
+                const scrollY = window.scrollY || window.pageYOffset || 0;
+
+                if (progressBar) {
+                    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                    progressBar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, scrollY / maxScroll)) + ')';
+                }
+
+                if (parallaxEls.length && scrollY < window.innerHeight * 1.6) {
+                    for (const el of parallaxEls) {
+                        const speed = parseFloat(el.dataset.vpmParallax || '0.15');
+                        el.style.transform = 'translate3d(0, ' + (scrollY * speed).toFixed(1) + 'px, 0)';
+                    }
+                }
+            }
+
+            window.addEventListener('scroll', () => {
+                if (!scrollTicking) {
+                    scrollTicking = true;
+                    requestAnimationFrame(onScrollFrame);
+                }
+            }, { passive: true });
+            onScrollFrame();
+
+            if (reducedMotion) return;
+
+            // 2. 3D Glass Perspective Tilt + Specular Sheen (desktop fine-pointer only)
+            if (finePointer) {
+                const tiltTargets = document.querySelectorAll('[data-vpm-tilt], .vs-card, .vo-card, .vn-card');
+                tiltTargets.forEach((card) => {
+                    card.classList.add('vpm-tilt');
+                    const maxDeg = parseFloat(card.dataset.vpmTilt || '5');
+
+                    card.addEventListener('pointermove', (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const x = (e.clientX - rect.left) / rect.width;
+                        const y = (e.clientY - rect.top) / rect.height;
+                        const rotY = (x - 0.5) * (maxDeg * 2);
+                        const rotX = (0.5 - y) * (maxDeg * 2);
+
+                        card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+                        card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+                        card.style.transform = `perspective(1000px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+                    });
+
+                    card.addEventListener('pointerleave', () => {
+                        card.style.transform = '';
+                    });
+                });
+            }
+
+            // 3. Spring Scroll-Reveal on sections below the fold
+            if ('IntersectionObserver' in window) {
+                const revealTargets = document.querySelectorAll(
+                    '.vsd-header, .va-section .va-container, .vs-section .vs-head, .vpi-section .vpi-head, .vg-section .vg-head, .vn-section .vn-head, .vc-section .vc-head'
+                );
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                revealTargets.forEach((el) => {
+                    el.classList.add('vpm-reveal');
+                    observer.observe(el);
+                });
+            }
+
+            // 4. Lenis Smooth Inertia Scroll (desktop fine-pointer only; graceful fallback if CDN blocked)
+            if (finePointer) {
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js';
+                script.async = true;
+                script.onload = () => {
+                    if (typeof window.Lenis === 'undefined') return;
+                    const lenis = new window.Lenis({
+                        duration: 1.05,
+                        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                        smoothWheel: true,
+                        wheelMultiplier: 0.95,
+                    });
+
+                    function raf(time) {
+                        lenis.raf(time);
+                        requestAnimationFrame(raf);
+                    }
+                    requestAnimationFrame(raf);
+
+                    // Smooth anchor navigation with Lenis
+                    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+                        anchor.addEventListener('click', (e) => {
+                            const href = anchor.getAttribute('href');
+                            if (!href || href === '#') return;
+                            const target = document.querySelector(href);
+                            if (target) {
+                                e.preventDefault();
+                                lenis.scrollTo(target, { offset: -72 });
+                            }
+                        });
+                    });
+                };
+                document.head.appendChild(script);
+            }
+        })();
     </script>
 </x-layouts.frontend>
