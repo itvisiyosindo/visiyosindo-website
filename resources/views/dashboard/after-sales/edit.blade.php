@@ -1,14 +1,14 @@
 <x-layouts.dashboard
     :breadcrumbs="[
         ['label' => 'Dashboard', 'url' => route('dashboard')],
-        ['label' => 'After Sales Service']
+        ['label' => 'Service']
     ]"
-    title="Kelola After Sales Service"
+    title="Kelola Service"
 >
     <x-slot:pageHeader>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">After Sales Service (ASS)</h1>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">Service (ASS)</h1>
                 <p class="text-slate-600 dark:text-slate-400 mt-1">Kelola jenis layanan, info kontak, alamat, dan galeri dokumentasi ASS</p>
             </div>
             <a href="{{ route('after-sales') }}" target="_blank"
@@ -47,7 +47,7 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Halaman <span class="text-red-500">*</span></label>
-                        <input type="text" name="hero_title" required value="{{ old('hero_title', $config['hero_title'] ?? 'After Sales Service') }}"
+                        <input type="text" name="hero_title" required value="{{ old('hero_title', $config['hero_title'] ?? 'Service') }}"
                             class="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                     </div>
                     <div>
@@ -233,7 +233,7 @@
             <x-dashboard.card x-data="assGalleryManager()">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Galeri Foto Dokumentasi (Slide)</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola foto slide dokumentasi After Sales Service (max 5MB per file)</p>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola foto slide dokumentasi Service (max 5MB per file)</p>
                 </div>
 
                 {{-- Existing Images --}}

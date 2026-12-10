@@ -1,4 +1,4 @@
-<x-layouts.frontend :title="($config['hero_title'] ?? 'After Sales Service') . ' - ' . config('app.name')">
+<x-layouts.frontend :title="($config['hero_title'] ?? 'Service') . ' - ' . config('app.name')">
     @php
         $services = array_values($config['services'] ?? []);
         $addresses = array_values($config['addresses'] ?? []);
@@ -14,7 +14,7 @@
         ];
     @endphp
 
-    {{-- Scoped After Sales Service styles (prefix ass-, no Tailwind rebuild needed) --}}
+    {{-- Scoped Service styles (prefix ass-, no Tailwind rebuild needed) --}}
     <style>
         .ass-wrap { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; position: relative; z-index: 2; }
         @media (min-width: 640px) { .ass-wrap { padding: 0 1.75rem; } }
@@ -409,7 +409,7 @@
             },
             submitToWhatsapp() {
                 const lines = [
-                    'Halo Tim After Sales Service PT Visi Yosindo Medikal,',
+                    'Halo Tim Service PT Visi Yosindo Medikal,',
                     'Saya ingin mengajukan laporan layanan:',
                     '',
                     '• Nama Pelapor: ' + this.nama,
@@ -440,9 +440,9 @@
                     </span>
 
                     @php
-                        $heroTitle = trim($config['hero_title'] ?? 'After Sales Service');
+                        $heroTitle = trim($config['hero_title'] ?? 'Service');
                         $heroWords = preg_split('/\s+/', $heroTitle);
-                        $heroLast = count($heroWords) > 1 ? array_pop($heroWords) : '';
+                        $heroLast = array_pop($heroWords);
                         $heroFirst = implode(' ', $heroWords);
                     @endphp
                     <h1 class="ass-hero-title">
@@ -490,7 +490,7 @@
             <div class="ass-wrap">
                 <div class="ass-head">
                     <span class="ass-eyebrow"><i></i> Jenis Layanan</span>
-                    <h2 class="ass-title">Solusi <span>After Sales Service</span></h2>
+                    <h2 class="ass-title">Solusi <span>Service</span></h2>
                     <p class="ass-desc">
                         Enam layanan purna jual terpadu untuk menjaga peralatan medis Anda tetap akurat, aman, dan siap pakai setiap saat.
                     </p>
@@ -582,7 +582,7 @@
                         <span class="ass-eyebrow"><i></i> Form Pelayanan</span>
                         <h2 class="ass-panel-title">Ajukan Permintaan Layanan</h2>
                         <p class="ass-panel-sub">
-                            Isi data alat dan kendala Anda di bawah ini. Laporan akan otomatis terformat dan langsung terkirim ke WhatsApp tim After Sales Service kami.
+                            Isi data alat dan kendala Anda di bawah ini. Laporan akan otomatis terformat dan langsung terkirim ke WhatsApp tim Service kami.
                         </p>
 
                         <form @submit.prevent="submitToWhatsapp()" class="ass-form-stack">
@@ -711,7 +711,7 @@
             <div class="ass-wrap">
                 <div class="ass-head">
                     <span class="ass-eyebrow"><i></i> Dokumentasi</span>
-                    <h2 class="ass-title">Galeri <span>After Sales Service</span></h2>
+                    <h2 class="ass-title">Galeri <span>Service</span></h2>
                     <p class="ass-desc">
                         Dokumentasi instalasi, uji fungsi, maintenance, dan kunjungan teknisi kami di rumah sakit &amp; klinik mitra.
                     </p>
@@ -754,7 +754,7 @@
                                 <img :src="slide.image" alt="" aria-hidden="true" class="ass-slide-bg">
                                 <img :src="slide.image" :alt="slide.caption || 'Dokumentasi ASS'" class="ass-slide-img">
                                 <div class="ass-slide-caption">
-                                    <p class="ass-slide-title" x-text="slide.caption || 'Dokumentasi After Sales Service'"></p>
+                                    <p class="ass-slide-title" x-text="slide.caption || 'Dokumentasi Service'"></p>
                                     <span class="ass-slide-hint">Klik perbesar</span>
                                 </div>
                             </div>

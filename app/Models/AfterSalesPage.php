@@ -32,12 +32,12 @@ class AfterSalesPage extends Model
             $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
             $gallery[] = [
                 'image' => "/assets/images/after-sales/ass-{$num}.jpg",
-                'caption' => "Dokumentasi Instalasi & After Sales Service #{$i}",
+                'caption' => "Dokumentasi Instalasi & Service #{$i}",
             ];
         }
 
         return [
-            'hero_title' => 'After Sales Service',
+            'hero_title' => 'Service',
             'hero_subtitle' => 'Layanan purna jual profesional untuk menjamin keandalan, keamanan, dan keberlangsungan operasional alat kesehatan Anda.',
             'services' => [
                 [
@@ -181,6 +181,15 @@ class AfterSalesPage extends Model
 
             $merged = array_merge($defaults, $record->data);
 
+            // Rename legacy saved "After Sales Service" wording to "Service"
+            if (trim((string) ($merged['hero_title'] ?? '')) === 'After Sales Service') {
+                $merged['hero_title'] = 'Service';
+            }
+            $merged['gallery'] = array_map(function ($g) {
+                $g['caption'] = str_replace('After Sales Service', 'Service', (string) ($g['caption'] ?? ''));
+                return $g;
+            }, $merged['gallery'] ?? []);
+
             // Auto-migrate previously saved old admin WA number to Head Teknisi WA
             $savedDigits = preg_replace('/\D+/', '', (string) ($merged['contact_whatsapp'] ?? ''));
             if ($savedDigits === '081261457547' || $savedDigits === '6281261457547') {
@@ -220,7 +229,7 @@ class AfterSalesPage extends Model
         static::updateOrCreate(
             ['page_key' => 'after-sales', 'section_key' => 'main'],
             [
-                'title' => $config['hero_title'] ?? 'After Sales Service',
+                'title' => $config['hero_title'] ?? 'Service',
                 'subtitle' => $config['hero_subtitle'] ?? '',
                 'data' => $config,
                 'is_active' => true,

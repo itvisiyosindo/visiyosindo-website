@@ -97,7 +97,7 @@ class AfterSalesPageController extends Controller
                     $path = $file->store('after-sales/gallery', 'public');
                     $gallery[] = [
                         'image' => Storage::url($path),
-                        'caption' => trim((string) ($newCaptions[$idx] ?? '')) ?: 'Dokumentasi After Sales Service',
+                        'caption' => trim((string) ($newCaptions[$idx] ?? '')) ?: 'Dokumentasi Service',
                     ];
                 }
             }
@@ -176,6 +176,6 @@ class AfterSalesPageController extends Controller
 
         return redirect()
             ->route('dashboard.after-sales.edit')
-            ->with('success', 'Halaman After Sales Service berhasil diperbarui!');
+            ->with('success', 'Halaman Service berhasil diperbarui!');
     }
 }

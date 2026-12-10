@@ -184,7 +184,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                     </svg>
                 </x-slot:icon>
-                After Sales Service
+                Service
             </x-dashboard.nav-link>
             <x-dashboard.nav-link href="{{ route('dashboard.testimonials.index') }}" :active="request()->routeIs('dashboard.testimonials.*')">
                 <x-slot:icon>
