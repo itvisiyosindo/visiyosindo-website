@@ -78,6 +78,7 @@ class ProductSegment extends Model
             'installation_title' => 'Dokumentasi Instalasi ' . $meta['label'],
             'installation_subtitle' => 'Dokumentasi pemasangan, uji fungsi, dan penggunaan unit di mitra ' . $meta['label'] . '.',
             'product_ids' => [],
+            'installation_ids' => [],
             'installations' => [],
         ];
     }
@@ -137,5 +138,33 @@ class ProductSegment extends Model
         }
 
         return $ordered;
+    }
+
+    public static function getSelectedInstallations(string $slug): Collection
+    {
+        $config = static::getConfig($slug);
+        $ids = array_values(array_unique(array_map('intval', $config['installation_ids'] ?? [])));
+
+        if (empty($ids)) {
+            return new Collection();
+        }
+
+        try {
+            $items = ProductInstallation::active()
+                ->whereIn('id', $ids)
+                ->get()
+                ->keyBy('id');
+
+            $ordered = new Collection();
+            foreach ($ids as $id) {
+                if ($items->has($id)) {
+                    $ordered->push($items->get($id));
+                }
+            }
+
+            return $ordered;
+        } catch (\Throwable $e) {
+            return new Collection();
+        }
     }
 }

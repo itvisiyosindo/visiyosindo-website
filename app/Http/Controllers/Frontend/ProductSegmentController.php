@@ -16,8 +16,9 @@ class ProductSegmentController extends Controller
 
         $config = ProductSegment::getConfig($slug);
         $products = ProductSegment::getProducts($slug);
+        $selectedInstallations = ProductSegment::getSelectedInstallations($slug);
         $allSegments = ProductSegment::allMeta();
 
-        return view('pages.product-segment', compact('slug', 'config', 'products', 'allSegments'));
+        return view('pages.product-segment', compact('slug', 'config', 'products', 'selectedInstallations', 'allSegments'));
     }
 }

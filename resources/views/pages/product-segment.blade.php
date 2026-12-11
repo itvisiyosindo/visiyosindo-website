@@ -120,11 +120,21 @@
         }
         html.dark .vps-inst-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
         .vps-inst-card:hover { transform: translateY(-4px); border-color: #93c5fd; box-shadow: 0 20px 38px -18px rgba(37, 99, 235, 0.25); }
-        .vps-inst-thumb { aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: #0f172a; }
+        .vps-inst-thumb { aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: #0f172a; position: relative; }
         .vps-inst-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
         .vps-inst-card:hover .vps-inst-thumb img { transform: scale(1.05); }
-        .vps-inst-cap { padding: 1rem 1.15rem; font-size: 0.88rem; font-weight: 600; color: #0f172a; line-height: 1.45; }
+        .vps-inst-badge {
+            position: absolute; top: 0.7rem; left: 0.7rem; padding: 0.25rem 0.65rem; border-radius: 999px;
+            background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(6px); color: #ffffff;
+            font-size: 0.72rem; font-weight: 700;
+        }
+        .vps-inst-body { padding: 1.05rem 1.15rem; display: flex; flex-direction: column; gap: 0.3rem; }
+        .vps-inst-inst { font-size: 0.8rem; font-weight: 700; color: #2563eb; }
+        html.dark .vps-inst-inst { color: #60a5fa; }
+        .vps-inst-cap { font-size: 0.92rem; font-weight: 700; color: #0f172a; line-height: 1.4; }
         html.dark .vps-inst-cap { color: #f1f5f9; }
+        .vps-inst-loc { font-size: 0.76rem; color: #64748b; }
+        html.dark .vps-inst-loc { color: #94a3b8; }
 
         .vps-empty {
             max-width: 36rem; margin: 0 auto; text-align: center; padding: 3rem 1.5rem;
@@ -237,8 +247,38 @@
                 <p class="vps-desc">{{ $config['installation_subtitle'] ?? 'Dokumentasi pemasangan, uji fungsi, dan penggunaan unit di fasilitas kesehatan mitra.' }}</p>
             </div>
 
-            @if(count($installations) > 0)
+            @php
+                $hasAnyInst = (isset($selectedInstallations) && $selectedInstallations->count() > 0) || count($installations) > 0;
+            @endphp
+            @if($hasAnyInst)
                 <div class="vps-inst-grid">
+                    @foreach(($selectedInstallations ?? collect()) as $inst)
+                        @php
+                            $lbText = collect([$inst->institution_name, $inst->title, $inst->location])->filter()->implode(' — ');
+                        @endphp
+                        <button
+                            type="button"
+                            class="vps-inst-card"
+                            @click="lightboxSrc = @js($inst->image_url); lightboxCap = @js($lbText)"
+                        >
+                            <div class="vps-inst-thumb">
+                                <img src="{{ $inst->image_url }}" alt="{{ $inst->institution_name ?: $inst->title }}" loading="lazy" decoding="async">
+                                @if($inst->product_name)
+                                    <span class="vps-inst-badge">{{ $inst->product_name }}</span>
+                                @endif
+                            </div>
+                            <div class="vps-inst-body">
+                                @if($inst->institution_name)
+                                    <div class="vps-inst-inst">{{ $inst->institution_name }}</div>
+                                @endif
+                                <div class="vps-inst-cap">{{ $inst->title }}</div>
+                                @if($inst->location)
+                                    <div class="vps-inst-loc">{{ $inst->location }}</div>
+                                @endif
+                            </div>
+                        </button>
+                    @endforeach
+
                     @foreach($installations as $item)
                         <button
                             type="button"
@@ -249,7 +289,9 @@
                                 <img src="{{ $item['image'] }}" alt="{{ $item['caption'] ?? 'Dokumentasi Instalasi' }}" loading="lazy" decoding="async">
                             </div>
                             @if(!empty($item['caption']))
-                                <div class="vps-inst-cap">{{ $item['caption'] }}</div>
+                                <div class="vps-inst-body">
+                                    <div class="vps-inst-cap">{{ $item['caption'] }}</div>
+                                </div>
                             @endif
                         </button>
                     @endforeach

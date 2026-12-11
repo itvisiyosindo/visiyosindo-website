@@ -447,6 +447,19 @@ Route::get('/', function () {
                 'is_active' => true,
             ]);
         }
+        $hasBundlingAlerio = PromoBanner::where('title', 'like', '%Alerio Smart 4000%')->orWhere('image_path', 'like', '%bundling-alerio-cr-prima%')->exists();
+        if (! $hasBundlingAlerio) {
+            PromoBanner::create([
+                'title' => 'Penawaran Bundling Terbatas: Alerio Smart 4000 + CR Prima',
+                'label' => 'Penawaran Bundling Terbatas',
+                'description' => 'Paket Imaging Lengkap dengan Jaminan Harga Paling Murah Se-Indonesia! Unit 100% baru, garansi 1 tahun, free ongkir Jawa & Sumatera, training operator lengkap. Promo berlaku hingga akhir 2026.',
+                'image_path' => 'assets/images/flyers/bundling-alerio-cr-prima.jpg',
+                'link_url' => 'https://wa.me/6281261457547?text=Halo%20PT%20Visi%20Yosindo%20Medikal%2C%20saya%20tertarik%20dengan%20Promo%20Bundling%20Alerio%20Smart%204000%20%2B%20CR%20Prima',
+                'button_text' => 'Pesan Bundling',
+                'display_order' => 0,
+                'is_active' => true,
+            ]);
+        }
     } catch (\Throwable $e) {
         // Silently continue
     }
@@ -458,12 +471,26 @@ Route::get('/', function () {
 
     if ($dbPromoBanners->isNotEmpty()) {
         $promoBanners = $dbPromoBanners->map(function($banner, $idx) {
+            $isBundling = str_contains(strtolower($banner->title ?? ''), 'bundling') || str_contains(strtolower($banner->title ?? ''), 'alerio smart 4000') || str_contains(strtolower($banner->title ?? ''), 'cr prima');
             $isPpr = str_contains(strtolower($banner->title ?? ''), 'ppr') || str_contains(strtolower($banner->title ?? ''), 'radiasi') || str_contains(strtolower($banner->title ?? ''), 'batch 6');
             $isMember = str_contains(strtolower($banner->title ?? ''), 'member');
             $isCalib = str_contains(strtolower($banner->title ?? ''), 'kalibrasi') || str_contains(strtolower($banner->title ?? ''), 'care');
             $isWebinar = str_contains(strtolower($banner->title ?? ''), 'webinar') || str_contains(strtolower($banner->title ?? ''), 'portable');
 
-            if ($isPpr) {
+            if ($isBundling) {
+                $stubMonth = 'BUNDLING';
+                $stubDay = '2026';
+                $stubYear = 'TERBATAS';
+                $stubLocation = 'SE-INDONESIA';
+                $badge = 'HARGA TERMURAH';
+                $highlights = [
+                    '✅ Unit 100% Baru & Garansi 1 Tahun',
+                    '🚚 Free Ongkir Jawa dan Sumatera',
+                    '🎓 Training Operator Lengkap',
+                    '⚡ Alerio Smart 4000 (100 mA) + CR Prima',
+                    '📅 Promo Berlaku Hingga Akhir 2026',
+                ];
+            } elseif ($isPpr) {
                 $stubMonth = 'Pelatihan';
                 $stubDay = '02-06';
                 $stubYear = 'DES 2026';
@@ -527,7 +554,9 @@ Route::get('/', function () {
             $basename = basename($imagePath);
             $lowerTitle = strtolower($banner->title ?? '');
 
-            if (str_contains($lowerTitle, 'kalibrasi') || str_contains($lowerTitle, 'care') || str_contains(strtolower($basename), 'calibration')) {
+            if (str_contains($lowerTitle, 'bundling') || str_contains($lowerTitle, 'alerio smart 4000') || str_contains($lowerTitle, 'cr prima') || str_contains(strtolower($basename), 'bundling-alerio')) {
+                $resolvedImage = url('/assets/images/flyers/bundling-alerio-cr-prima.jpg');
+            } elseif (str_contains($lowerTitle, 'kalibrasi') || str_contains($lowerTitle, 'care') || str_contains(strtolower($basename), 'calibration')) {
                 $resolvedImage = url('/assets/images/flyers/calibration-care.jpg');
             } elseif (str_contains($lowerTitle, 'member') || str_contains(strtolower($basename), 'membership')) {
                 $resolvedImage = url('/assets/images/flyers/membership-visilab-academy.jpg');
@@ -555,14 +584,39 @@ Route::get('/', function () {
                 'highlights' => $highlights,
                 'buttonText' => __($banner->button_text ?? ($isPpr ? 'Daftar Batch 6' : ($isMember ? 'Daftar Membership' : ($isCalib ? 'Konsultasi Care+' : ($isWebinar ? 'Daftar Webinar' : 'Lihat Detail'))))),
                 'link' => $banner->link_url ?? '#',
-                'contactText' => 'Info WA: 0895-0724-0145',
-                'contactLink' => $isWebinar ? 'https://wa.me/6289507240145?text=Halo%20Admin%20VISILAB%2C%20saya%20ingin%20tanya%20tentang%20Webinar%20Regulasi%20Portable%20X-Ray' : ($isCalib ? 'https://wa.me/6289507240145?text=Halo%20Admin%20VISILAB%2C%20saya%20tertarik%20dengan%20program%20Visilab%20Calibration%20Care%2B' : 'https://wa.me/6289507240145'),
-                'bgClass' => $isWebinar ? 'bg-linear-to-r from-emerald-600 to-teal-600' : ($isMember ? 'bg-linear-to-r from-purple-600 to-pink-600' : ($isCalib ? 'bg-linear-to-r from-cyan-600 to-blue-600' : 'bg-linear-to-r from-blue-600 to-cyan-600')),
+                'contactText' => $isBundling ? 'Info WA: 0812-6145-7547' : 'Info WA: 0895-0724-0145',
+                'contactLink' => $isBundling
+                    ? 'https://wa.me/6281261457547?text=Halo%20PT%20Visi%20Yosindo%20Medikal%2C%20saya%20tertarik%20dengan%20Promo%20Bundling%20Alerio%20Smart%204000%20%2B%20CR%20Prima'
+                    : ($isWebinar ? 'https://wa.me/6289507240145?text=Halo%20Admin%20VISILAB%2C%20saya%20ingin%20tanya%20tentang%20Webinar%20Regulasi%20Portable%20X-Ray' : ($isCalib ? 'https://wa.me/6289507240145?text=Halo%20Admin%20VISILAB%2C%20saya%20tertarik%20dengan%20program%20Visilab%20Calibration%20Care%2B' : 'https://wa.me/6289507240145')),
+                'bgClass' => $isBundling ? 'bg-linear-to-r from-red-600 to-amber-500' : ($isWebinar ? 'bg-linear-to-r from-emerald-600 to-teal-600' : ($isMember ? 'bg-linear-to-r from-purple-600 to-pink-600' : ($isCalib ? 'bg-linear-to-r from-cyan-600 to-blue-600' : 'bg-linear-to-r from-blue-600 to-cyan-600'))),
                 'image' => $resolvedImage
             ];
         });
     } else {
         $promoBanners = collect([
+            [
+                'stub_month' => 'Bundling',
+                'stub_day' => 'PROMO',
+                'stub_year' => 'AKHIR 2026',
+                'stub_location' => 'SE-INDONESIA',
+                'badge' => 'HARGA TERMURAH SE-INDONESIA',
+                'label' => __('Penawaran Bundling Terbatas'),
+                'title' => __('Penawaran Bundling Terbatas: Alerio Smart 4000 + CR Prima'),
+                'description' => __('Paket Imaging Lengkap dengan Jaminan Harga Paling Murah Se-Indonesia! Unit 100% baru, garansi 1 tahun, free ongkir Jawa & Sumatera, training operator lengkap. Promo berlaku hingga akhir 2026.'),
+                'highlights' => [
+                    '📦 Unit 100% Baru!',
+                    '🛡️ Garansi 1 Tahun',
+                    '🚚 Free Ongkir Jawa & Sumatera',
+                    '🎓 Training Operator Lengkap',
+                    '⏳ Berlaku s/d Akhir 2026',
+                ],
+                'buttonText' => __('Pesan Bundling'),
+                'link' => 'https://wa.me/6281261457547?text=Halo%20PT%20Visi%20Yosindo%20Medikal%2C%20saya%20tertarik%20dengan%20Promo%20Bundling%20Alerio%20Smart%204000%20%2B%20CR%20Prima',
+                'contactText' => 'Info WA: 0812-6145-7547',
+                'contactLink' => 'https://wa.me/6281261457547?text=Halo%20PT%20Visi%20Yosindo%20Medikal%2C%20saya%20tertarik%20dengan%20Promo%20Bundling%20Alerio%20Smart%204000%20%2B%20CR%20Prima',
+                'bgClass' => 'bg-linear-to-r from-red-600 to-amber-500',
+                'image' => url('/assets/images/flyers/bundling-alerio-cr-prima.jpg'),
+            ],
             [
                 'stub_month' => 'Pelatihan',
                 'stub_day' => '02-06',

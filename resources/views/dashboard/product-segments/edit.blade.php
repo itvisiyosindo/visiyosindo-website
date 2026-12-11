@@ -119,11 +119,51 @@
                 </div>
             </x-dashboard.card>
 
-            {{-- Dokumentasi Instalasi Segmen --}}
+            {{-- Pilih dari Data Instalasi Produk (Centang) --}}
+            <x-dashboard.card x-data="psInstallationPicker()">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
+                            Pilih Dokumentasi Instalasi ({{ $config['label'] ?? strtoupper($slug) }})
+                            <span class="ml-2 px-2.5 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300" x-text="selectedIds.length + ' dipilih'"></span>
+                        </h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Centang langsung dari data <strong>Instalasi Produk</strong> yang sudah ada (nama RS/Klinik, lokasi &amp; foto otomatis tampil)</p>
+                    </div>
+                    <input type="text" x-model="query" placeholder="Cari RS / Klinik / produk / lokasi..."
+                        class="w-full sm:w-72 px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                </div>
+
+                <template x-for="iid in selectedIds" :key="'iid-' + iid">
+                    <input type="hidden" name="installation_ids[]" :value="iid">
+                </template>
+
+                <template x-if="items.length === 0">
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Belum ada data di menu Instalasi Produk.</p>
+                </template>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1" x-show="items.length > 0">
+                    <template x-for="inst in filteredItems()" :key="inst.id">
+                        <label
+                            class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors"
+                            :class="isSelected(inst.id) ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-900/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 hover:border-slate-300'"
+                        >
+                            <input type="checkbox" :checked="isSelected(inst.id)" @change="toggle(inst.id)" class="w-4 h-4 rounded text-emerald-600">
+                            <img :src="inst.image" :alt="inst.title" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-slate-200">
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 truncate" x-text="inst.institution || 'RS / Klinik Mitra'"></div>
+                                <div class="text-sm font-bold text-slate-900 dark:text-white truncate" x-text="inst.title"></div>
+                                <div class="text-xs text-slate-500 truncate" x-text="[inst.product, inst.location].filter(Boolean).join(' • ')"></div>
+                            </div>
+                        </label>
+                    </template>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Upload Foto Instalasi Tambahan (Opsional) --}}
             <x-dashboard.card x-data="psInstallationManager()">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
-                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Dokumentasi Instalasi {{ $config['label'] ?? strtoupper($slug) }}</h2>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Upload foto-foto instalasi produk khusus untuk segmen {{ $config['label'] ?? strtoupper($slug) }} (otomatis dikompres sebelum upload, max 5MB)</p>
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Upload Foto Instalasi Tambahan (Opsional)</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tambahkan foto khusus untuk segmen {{ $config['label'] ?? strtoupper($slug) }} jika belum ada di daftar Instalasi Produk di atas (otomatis dikompres, max 5MB)</p>
                 </div>
 
                 <template x-if="existing.length > 0">
@@ -192,6 +232,7 @@
 @php
     $psInitData = [
         'selectedIds' => array_values(array_map('intval', $config['product_ids'] ?? [])),
+        'selectedInstallationIds' => array_values(array_map('intval', $config['installation_ids'] ?? [])),
         'products' => $allProducts->map(fn ($p) => [
             'id' => (int) $p->id,
             'name' => $p->name,
@@ -199,6 +240,14 @@
             'sku' => $p->sku ?? '',
             'category' => $p->category->name ?? 'Umum',
             'image' => $p->thumbnail ? asset('storage/' . $p->thumbnail) : 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=200&h=200&fit=crop',
+        ])->values()->all(),
+        'allInstallations' => ($allInstallations ?? collect())->map(fn ($inst) => [
+            'id' => (int) $inst->id,
+            'title' => $inst->title ?? '',
+            'institution' => $inst->institution_name ?? '',
+            'location' => $inst->location ?? '',
+            'product' => $inst->product_name ?? '',
+            'image' => $inst->image_url,
         ])->values()->all(),
         'installations' => array_values($config['installations'] ?? []),
     ];
@@ -262,6 +311,33 @@ function psProductPicker() {
                 (p.brand || '').toLowerCase().includes(q) ||
                 (p.category || '').toLowerCase().includes(q) ||
                 (p.sku || '').toLowerCase().includes(q)
+            );
+        },
+        isSelected(id) {
+            return this.selectedIds.includes(Number(id));
+        },
+        toggle(id) {
+            const num = Number(id);
+            const idx = this.selectedIds.indexOf(num);
+            if (idx >= 0) this.selectedIds.splice(idx, 1);
+            else this.selectedIds.push(num);
+        }
+    };
+}
+
+function psInstallationPicker() {
+    return {
+        query: '',
+        items: window.__PS_INIT__.allInstallations || [],
+        selectedIds: (window.__PS_INIT__.selectedInstallationIds || []).map(Number),
+        filteredItems() {
+            const q = this.query.trim().toLowerCase();
+            if (!q) return this.items;
+            return this.items.filter(i =>
+                (i.title || '').toLowerCase().includes(q) ||
+                (i.institution || '').toLowerCase().includes(q) ||
+                (i.location || '').toLowerCase().includes(q) ||
+                (i.product || '').toLowerCase().includes(q)
             );
         },
         isSelected(id) {

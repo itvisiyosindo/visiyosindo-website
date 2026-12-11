@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProductContent;
+use App\Models\ProductInstallation;
 use App\Models\ProductSegment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,13 @@ class ProductSegmentController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'brand', 'sku', 'thumbnail', 'product_category_content_id']);
 
-        return view('dashboard.product-segments.edit', compact('slug', 'config', 'allSegments', 'allProducts'));
+        try {
+            $allInstallations = ProductInstallation::active()->ordered()->get();
+        } catch (\Throwable $e) {
+            $allInstallations = collect();
+        }
+
+        return view('dashboard.product-segments.edit', compact('slug', 'config', 'allSegments', 'allProducts', 'allInstallations'));
     }
 
     public function update(Request $request, string $slug): RedirectResponse
@@ -40,6 +47,8 @@ class ProductSegmentController extends Controller
             'installation_subtitle' => 'nullable|string|max:1000',
             'product_ids' => 'nullable|array',
             'product_ids.*' => 'integer',
+            'installation_ids' => 'nullable|array',
+            'installation_ids.*' => 'integer',
             'existing_installations' => 'nullable|array',
             'existing_installations.*.image' => 'required|string|max:500',
             'existing_installations.*.caption' => 'nullable|string|max:255',
@@ -96,6 +105,7 @@ class ProductSegmentController extends Controller
             'installation_title' => trim((string) ($validated['installation_title'] ?? '')) ?: $defaults['installation_title'],
             'installation_subtitle' => trim((string) ($validated['installation_subtitle'] ?? '')) ?: $defaults['installation_subtitle'],
             'product_ids' => array_values(array_unique(array_map('intval', $validated['product_ids'] ?? []))),
+            'installation_ids' => array_values(array_unique(array_map('intval', $validated['installation_ids'] ?? []))),
             'installations' => $installations,
         ]);
 
