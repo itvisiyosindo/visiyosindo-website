@@ -205,11 +205,16 @@ class AfterSalesPage extends Model
 
             if ($isPlaceholder) {
                 $merged['technicians'] = $defaults['technicians'];
-            } elseif (!$hasAnyPhoto) {
-                // Fill missing photos by matching name in Our Team
+            } else {
+                // Keep photos pulled from Our Team in sync whenever Team photos are updated
                 $teamsByName = Team::active()->get()->keyBy(fn (Team $m) => strtolower(trim($m->name)));
                 $merged['technicians'] = array_map(function ($t) use ($teamsByName) {
-                    if (empty($t['photo'])) {
+                    $photo = trim((string) ($t['photo'] ?? ''));
+                    $fromTeams = $photo === ''
+                        || str_contains($photo, '/storage/teams/')
+                        || str_contains($photo, '/assets/images/teams/');
+
+                    if ($fromTeams) {
                         $match = $teamsByName->get(strtolower(trim($t['name'] ?? '')));
                         if ($match && $match->image_url) {
                             $t['photo'] = $match->image_url;
