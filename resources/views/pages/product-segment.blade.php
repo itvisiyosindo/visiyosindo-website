@@ -74,9 +74,9 @@
         html.dark .vps-prod-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
         .vps-prod-card:hover { transform: translateY(-5px); border-color: #93c5fd; box-shadow: 0 22px 42px -18px rgba(37, 99, 235, 0.24); }
         .vps-prod-thumb {
-            aspect-ratio: 4 / 3; background: #f1f5f9; overflow: hidden; position: relative;
+            aspect-ratio: 1 / 1; background: linear-gradient(135deg, #f8fafc, #f1f5f9); overflow: hidden; position: relative;
         }
-        html.dark .vps-prod-thumb { background: #1e293b; }
+        html.dark .vps-prod-thumb { background: linear-gradient(135deg, #334155, #1e293b); }
         .vps-prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
         .vps-prod-card:hover .vps-prod-thumb img { transform: scale(1.06); }
         .vps-prod-body { padding: 1.25rem; display: flex; flex-direction: column; flex: 1; }
