@@ -120,8 +120,8 @@
         }
         html.dark .vps-inst-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
         .vps-inst-card:hover { transform: translateY(-4px); border-color: #93c5fd; box-shadow: 0 20px 38px -18px rgba(37, 99, 235, 0.25); }
-        .vps-inst-thumb { aspect-ratio: 1080 / 1350; width: 100%; overflow: hidden; background: #0f172a; position: relative; }
-        .vps-inst-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
+        .vps-inst-thumb { width: 100%; aspect-ratio: 1080 / 1350; flex-shrink: 0; overflow: hidden; background: #0f172a; position: relative; }
+        .vps-inst-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
         .vps-inst-card:hover .vps-inst-thumb img { transform: scale(1.05); }
         .vps-inst-badge {
             position: absolute; top: 0.7rem; left: 0.7rem; padding: 0.25rem 0.65rem; border-radius: 999px;
