@@ -283,6 +283,15 @@
                         x-transition:leave-end="opacity-0 translate-y-2"
                         class="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden py-2"
                         style="min-width: 14rem;">
+                        <a href="{{ route('visilab.team') }}"
+                            class="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-700/70 mb-1 transition-colors">
+                            <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            {{ __('Team Visilab') }}
+                        </a>
                         <a href="{{ route('visilab.uji-kesesuaian') }}"
                             class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
                             <svg class="w-4 h-4 text-green-500" fill="none" viewBox="0 0 24 24"
@@ -595,6 +604,9 @@
                         x-transition:leave="transition ease-in duration-150"
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 -translate-y-2" class="pl-4 overflow-hidden">
+                        <a href="{{ route('visilab.team') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm font-semibold"
+                            :class="(scrolled || solidPage) ? 'text-blue-600 dark:text-blue-400' : 'text-cyan-300'">{{ __('Team Visilab') }}</a>
                         <a href="{{ route('visilab.uji-kesesuaian') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
                             :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Uji Kesesuaian') }}</a>

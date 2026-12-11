@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\VisilabPage;
+use App\Models\VisilabTeamPage;
 use App\Models\Testimonial;
 use Illuminate\View\View;
 
@@ -131,5 +132,17 @@ class VisilabController extends Controller
         $webinarItems = $page->additional_data['gallery_images'] ?? [];
 
         return view('pages.visilab.webinar-edukasi', compact('page', 'webinarItems'));
+    }
+
+    /**
+     * Display Team Visilab page
+     */
+    public function team(): View
+    {
+        $config = VisilabTeamPage::getConfig();
+        $services = VisilabTeamPage::integratedServices();
+        $waNumber = VisilabTeamPage::whatsappNumber($config['contact_whatsapp'] ?? '+62 895-0724-0145');
+
+        return view('pages.visilab.team', compact('config', 'services', 'waNumber'));
     }
 }

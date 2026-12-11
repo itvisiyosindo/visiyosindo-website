@@ -673,7 +673,7 @@
     <style>
         .vpi-all-section { padding: 4.5rem 0; background: #ffffff; color: #0f172a; }
         html.dark .vpi-all-section { background: #0b1220; color: #f8fafc; }
-        .vpi-all-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+        .vpi-all-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
         @media (min-width: 640px) { .vpi-all-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (min-width: 1024px) { .vpi-all-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .vpi-all-card {
@@ -684,7 +684,7 @@
         }
         html.dark .vpi-all-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
         .vpi-all-card:hover { transform: translateY(-4px); border-color: #93c5fd; box-shadow: 0 20px 38px -18px rgba(37, 99, 235, 0.22); }
-        .vpi-all-thumb { aspect-ratio: 4 / 3; overflow: hidden; background: #0f172a; cursor: zoom-in; position: relative; }
+        .vpi-all-thumb { aspect-ratio: 1080 / 1350; overflow: hidden; background: #0f172a; cursor: zoom-in; position: relative; }
         .vpi-all-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
         .vpi-all-card:hover .vpi-all-thumb img { transform: scale(1.05); }
         .vpi-all-badge {

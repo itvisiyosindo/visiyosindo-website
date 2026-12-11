@@ -807,6 +807,7 @@ Route::post('/career/apply', [FrontendCareerController::class, 'apply'])->name('
 | Visilab Routes
 |--------------------------------------------------------------------------
 */
+Route::get('/visilab/team', [VisilabController::class, 'team'])->name('visilab.team');
 Route::get('/visilab/uji-kesesuaian', [VisilabController::class, 'ujiKesesuaian'])->name('visilab.uji-kesesuaian');
 Route::get('/visilab/uji-paparan', [VisilabController::class, 'ujiPaparan'])->name('visilab.uji-paparan');
 Route::get('/visilab/uji-kalibrasi', [VisilabController::class, 'ujiKalibrasi'])->name('visilab.uji-kalibrasi');
@@ -986,6 +987,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{slug}/edit', [VisilabPageController::class, 'edit'])->name('edit')->middleware('permission:edit-visilab-pages');
         Route::put('/{slug}', [VisilabPageController::class, 'update'])->name('update')->middleware('permission:edit-visilab-pages');
         Route::post('/{slug}/toggle-status', [VisilabPageController::class, 'toggleStatus'])->name('toggle-status')->middleware('permission:edit-visilab-pages');
+    });
+
+    // Team Visilab Management
+    Route::prefix('dashboard/visilab-team')->name('dashboard.visilab-team.')->group(function () {
+        Route::get('/edit', [\App\Http\Controllers\Dashboard\VisilabTeamController::class, 'edit'])->name('edit');
+        Route::put('/update', [\App\Http\Controllers\Dashboard\VisilabTeamController::class, 'update'])->name('update');
     });
 
     // SGM Page Management
