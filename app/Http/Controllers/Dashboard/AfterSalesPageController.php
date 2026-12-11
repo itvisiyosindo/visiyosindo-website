@@ -53,6 +53,12 @@ class AfterSalesPageController extends Controller
             'delete_gallery_images' => 'nullable|array',
             'gallery_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_captions' => 'nullable|array',
+            'existing_warehouse_gallery' => 'nullable|array',
+            'existing_warehouse_gallery.*.image' => 'required|string|max:500',
+            'existing_warehouse_gallery.*.caption' => 'nullable|string|max:255',
+            'delete_warehouse_gallery_images' => 'nullable|array',
+            'warehouse_gallery_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'warehouse_gallery_captions' => 'nullable|array',
             'technicians' => 'nullable|array',
             'technicians.*.name' => 'required|string|max:255',
             'technicians.*.title' => 'required|string|max:255',
@@ -98,6 +104,45 @@ class AfterSalesPageController extends Controller
                     $gallery[] = [
                         'image' => Storage::url($path),
                         'caption' => trim((string) ($newCaptions[$idx] ?? '')) ?: 'Dokumentasi Service',
+                    ];
+                }
+            }
+        }
+
+        // Warehouse gallery: delete removed /storage/ files
+        $deleteWarehouseIndices = array_map('intval', $request->input('delete_warehouse_gallery_images', []));
+        $currentWarehouseGallery = $currentConfig['warehouse_gallery'] ?? [];
+        foreach ($deleteWarehouseIndices as $delIdx) {
+            $oldUrl = $currentWarehouseGallery[$delIdx]['image'] ?? '';
+            if (str_starts_with($oldUrl, '/storage/')) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $oldUrl));
+            }
+        }
+
+        // Keep remaining existing warehouse gallery items
+        $existingWarehouseInput = $request->input('existing_warehouse_gallery', []);
+        $warehouseGallery = [];
+        foreach ($existingWarehouseInput as $index => $item) {
+            if (in_array((int) $index, $deleteWarehouseIndices, true)) {
+                continue;
+            }
+            if (!empty($item['image'])) {
+                $warehouseGallery[] = [
+                    'image' => $item['image'],
+                    'caption' => $item['caption'] ?? '',
+                ];
+            }
+        }
+
+        // Append newly uploaded warehouse gallery photos
+        if ($request->hasFile('warehouse_gallery_files')) {
+            $newWarehouseCaptions = $request->input('warehouse_gallery_captions', []);
+            foreach ($request->file('warehouse_gallery_files') as $idx => $file) {
+                if ($file) {
+                    $path = $file->store('after-sales/warehouse', 'public');
+                    $warehouseGallery[] = [
+                        'image' => Storage::url($path),
+                        'caption' => trim((string) ($newWarehouseCaptions[$idx] ?? '')) ?: 'Dokumentasi Warehouse',
                     ];
                 }
             }
@@ -171,6 +216,7 @@ class AfterSalesPageController extends Controller
             'services' => $services,
             'addresses' => $addresses,
             'gallery' => $gallery,
+            'warehouse_gallery' => $warehouseGallery,
             'technicians' => $technicians,
         ]);
 

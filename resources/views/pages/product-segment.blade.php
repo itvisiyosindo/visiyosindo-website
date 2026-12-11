@@ -109,7 +109,7 @@
         html.dark .vps-prod-link { color: #60a5fa; }
 
         /* Installation Gallery Grid */
-        .vps-inst-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+        .vps-inst-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
         @media (min-width: 640px) { .vps-inst-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @media (min-width: 1024px) { .vps-inst-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .vps-inst-card {
@@ -120,7 +120,7 @@
         }
         html.dark .vps-inst-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
         .vps-inst-card:hover { transform: translateY(-4px); border-color: #93c5fd; box-shadow: 0 20px 38px -18px rgba(37, 99, 235, 0.25); }
-        .vps-inst-thumb { aspect-ratio: 4 / 3; width: 100%; overflow: hidden; background: #0f172a; position: relative; }
+        .vps-inst-thumb { aspect-ratio: 1080 / 1350; width: 100%; overflow: hidden; background: #0f172a; position: relative; }
         .vps-inst-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
         .vps-inst-card:hover .vps-inst-thumb img { transform: scale(1.05); }
         .vps-inst-badge {

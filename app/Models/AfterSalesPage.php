@@ -83,6 +83,7 @@ class AfterSalesPage extends Model
                 ],
             ],
             'gallery' => $gallery,
+            'warehouse_gallery' => [],
             'technicians' => [
                 [
                     'name' => 'Arifa Sakya',

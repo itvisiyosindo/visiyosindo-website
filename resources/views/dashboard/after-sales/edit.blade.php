@@ -292,6 +292,69 @@
                 </div>
             </x-dashboard.card>
 
+            {{-- Warehouse Gallery --}}
+            <x-dashboard.card x-data="assWarehouseGalleryManager()">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Warehouse Gallery</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Kelola foto galeri warehouse yang tampil setelah Galeri Service (max 5MB per file)</p>
+                </div>
+
+                {{-- Existing Warehouse Images --}}
+                <template x-if="existing.length > 0">
+                    <div class="mb-6">
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">Foto Warehouse saat ini (<span x-text="existing.length"></span>):</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <template x-for="(item, index) in existing" :key="item._uid">
+                                <div class="relative bg-slate-50 dark:bg-slate-800 rounded-xl p-3 border border-slate-200 dark:border-slate-700 space-y-2">
+                                    <img :src="item.image" :alt="item.caption" class="w-full h-36 object-cover rounded-lg">
+                                    <input type="hidden" :name="'existing_warehouse_gallery[' + item._origIdx + '][image]'" :value="item.image">
+                                    <input type="text" :name="'existing_warehouse_gallery[' + item._origIdx + '][caption]'" x-model="item.caption"
+                                        placeholder="Caption foto warehouse"
+                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                    <button type="button" @click="removeExisting(index)"
+                                        class="w-full py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 rounded-lg transition-colors">
+                                        Hapus Foto
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                {{-- Hidden deletion inputs --}}
+                <template x-for="(delIdx, i) in deletedOrigIndices" :key="'wdel-' + i">
+                    <input type="hidden" name="delete_warehouse_gallery_images[]" :value="delIdx">
+                </template>
+
+                {{-- Upload New Warehouse Photos --}}
+                <div class="space-y-3">
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Tambah Foto Warehouse Baru:</p>
+                    <template x-for="(slot, idx) in newUploads" :key="idx">
+                        <div class="flex flex-col md:flex-row gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 items-start">
+                            <div class="w-full md:w-2/5">
+                                <input type="file" :name="'warehouse_gallery_files[' + idx + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                    @change="onFileChange($event, idx)"
+                                    class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
+                                <img x-show="slot.preview" :src="slot.preview" class="mt-2 w-24 h-20 object-cover rounded-lg">
+                            </div>
+                            <div class="w-full flex-1">
+                                <input type="text" :name="'warehouse_gallery_captions[' + idx + ']'" x-model="slot.caption"
+                                    placeholder="Caption foto (contoh: Warehouse Pusat Pekanbaru)"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                            <div class="shrink-0">
+                                <button type="button" @click="removeSlot(idx)" class="text-xs font-medium text-red-600 hover:underline py-2 px-2">Hapus</button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <button type="button" @click="addSlot()"
+                        class="w-full py-2.5 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600">
+                        + Tambah Slot Upload Foto Warehouse
+                    </button>
+                </div>
+            </x-dashboard.card>
+
             {{-- Save Button --}}
             <div class="flex justify-end gap-3">
                 <button type="submit"
@@ -310,6 +373,7 @@
         'teamMembers' => array_values($teamMembers ?? []),
         'addresses' => array_values($config['addresses'] ?? []),
         'gallery' => array_values($config['gallery'] ?? []),
+        'warehouse_gallery' => array_values($config['warehouse_gallery'] ?? []),
     ];
 @endphp
 <script>
@@ -433,6 +497,30 @@ function assGalleryManager() {
         newUploads: [{ preview: null, caption: '' }],
         removeExisting(idx) {
             if (confirm('Hapus foto ini dari galeri ASS?')) {
+                const removed = this.existing.splice(idx, 1)[0];
+                this.deletedOrigIndices.push(removed._origIdx);
+            }
+        },
+        addSlot() { this.newUploads.push({ preview: null, caption: '' }); },
+        removeSlot(idx) { this.newUploads.splice(idx, 1); },
+        async onFileChange(event, idx) {
+            const file = await assShrinkInput(event.target);
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.newUploads[idx].preview = e.target.result; };
+            reader.readAsDataURL(file);
+        }
+    };
+}
+
+function assWarehouseGalleryManager() {
+    const initial = window.__ASS_INIT__.warehouse_gallery || [];
+    return {
+        existing: initial.map((item, idx) => ({ ...item, _origIdx: idx, _uid: 'wg-' + idx })),
+        deletedOrigIndices: [],
+        newUploads: [{ preview: null, caption: '' }],
+        removeExisting(idx) {
+            if (confirm('Hapus foto ini dari Warehouse Gallery?')) {
                 const removed = this.existing.splice(idx, 1)[0];
                 this.deletedOrigIndices.push(removed._origIdx);
             }

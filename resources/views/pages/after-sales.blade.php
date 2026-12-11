@@ -3,6 +3,7 @@
         $services = array_values($config['services'] ?? []);
         $addresses = array_values($config['addresses'] ?? []);
         $gallerySlides = array_values($config['gallery'] ?? []);
+        $warehouseSlides = array_values($config['warehouse_gallery'] ?? []);
         $technicians = array_values($config['technicians'] ?? []);
         $serviceIcons = [
             'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
@@ -792,5 +793,111 @@
             </div>
         </section>
         @endif
+
+        {{-- Warehouse Gallery --}}
+        <section class="ass-section-light">
+            <div class="ass-wrap">
+                <div class="ass-head">
+                    <span class="ass-eyebrow"><i></i> Fasilitas &amp; Stok</span>
+                    <h2 class="ass-title">Warehouse <span>Gallery</span></h2>
+                    <p class="ass-desc">
+                        Dokumentasi fasilitas gudang, penyimpanan unit, dan kesiapan stok suku cadang PT Visi Yosindo Medikal.
+                    </p>
+                </div>
+
+                @if(count($warehouseSlides) > 0)
+                    <div
+                        class="ass-stage-wrap"
+                        x-data="{
+                            activeSlide: 0,
+                            slides: @js($warehouseSlides),
+                            lightboxOpen: false,
+                            interval: null,
+                            init() {
+                                if (this.slides.length > 1) this.startAuto();
+                            },
+                            startAuto() {
+                                clearInterval(this.interval);
+                                this.interval = setInterval(() => {
+                                    if (!this.lightboxOpen) {
+                                        this.activeSlide = (this.activeSlide + 1) % this.slides.length;
+                                    }
+                                }, 5000);
+                            },
+                            goTo(i) { this.activeSlide = i; this.startAuto(); },
+                            prev() { this.activeSlide = this.activeSlide === 0 ? this.slides.length - 1 : this.activeSlide - 1; this.startAuto(); },
+                            next() { this.activeSlide = (this.activeSlide + 1) % this.slides.length; this.startAuto(); }
+                        }"
+                        @keydown.escape.window="lightboxOpen = false"
+                    >
+                        <div class="ass-stage">
+                            <span class="ass-counter" x-text="(activeSlide + 1) + ' / ' + slides.length"></span>
+
+                            <template x-for="(slide, index) in slides" :key="'wh-' + index">
+                                <div
+                                    x-show="activeSlide === index"
+                                    x-transition.opacity.duration.400ms
+                                    class="ass-slide"
+                                    @click="lightboxOpen = true"
+                                >
+                                    <img :src="slide.image" alt="" aria-hidden="true" class="ass-slide-bg">
+                                    <img :src="slide.image" :alt="slide.caption || 'Warehouse Gallery'" class="ass-slide-img">
+                                    <div class="ass-slide-caption">
+                                        <p class="ass-slide-title" x-text="slide.caption || 'Dokumentasi Warehouse'"></p>
+                                        <span class="ass-slide-hint">Klik perbesar</span>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template x-if="slides.length > 1">
+                                <div>
+                                    <button type="button" class="ass-nav-btn ass-nav-prev" @click.stop="prev()" aria-label="Slide sebelumnya">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7" /></svg>
+                                    </button>
+                                    <button type="button" class="ass-nav-btn ass-nav-next" @click.stop="next()" aria-label="Slide berikutnya">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7" /></svg>
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+
+                        <template x-if="slides.length > 1">
+                            <div class="ass-thumbs">
+                                <template x-for="(slide, index) in slides" :key="'wh-thumb-' + index">
+                                    <button type="button" @click="goTo(index)" class="ass-thumb" :class="activeSlide === index && 'is-active'">
+                                        <img :src="slide.image" :alt="slide.caption || 'Thumb'">
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+
+                        {{-- Lightbox --}}
+                        <div x-show="lightboxOpen" x-cloak x-transition.opacity @click.self="lightboxOpen = false" class="ass-lightbox">
+                            <div class="ass-lightbox-inner">
+                                <button type="button" @click="lightboxOpen = false" class="ass-lightbox-close" aria-label="Tutup">
+                                    <svg style="width: 1.25rem; height: 1.25rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                                <img :src="slides[activeSlide]?.image" :alt="slides[activeSlide]?.caption" class="ass-lightbox-img">
+                                <p x-text="slides[activeSlide]?.caption" class="ass-lightbox-cap"></p>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <div class="ass-stage-wrap">
+                        <div style="border: 2px dashed #cbd5e1; border-radius: 1.25rem; padding: 3.5rem 1.5rem; text-align: center; background: #f8fafc;">
+                            <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: #eff6ff; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                                <svg style="width: 1.75rem; height: 1.75rem;" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </div>
+                            <p style="margin: 0; font-size: 1rem; font-weight: 700; color: #0f172a;">Foto Warehouse Gallery segera hadir</p>
+                            <p style="margin: 0.4rem 0 0; font-size: 0.875rem; color: #64748b;">Dokumentasi fasilitas warehouse dapat diunggah melalui Panel Admin &rarr; Service (ASS).</p>
+                        </div>
+                    </div>
+                @endif
+            </div>
+        </section>
     </div>
 </x-layouts.frontend>
