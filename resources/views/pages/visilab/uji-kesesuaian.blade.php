@@ -78,46 +78,33 @@
                         </div>
                         @endforeach
 
-                        {{-- Image 4: Dental X-Ray (Coming Soon / Space Foto) --}}
+                        {{-- Image 4: Dental X-Ray (Coming Soon badge in top-right corner so it never covers the photo) --}}
                         @php
                             $dentalImage = ($page->intro_images ?? [])[3] ?? null;
-                            $dentalUrl = trim((string) ($dentalImage['url'] ?? ''));
+                            $dentalUrl = trim((string) ($dentalImage['url'] ?? '')) ?: url('/assets/images/flyers/dental-xray-coming-soon.jpg');
                             $dentalBadge = trim((string) ($dentalImage['badge'] ?? '')) ?: 'Dental X-Ray';
-                            $dentalLabel = trim((string) ($dentalImage['label'] ?? '')) ?: 'Coming Soon';
+                            $dentalLabel = trim((string) ($dentalImage['label'] ?? '')) ?: 'Radiografi Dental';
                         @endphp
-                        <div
-                            class="group relative rounded-2xl overflow-hidden aspect-[4/5]"
-                            @if($dentalUrl === '')
-                                style="background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 55%, #0e7490 100%); border: 2px dashed rgba(148, 163, 184, 0.45);"
-                            @endif
-                        >
-                            @if($dentalUrl !== '')
-                                <img
-                                    src="{{ $dentalUrl }}"
-                                    alt="{{ $dentalBadge }}"
-                                    loading="lazy"
-                                    decoding="async"
-                                    fetchpriority="low"
-                                    class="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
-                                >
-                                <div class="absolute inset-0 bg-gradient-to-t from-cyan-900/90 via-cyan-900/40 to-transparent opacity-75 group-hover:opacity-90 transition-opacity duration-300"></div>
-                            @else
-                                <div class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center">
-                                    <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">
-                                        <svg class="w-7 h-7 text-cyan-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                        </svg>
-                                    </div>
-                                    <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(251, 191, 36, 0.5); color: #fde68a; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;">
-                                        Coming Soon
-                                    </span>
-                                </div>
-                            @endif
+                        <div class="group relative rounded-2xl overflow-hidden cursor-pointer aspect-[4/5] bg-white">
+                            {{-- Coming Soon pill pinned cleanly to top-right corner --}}
+                            <span style="position: absolute; top: 0.65rem; right: 0.65rem; z-index: 15; display: inline-flex; align-items: center; padding: 0.25rem 0.65rem; border-radius: 999px; background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid rgba(251, 191, 36, 0.7); color: #fde68a; font-size: 0.65rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 4px 12px rgba(0,0,0,0.28);">
+                                Coming Soon
+                            </span>
 
-                            <div class="absolute bottom-4 left-4 right-4">
-                                <span class="inline-block px-3 py-1 bg-cyan-500/80 backdrop-blur-sm rounded-full text-white text-xs font-semibold mb-2">{{ $dentalBadge }}</span>
+                            <img
+                                src="{{ $dentalUrl }}"
+                                alt="{{ $dentalBadge }}"
+                                loading="lazy"
+                                decoding="async"
+                                fetchpriority="low"
+                                class="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
+                            >
+                            <div class="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-slate-900/85 via-slate-900/35 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300"></div>
+
+                            <div class="absolute bottom-4 left-4 right-4 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                                <span class="inline-block px-3 py-1 bg-cyan-500/85 backdrop-blur-sm rounded-full text-white text-xs font-semibold mb-2">{{ $dentalBadge }}</span>
                                 <p class="text-white font-semibold">{{ $dentalLabel }}</p>
-                                <p class="text-white/80 text-xs mt-1">{{ $dentalUrl !== '' ? __('Coming Soon') : __('Segera Hadir') }}</p>
+                                <p class="text-white/80 text-xs mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">{{ __('Kualitas terjamin') }}</p>
                             </div>
                         </div>
                     </div>

@@ -98,10 +98,10 @@
         html.dark .vps-srv-check { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
 
         /* Segment Switcher Pills */
-        .vps-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem; }
+        .vps-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; }
         .vps-pill {
-            display: inline-flex; align-items: center; padding: 0.5rem 1.05rem; border-radius: 999px;
-            font-size: 0.82rem; font-weight: 700; text-decoration: none;
+            display: inline-flex; align-items: center; padding: 0.45rem 0.9rem; border-radius: 999px;
+            font-size: 0.78rem; font-weight: 700; text-decoration: none; white-space: nowrap;
             color: #e2e8f0; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);
             transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
         }
@@ -190,8 +190,9 @@
         .vps-inst-card:hover .vps-inst-thumb img { transform: scale(1.05); }
         .vps-inst-badge {
             position: absolute; top: 0.7rem; left: 0.7rem; padding: 0.25rem 0.65rem; border-radius: 999px;
-            background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(6px); color: #ffffff;
-            font-size: 0.72rem; font-weight: 700;
+            background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(6px); color: #ffffff;
+            font-size: 0.72rem; font-weight: 700; max-width: calc(100% - 1.4rem);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         .vps-inst-body { padding: 1.05rem 1.15rem; display: flex; flex-direction: column; gap: 0.3rem; }
         .vps-inst-inst { font-size: 0.8rem; font-weight: 700; color: #2563eb; }

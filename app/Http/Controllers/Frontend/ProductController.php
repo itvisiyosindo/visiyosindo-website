@@ -31,14 +31,21 @@ class ProductController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Extract unique brands for brand filter ("pilihan all product berdasarkan brand")
-        $brandsData = $products
-            ->pluck('brand')
-            ->map(fn ($b) => trim((string) $b))
-            ->filter()
-            ->countBy()
-            ->sortKeys()
-            ->map(fn ($count, $name) => ['name' => $name, 'count' => $count])
+        // Extract unique brands (case-insensitive dedup, sorted by product count desc then name)
+        $brandBuckets = [];
+        foreach ($products as $p) {
+            $raw = trim((string) ($p->brand ?? ''));
+            if ($raw === '') {
+                continue;
+            }
+            $key = strtolower(preg_replace('/\s+/', ' ', $raw));
+            if (!isset($brandBuckets[$key])) {
+                $brandBuckets[$key] = ['name' => $raw, 'count' => 0];
+            }
+            $brandBuckets[$key]['count']++;
+        }
+        $brandsData = collect($brandBuckets)
+            ->sort(fn ($a, $b) => $b['count'] <=> $a['count'] ?: strcasecmp($a['name'], $b['name']))
             ->values();
 
         // Transform products for the frontend

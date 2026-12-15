@@ -1,4 +1,7 @@
 <x-layouts.frontend>
+    @push('head')
+        <script>document.documentElement.dataset.navbarSolid = 'true';</script>
+    @endpush
     {{-- Playful Minimalist + Smooth Scroll + Parallax + 3D Glass Layer (prefix vpm-; zero Tailwind rebuild needed) --}}
     <div class="vpm-progress" id="vpmProgress" aria-hidden="true"></div>
     <style>
@@ -1807,17 +1810,18 @@
         .vbs-title { margin: 0 0 0.65rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
         .vbs-sub { margin: 0; font-size: 0.98rem; line-height: 1.6; color: #64748b; }
         html.dark .vbs-sub { color: #94a3b8; }
-        .vbs-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+        .vbs-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; align-items: stretch; }
         @media (min-width: 768px) { .vbs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .vbs-card {
-            display: flex; flex-direction: column; overflow: hidden; border-radius: 1.5rem;
+            display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 1.5rem;
             background: #ffffff; border: 1px solid #e2e8f0;
             box-shadow: 0 14px 32px -20px rgba(15, 23, 42, 0.16);
             transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
         html.dark .vbs-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
         .vbs-card:hover { transform: translateY(-5px); border-color: #93c5fd; box-shadow: 0 24px 44px -20px rgba(37, 99, 235, 0.24); }
-        .vbs-thumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #0f172a; }
+        .vbs-thumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #f1f5f9; }
+        html.dark .vbs-thumb { background: #1e293b; }
         .vbs-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
         .vbs-card:hover .vbs-thumb img { transform: scale(1.05); }
         .vbs-rank {
@@ -1856,7 +1860,7 @@
                 @foreach($bestSellerProducts as $idx => $bs)
                     <div class="vbs-card">
                         <a href="{{ $bs['url'] }}" class="vbs-thumb">
-                            <img src="{{ $bs['image'] }}" alt="{{ $bs['name'] }}" loading="lazy" decoding="async">
+                            <img src="{{ $bs['image'] }}" alt="{{ $bs['name'] }}" loading="eager" decoding="async">
                             <span class="vbs-rank">Best Seller #{{ $idx + 1 }}</span>
                         </a>
                         <div class="vbs-body">

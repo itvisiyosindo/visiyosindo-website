@@ -17,6 +17,7 @@ class VisilabPageController extends Controller
      */
     public function index(): View
     {
+        VisilabPage::ensureQualityAssuranceRename();
         VisilabPage::ensureEvaluasiTldExists();
         VisilabPage::ensureVisiAcademyPagesExist();
         $pages = VisilabPage::orderBy('name')->get();
@@ -29,7 +30,9 @@ class VisilabPageController extends Controller
      */
     public function edit(string $slug): View
     {
-        if ($slug === 'evaluasi-tld') {
+        if ($slug === 'uji-kesesuaian') {
+            VisilabPage::ensureQualityAssuranceRename();
+        } elseif ($slug === 'evaluasi-tld') {
             VisilabPage::ensureEvaluasiTldExists();
         } elseif (VisilabPage::isAcademyPage($slug)) {
             VisilabPage::ensureVisiAcademyPagesExist();
@@ -40,7 +43,12 @@ class VisilabPageController extends Controller
         $introImages = array_slice($page->intro_images ?? [], 0, $introImageLimit);
 
         while (count($introImages) < $introImageLimit) {
-            $introImages[] = ['url' => '', 'label' => '', 'badge' => ''];
+            $nextIdx = count($introImages);
+            if ($page->slug === 'uji-kesesuaian' && $nextIdx === 3) {
+                $introImages[] = ['url' => '/assets/images/flyers/dental-xray-coming-soon.jpg', 'label' => 'Radiografi Dental', 'badge' => 'Dental X-Ray'];
+            } else {
+                $introImages[] = ['url' => '', 'label' => '', 'badge' => ''];
+            }
         }
         
         return view('dashboard.visilab-pages.edit', compact('page', 'introImages', 'introImageLimit'));

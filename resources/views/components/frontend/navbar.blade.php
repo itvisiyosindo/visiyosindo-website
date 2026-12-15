@@ -85,33 +85,112 @@
             font-size: 13.5px !important;
         }
     }
+
+    /* Self-contained solid vs hero navbar states (zero Tailwind rebuild dependency on cPanel) */
+    .vn-nav-shell.is-solid {
+        background: rgba(255, 255, 255, 0.94) !important;
+        -webkit-backdrop-filter: blur(18px) !important;
+        backdrop-filter: blur(18px) !important;
+        border: 1px solid rgba(226, 232, 240, 0.85) !important;
+        box-shadow: 0 12px 30px -14px rgba(15, 23, 42, 0.16) !important;
+    }
+    html.dark .vn-nav-shell.is-solid {
+        background: rgba(15, 23, 42, 0.92) !important;
+        border-color: rgba(51, 65, 85, 0.7) !important;
+        box-shadow: 0 12px 30px -14px rgba(2, 6, 23, 0.55) !important;
+    }
+    .vn-nav-shell.is-hero {
+        background: transparent !important;
+        border: 1px solid transparent !important;
+        box-shadow: none !important;
+    }
+
+    .vn-nav-shell.is-hero .vn-nav-brand-title { color: #ffffff !important; }
+    .vn-nav-shell.is-hero .vn-nav-brand-sub { color: rgba(255, 255, 255, 0.82) !important; }
+    .vn-nav-shell.is-hero .vn-nav-link { color: rgba(255, 255, 255, 0.92) !important; }
+    .vn-nav-shell.is-hero .vn-nav-link:hover { color: #ffffff !important; background: rgba(255, 255, 255, 0.12) !important; }
+    .vn-nav-shell.is-hero .vn-nav-icon-btn { color: rgba(255, 255, 255, 0.88) !important; }
+    .vn-nav-shell.is-hero .vn-nav-icon-btn:hover { color: #ffffff !important; background: rgba(255, 255, 255, 0.12) !important; }
+    .vn-nav-shell.is-hero .vn-nav-lang {
+        background: rgba(255, 255, 255, 0.16) !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        backdrop-filter: blur(10px);
+    }
+    .vn-nav-shell.is-hero .vn-nav-lang-item { color: rgba(255, 255, 255, 0.85) !important; }
+    .vn-nav-shell.is-hero .vn-nav-lang-item:hover { color: #ffffff !important; }
+    .vn-nav-shell.is-hero .vn-nav-cta {
+        background: rgba(255, 255, 255, 0.2) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        backdrop-filter: blur(10px);
+    }
+    .vn-nav-shell.is-hero .vn-nav-cta:hover { background: rgba(255, 255, 255, 0.3) !important; }
+
+    .vn-nav-shell.is-solid .vn-nav-brand-title { color: #0f172a !important; }
+    html.dark .vn-nav-shell.is-solid .vn-nav-brand-title { color: #ffffff !important; }
+    .vn-nav-shell.is-solid .vn-nav-brand-sub { color: #64748b !important; }
+    html.dark .vn-nav-shell.is-solid .vn-nav-brand-sub { color: #94a3b8 !important; }
+    .vn-nav-shell.is-solid .vn-nav-link { color: #334155 !important; }
+    html.dark .vn-nav-shell.is-solid .vn-nav-link { color: #cbd5e1 !important; }
+    .vn-nav-shell.is-solid .vn-nav-link:hover { background: #f1f5f9 !important; color: #0f172a !important; }
+    html.dark .vn-nav-shell.is-solid .vn-nav-link:hover { background: #1e293b !important; color: #ffffff !important; }
+    .vn-nav-shell.is-solid .vn-nav-icon-btn { color: #475569 !important; }
+    html.dark .vn-nav-shell.is-solid .vn-nav-icon-btn { color: #94a3b8 !important; }
+    .vn-nav-shell.is-solid .vn-nav-icon-btn:hover { background: #f1f5f9 !important; color: #0f172a !important; }
+    html.dark .vn-nav-shell.is-solid .vn-nav-icon-btn:hover { background: #1e293b !important; color: #ffffff !important; }
+    .vn-nav-shell.is-solid .vn-nav-lang {
+        background: #f1f5f9 !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+    html.dark .vn-nav-shell.is-solid .vn-nav-lang {
+        background: #1e293b !important;
+        border-color: #334155 !important;
+    }
+    .vn-nav-shell.is-solid .vn-nav-lang-item { color: #475569 !important; }
+    html.dark .vn-nav-shell.is-solid .vn-nav-lang-item { color: #94a3b8 !important; }
+    .vn-nav-shell .vn-nav-lang-item.is-active {
+        background: #2563eb !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+    }
+    .vn-nav-shell.is-solid .vn-nav-cta {
+        background: #2563eb !important;
+        color: #ffffff !important;
+        border: 1px solid transparent !important;
+    }
+    .vn-nav-shell.is-solid .vn-nav-cta:hover { background: #1d4ed8 !important; }
+
+    .vn-dd-nowrap { white-space: nowrap !important; }
 </style>
 <nav x-data="{
     mobileOpen: false,
     aboutDropdown: false,
     productsDropdown: false,
     visilabDropdown: false,
-    solidPage: document.documentElement.dataset.navbarSolid === 'true'
-}" @click.away="aboutDropdown = false; productsDropdown = false; visilabDropdown = false"
-    class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-3 px-3 sm:px-4" :class="(scrolled || solidPage) && 'py-2'">
-    <div class="navbar-bg-scrolled max-w-7xl mx-auto transition-all duration-500"
-        :class="(scrolled || solidPage) ?
-            ('vn-nav-pill bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-lg shadow-slate-200/50 dark:shadow-slate-900/50 border border-slate-200/60 dark:border-slate-700/50 ' + (mobileOpen ? 'rounded-3xl pb-3' : 'rounded-full')) :
-            'bg-transparent px-2'">
+    navScrolled: window.scrollY > 40,
+    solidPage: document.documentElement.dataset.navbarSolid === 'true',
+    get isSolid() { return this.navScrolled || this.solidPage; },
+    init() { this.navScrolled = window.scrollY > 40; }
+}" @scroll.window="navScrolled = window.scrollY > 40" @click.away="aboutDropdown = false; productsDropdown = false; visilabDropdown = false"
+    class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 py-3 px-3 sm:px-4" :class="isSolid && 'py-2'">
+    <div class="vn-nav-shell navbar-bg-scrolled max-w-7xl mx-auto transition-all duration-500"
+        :class="isSolid ?
+            ('is-solid vn-nav-pill ' + (mobileOpen ? 'rounded-3xl pb-3' : 'rounded-full')) :
+            'is-hero px-2'">
         <div class="vn-nav-inner">
             <!-- Logo -->
             <a href="/" class="vn-nav-brand group">
                 <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-105"
-                    :class="(scrolled || solidPage) ? 'bg-gradient-to-br from-blue-500 to-blue-600 shadow-md shadow-blue-500/25' :
+                    :class="isSolid ? 'bg-gradient-to-br from-blue-500 to-blue-600 shadow-md shadow-blue-500/25' :
                         'bg-white/20 backdrop-blur-sm'">
                     <img src="{{ URL::asset('assets/logo/visiyosindo.png') }}" alt="{{ config('app.name') }}"
                         class="w-9 h-9 object-contain">
                 </div>
                 <div class="hidden sm:block">
                     <span class="vn-nav-brand-title font-bold block transition-colors duration-300"
-                        :class="(scrolled || solidPage) ? 'text-slate-900 dark:text-white' : 'text-white'">{{ config('app.name') }}</span>
+                        :class="isSolid ? 'text-slate-900 dark:text-white' : 'text-white'">{{ config('app.name') }}</span>
                     <span class="vn-nav-brand-sub block transition-colors duration-300 italic"
-                        :class="(scrolled || solidPage) ? 'text-slate-500 dark:text-slate-400' : 'text-white/75'">{{ __('Affordable Healthcare Solutions') }}</span>
+                        :class="isSolid ? 'text-slate-500 dark:text-slate-400' : 'text-white/80'">{{ __('Affordable Healthcare Solutions') }}</span>
                 </div>
             </a>
 
@@ -119,7 +198,7 @@
             <div class="vn-nav-desktop">
                 <!-- Home -->
                 <a href="/" class="vn-nav-link font-medium rounded-full transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white/90 hover:text-white hover:bg-white/10'">
                     {{ __('Home') }}
                 </a>
@@ -128,7 +207,7 @@
                 <div class="relative shrink-0" @mouseenter="aboutDropdown = true" @mouseleave="aboutDropdown = false">
                     <button
                         class="vn-nav-link inline-flex items-center gap-1 font-medium rounded-full transition-all duration-300 cursor-pointer"
-                        :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                        :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                             'text-white/90 hover:text-white hover:bg-white/10'">
                         <span>{{ __('About Us') }}</span>
                         <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200"
@@ -192,7 +271,7 @@
                 <div class="relative shrink-0" @mouseenter="productsDropdown = true" @mouseleave="productsDropdown = false">
                     <button type="button" @click="productsDropdown = !productsDropdown"
                         class="vn-nav-link inline-flex items-center gap-1 font-medium rounded-full transition-all duration-300 cursor-pointer"
-                        :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                        :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                             'text-white/90 hover:text-white hover:bg-white/10'">
                         <span>{{ __('Products') }}</span>
                         <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200"
@@ -290,7 +369,7 @@
                 <!-- Service -->
                 <a href="{{ route('after-sales') }}"
                     class="vn-nav-link font-medium rounded-full transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white/90 hover:text-white hover:bg-white/10'">
                     {{ __('Service') }}
                 </a>
@@ -298,7 +377,7 @@
                 <!-- News & Event -->
                 <a href="{{ route('news') }}"
                     class="vn-nav-link font-medium rounded-full transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white/90 hover:text-white hover:bg-white/10'">
                     {{ __('News & Event') }}
                 </a>
@@ -306,7 +385,7 @@
                 <!-- Contact -->
                 <a href="{{ route('contact') }}"
                     class="vn-nav-link font-medium rounded-full transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white/90 hover:text-white hover:bg-white/10'">
                     {{ __('Contact') }}
                 </a>
@@ -315,7 +394,7 @@
                 <div class="relative shrink-0" @mouseenter="visilabDropdown = true" @mouseleave="visilabDropdown = false">
                     <button
                         class="vn-nav-link inline-flex items-center gap-1 font-medium rounded-full transition-all duration-300 cursor-pointer"
-                        :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                        :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                             'text-white/90 hover:text-white hover:bg-white/10'">
                         <span>{{ __('Visilab') }}</span>
                         <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200"
@@ -331,25 +410,25 @@
                         x-transition:leave="transition ease-in duration-150"
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 translate-y-2"
-                        class="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden py-2"
-                        style="min-width: 14rem;">
+                        class="absolute top-full right-0 mt-2 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden py-2"
+                        style="min-width: 17.5rem;">
                         <a href="{{ route('visilab.team') }}"
-                            class="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-700/70 mb-1 transition-colors">
-                            <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24"
+                            class="vn-dd-nowrap flex items-center gap-3 px-4 py-3 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700 border-b border-slate-100 dark:border-slate-700/70 mb-1 transition-colors">
+                            <svg class="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
-                            {{ __('Team Visilab') }}
+                            <span>{{ __('Team Visilab') }}</span>
                         </a>
                         <a href="{{ route('visilab.uji-kesesuaian') }}"
-                            class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-                            <svg class="w-4 h-4 text-green-500" fill="none" viewBox="0 0 24 24"
+                            class="vn-dd-nowrap flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            <svg class="w-4 h-4 shrink-0 text-green-500" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            {{ __('Quality Assurance X-Ray') }}
+                            <span>{{ __('Quality Assurance X-Ray') }}</span>
                         </a>
                         <a href="{{ route('visilab.uji-paparan') }}"
                             class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
@@ -433,7 +512,7 @@
                 <!-- SGM -->
                 <a href="{{ route('sgm') }}"
                     class="vn-nav-link font-medium rounded-full transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white/90 hover:text-white hover:bg-white/10'">
                     {{ __('SGM') }}
                 </a>
@@ -441,7 +520,7 @@
                 <!-- Karir -->
                 <a href="{{ route('karir') }}"
                     class="vn-nav-link font-medium rounded-full transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white/90 hover:text-white hover:bg-white/10'">
                     {{ __('Careers') }}
                 </a>
@@ -454,29 +533,16 @@
                 @endphp
 
                 <!-- Language Toggle Switch (ID / EN) -->
-                <div class="flex items-center p-0.5 rounded-full text-xs font-semibold transition-all duration-300 shadow-2xs shrink-0"
-                    :class="(scrolled || solidPage) ?
-                        'bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700' :
-                        'bg-white/15 dark:bg-slate-900/40 backdrop-blur-md border border-white/20 dark:border-slate-700/60'">
+                <div class="vn-nav-lang flex items-center p-0.5 rounded-full text-xs font-semibold transition-all duration-300 shadow-2xs shrink-0">
                     <a href="{{ route('set-locale', 'id') }}"
                         @click.prevent="window.changeWebsiteLanguage ? window.changeWebsiteLanguage('id') : (window.location.href='{{ route('set-locale', 'id') }}')"
-                        class="px-2.5 py-1 rounded-full transition-all duration-200 flex items-center gap-1 cursor-pointer select-none whitespace-nowrap {{ $currentLocale === 'id' ? 'bg-blue-600 text-white shadow-xs font-bold' : '' }}"
-                        :class="'{{ $currentLocale }}' === 'id' ?
-                            'bg-blue-600 text-white shadow-xs font-bold' :
-                            ((scrolled || solidPage) ?
-                                'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400' :
-                                'text-white/80 hover:text-white')"
+                        class="vn-nav-lang-item px-2.5 py-1 rounded-full transition-all duration-200 flex items-center gap-1 cursor-pointer select-none whitespace-nowrap {{ $currentLocale === 'id' ? 'is-active' : '' }}"
                         title="Bahasa Indonesia">
                         <span class="text-xs">ID</span>
                     </a>
                     <a href="{{ route('set-locale', 'en') }}"
                         @click.prevent="window.changeWebsiteLanguage ? window.changeWebsiteLanguage('en') : (window.location.href='{{ route('set-locale', 'en') }}')"
-                        class="px-2.5 py-1 rounded-full transition-all duration-200 flex items-center gap-1 cursor-pointer select-none whitespace-nowrap {{ $currentLocale === 'en' ? 'bg-blue-600 text-white shadow-xs font-bold' : '' }}"
-                        :class="'{{ $currentLocale }}' === 'en' ?
-                            'bg-blue-600 text-white shadow-xs font-bold' :
-                            ((scrolled || solidPage) ?
-                                'text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400' :
-                                'text-white/80 hover:text-white')"
+                        class="vn-nav-lang-item px-2.5 py-1 rounded-full transition-all duration-200 flex items-center gap-1 cursor-pointer select-none whitespace-nowrap {{ $currentLocale === 'en' ? 'is-active' : '' }}"
                         title="English">
                         <span class="text-xs">EN</span>
                     </a>
@@ -484,9 +550,7 @@
 
                 <!-- Theme Toggle -->
                 <button @click="toggleDarkMode()"
-                    class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 cursor-pointer"
-                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' :
-                        'text-white/80 hover:text-white hover:bg-white/10'"
+                    class="vn-nav-icon-btn w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 cursor-pointer"
                     title="{{ __('Toggle Mode Tampilan') }}">
                     <svg x-show="!darkMode" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
@@ -503,10 +567,7 @@
                 <!-- Login / Portal Button -->
                 @auth
                     <a href="{{ Auth::user()->isStudent() ? route('student.dashboard') : route('dashboard') }}"
-                        class="vn-nav-cta hidden sm:inline-flex items-center gap-1.5 rounded-full font-semibold transition-all duration-300"
-                        :class="(scrolled || solidPage) ?
-                            'bg-blue-600 hover:bg-blue-700 text-white shadow-xs' :
-                            'bg-white/20 hover:bg-white/30 text-white backdrop-blur-md border border-white/20'">
+                        class="vn-nav-cta hidden sm:inline-flex items-center gap-1.5 rounded-full font-semibold transition-all duration-300">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
@@ -518,10 +579,7 @@
                     </a>
                 @else
                     <a href="{{ route('login') }}"
-                        class="vn-nav-cta hidden sm:inline-flex items-center gap-1.5 rounded-full font-semibold transition-all duration-300"
-                        :class="(scrolled || solidPage) ?
-                            'bg-blue-600 hover:bg-blue-700 text-white shadow-xs' :
-                            'bg-white/20 hover:bg-white/30 text-white backdrop-blur-md border border-white/20'">
+                        class="vn-nav-cta hidden sm:inline-flex items-center gap-1.5 rounded-full font-semibold transition-all duration-300">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
                         </svg>
@@ -531,9 +589,7 @@
 
                 <!-- Mobile Menu Button -->
                 <button @click="mobileOpen = !mobileOpen"
-                    class="vn-nav-mobile-toggle w-9 h-9 rounded-full items-center justify-center shrink-0 transition-all duration-300 cursor-pointer"
-                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' :
-                        'text-white hover:bg-white/10'">
+                    class="vn-nav-icon-btn vn-nav-mobile-toggle w-9 h-9 rounded-full items-center justify-center shrink-0 transition-all duration-300 cursor-pointer">
                     <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -553,12 +609,12 @@
             x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
             x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 -translate-y-4" x-cloak class="vn-nav-mobile-menu mt-3"
-            :class="(scrolled || solidPage) ? 'bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-4' :
+            :class="isSolid ? 'bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-4' :
                 'bg-white/10 backdrop-blur-xl rounded-2xl p-4'">
             <div class="flex flex-col gap-1">
                 <a href="/" @click="mobileOpen = false"
                     class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white hover:bg-white/10'">
                     {{ __('Home') }}
                 </a>
@@ -567,7 +623,7 @@
                 <div x-data="{ open: false }">
                     <button @click="open = !open"
                         class="w-full flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                        :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                        :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                             'text-white hover:bg-white/10'">
                         <span>{{ __('About Us') }}</span>
                         <svg class="w-4 h-4 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
@@ -584,18 +640,18 @@
                         x-transition:leave-end="opacity-0 -translate-y-2" class="pl-4 overflow-hidden">
                         <a href="{{ route('our-team') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Team') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Team') }}</a>
                         <a href="{{ route('our-partners') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Partners') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Partners') }}</a>
                         <a href="{{ route('gallery') }}" @click="mobileOpen = false" class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Gallery') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Gallery') }}</a>
                         <a href="{{ route('certificates') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Certificates') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Certificates') }}</a>
                         <a href="{{ route('our-offices') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Alamat Kantor') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Alamat Kantor') }}</a>
                     </div>
                 </div>
 
@@ -603,7 +659,7 @@
                 <div x-data="{ open: false }">
                     <button type="button" @click="open = !open"
                         class="w-full flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                        :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                        :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                             'text-white hover:bg-white/10'">
                         <span>{{ __('Products') }}</span>
                         <svg class="w-4 h-4 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
@@ -614,11 +670,11 @@
                     <div x-show="open" x-cloak class="pl-4 mt-1 space-y-1">
                         <a href="{{ route('products') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm font-semibold"
-                            :class="(scrolled || solidPage) ? 'text-blue-600 dark:text-blue-400' : 'text-white'">All Product</a>
+                            :class="isSolid ? 'text-blue-600 dark:text-blue-400' : 'text-white'">All Product</a>
                         <div x-data="{ pkgOpen: false }">
                             <button type="button" @click="pkgOpen = !pkgOpen"
                                 class="w-full flex items-center justify-between px-4 py-2 text-sm font-medium"
-                                :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">
+                                :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">
                                 <span>Kategori Package</span>
                                 <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="pkgOpen ? 'rotate-180' : ''"
                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -628,16 +684,16 @@
                             <div x-show="pkgOpen" x-cloak class="pl-4">
                                 <a href="{{ route('products.segment', 'rsia') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs"
-                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">RS Package</a>
+                                    :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">RS Package</a>
                                 <a href="{{ route('products.segment', 'klinik') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs"
-                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">Klinik Package (MCU, Mobile Station MCU)</a>
+                                    :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">Klinik Package (MCU, Mobile Station MCU)</a>
                                 <a href="{{ route('products.segment', 'vet') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs"
-                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">VET Package</a>
+                                    :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">VET Package</a>
                                 <a href="{{ route('products.segment', 'dental') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs"
-                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">Dental Package</a>
+                                    :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">Dental Package</a>
                             </div>
                         </div>
                         <form action="{{ route('products') }}" method="GET" class="px-4 py-1.5">
@@ -646,27 +702,27 @@
                         </form>
                         <a href="{{ route('products.special-offers') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm font-semibold"
-                            :class="(scrolled || solidPage) ? 'text-rose-600 dark:text-rose-400' : 'text-rose-300'">Special Offers</a>
+                            :class="isSolid ? 'text-rose-600 dark:text-rose-400' : 'text-rose-300'">Special Offers</a>
                     </div>
                 </div>
 
                 <a href="{{ route('after-sales') }}" @click="mobileOpen = false"
                     class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white hover:bg-white/10'">
                     {{ __('Service') }}
                 </a>
 
                 <a href="{{ route('news') }}" @click="mobileOpen = false"
                     class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white hover:bg-white/10'">
                     {{ __('News & Event') }}
                 </a>
 
                 <a href="{{ route('contact') }}" @click="mobileOpen = false"
                     class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white hover:bg-white/10'">
                     {{ __('Contact') }}
                 </a>
@@ -675,7 +731,7 @@
                 <div x-data="{ open: false }">
                     <button @click="open = !open"
                         class="w-full flex items-center justify-between px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                        :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                        :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                             'text-white hover:bg-white/10'">
                         <span>{{ __('Visilab') }}</span>
                         <svg class="w-4 h-4 transition-transform duration-200" :class="open ? 'rotate-180' : ''"
@@ -692,26 +748,26 @@
                         x-transition:leave-end="opacity-0 -translate-y-2" class="pl-4 overflow-hidden">
                         <a href="{{ route('visilab.team') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm font-semibold"
-                            :class="(scrolled || solidPage) ? 'text-blue-600 dark:text-blue-400' : 'text-cyan-300'">{{ __('Team Visilab') }}</a>
+                            :class="isSolid ? 'text-blue-600 dark:text-blue-400' : 'text-cyan-300'">{{ __('Team Visilab') }}</a>
                         <a href="{{ route('visilab.uji-kesesuaian') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Quality Assurance X-Ray') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Quality Assurance X-Ray') }}</a>
                         <a href="{{ route('visilab.uji-paparan') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Uji Paparan') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Uji Paparan') }}</a>
                         <a href="{{ route('visilab.uji-kalibrasi') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Uji Kalibrasi') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Uji Kalibrasi') }}</a>
                         <a href="{{ route('visilab.evaluasi-tld') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Evaluasi TLD') }}</a>
+                            :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Evaluasi TLD') }}</a>
                         <a href="{{ route('visilab.membership') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm font-semibold"
-                            :class="(scrolled || solidPage) ? 'text-purple-600 dark:text-purple-400' : 'text-purple-300'">{{ __('Membership Visilab') }}</a>
+                            :class="isSolid ? 'text-purple-600 dark:text-purple-400' : 'text-purple-300'">{{ __('Membership Visilab') }}</a>
                         <div x-data="{ academyOpen: false }">
                             <button type="button" @click="academyOpen = !academyOpen"
                                 class="w-full flex items-center justify-between px-4 py-2 text-sm font-medium"
-                                :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">
+                                :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">
                                 <span class="notranslate" translate="no">Visi Academy</span>
                                 <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="academyOpen ? 'rotate-180' : ''"
                                     fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -721,31 +777,31 @@
                             <div x-show="academyOpen" x-cloak class="pl-4">
                                 <a href="{{ route('visilab.ppr') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs"
-                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">{{ __('PPR TK. 2 Medik') }}</a>
+                                    :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('PPR TK. 2 Medik') }}</a>
                                 <a href="{{ route('visilab.penyegaran-ppr') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs"
-                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">{{ __('Penyegaran TK. 2 Medik') }}</a>
+                                    :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Penyegaran TK. 2 Medik') }}</a>
                                 <a href="{{ route('visilab.webinar-edukasi') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs"
-                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">{{ __('Webinar Edukasi') }}</a>
+                                    :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Webinar Edukasi') }}</a>
                             </div>
                         </div>
                         <a href="{{ route('business-partner.index') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm font-semibold"
-                            :class="(scrolled || solidPage) ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-300'">{{ __('Business Partner') }}</a>
+                            :class="isSolid ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-300'">{{ __('Business Partner') }}</a>
                     </div>
                 </div>
 
                 <a href="{{ route('sgm') }}" @click="mobileOpen = false"
                     class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white hover:bg-white/10'">
                     {{ __('SGM') }}
                 </a>
 
                 <a href="{{ route('karir') }}" @click="mobileOpen = false"
                     class="px-4 py-3 text-sm font-medium rounded-xl transition-all duration-300"
-                    :class="(scrolled || solidPage) ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
+                    :class="isSolid ? 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800' :
                         'text-white hover:bg-white/10'">
                     {{ __('Careers') }}
                 </a>
@@ -771,21 +827,21 @@
                 <!-- Mobile Language Selector -->
                 <div class="pt-3 mt-2 border-t border-slate-200/50 dark:border-slate-700/50 flex items-center justify-between px-2">
                     <span class="text-xs font-semibold uppercase tracking-wider"
-                        :class="(scrolled || solidPage) ? 'text-slate-500 dark:text-slate-400' : 'text-white/70'">
+                        :class="isSolid ? 'text-slate-500 dark:text-slate-400' : 'text-white/70'">
                         {{ __('Language') }}
                     </span>
                     <div class="inline-flex p-1 rounded-full text-xs font-semibold"
-                        :class="(scrolled || solidPage) ? 'bg-slate-100 dark:bg-slate-700' : 'bg-white/20'">
+                        :class="isSolid ? 'bg-slate-100 dark:bg-slate-700' : 'bg-white/20'">
                         <a href="{{ route('set-locale', 'id') }}"
                             @click.prevent="window.changeWebsiteLanguage ? window.changeWebsiteLanguage('id') : (window.location.href='{{ route('set-locale', 'id') }}')"
                             class="px-3 py-1 rounded-full transition-all duration-200 {{ $currentLocale === 'id' ? 'bg-blue-600 text-white shadow-xs font-bold' : '' }}"
-                            :class="'{{ $currentLocale }}' === 'id' ? 'bg-blue-600 text-white shadow-xs font-bold' : ((scrolled || solidPage) ? 'text-slate-600 dark:text-slate-300' : 'text-white')">
+                            :class="'{{ $currentLocale }}' === 'id' ? 'bg-blue-600 text-white shadow-xs font-bold' : (isSolid ? 'text-slate-600 dark:text-slate-300' : 'text-white')">
                             🇮🇩 ID
                         </a>
                         <a href="{{ route('set-locale', 'en') }}"
                             @click.prevent="window.changeWebsiteLanguage ? window.changeWebsiteLanguage('en') : (window.location.href='{{ route('set-locale', 'en') }}')"
                             class="px-3 py-1 rounded-full transition-all duration-200 {{ $currentLocale === 'en' ? 'bg-blue-600 text-white shadow-xs font-bold' : '' }}"
-                            :class="'{{ $currentLocale }}' === 'en' ? 'bg-blue-600 text-white shadow-xs font-bold' : ((scrolled || solidPage) ? 'text-slate-600 dark:text-slate-300' : 'text-white')">
+                            :class="'{{ $currentLocale }}' === 'en' ? 'bg-blue-600 text-white shadow-xs font-bold' : (isSolid ? 'text-slate-600 dark:text-slate-300' : 'text-white')">
                             🇬🇧 EN
                         </a>
                     </div>

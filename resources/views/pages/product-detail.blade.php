@@ -108,7 +108,7 @@
 
                         <!-- SKU & Status -->
                         <div class="flex items-center gap-6">
-                            <span class="text-sm text-slate-500 dark:text-slate-400">SKU: <span
+                            <span x-show="product.sku" class="text-sm text-slate-500 dark:text-slate-400">SKU: <span
                                      class="font-medium text-slate-700 dark:text-slate-300"
                                      x-text="product.sku"></span></span>
                             <span class="inline-flex items-center gap-1.5 text-sm">
@@ -229,12 +229,28 @@
 
         {{-- Demo / Presentation Product Live Calendar (CTA WA CRO) --}}
         <style>
-            .vdc-section { padding: 4rem 0; background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+            .vdc-section { padding: 4.5rem 0; background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
             html.dark .vdc-section { background: #0f172a; border-color: rgba(255, 255, 255, 0.08); }
-            .vdc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
-            @media (min-width: 1024px) { .vdc-grid { grid-template-columns: 380px minmax(0, 1fr); } }
-            .vdc-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 14px 32px -20px rgba(15, 23, 42, 0.16); }
+            .vdc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; align-items: stretch; }
+            @media (min-width: 1024px) { .vdc-grid { grid-template-columns: 390px minmax(0, 1fr); } }
+            .vdc-card {
+                background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1.5rem; padding: 1.65rem;
+                box-shadow: 0 14px 32px -20px rgba(15, 23, 42, 0.16);
+                display: flex; flex-direction: column; justify-content: space-between; height: 100%;
+            }
             html.dark .vdc-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
+            .vdc-cal-foot {
+                margin-top: 1.15rem; padding: 0.85rem 1rem; border-radius: 0.95rem;
+                background: #eff6ff; border: 1px solid #dbeafe;
+                display: flex; flex-direction: column; gap: 0.2rem;
+            }
+            html.dark .vdc-cal-foot { background: rgba(37, 99, 235, 0.14); border-color: rgba(96, 165, 250, 0.25); }
+            .vdc-cal-foot-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2563eb; }
+            html.dark .vdc-cal-foot-lbl { color: #93c5fd; }
+            .vdc-cal-foot-val { font-size: 0.92rem; font-weight: 800; color: #0f172a; }
+            html.dark .vdc-cal-foot-val { color: #ffffff; }
+            .vdc-cal-foot-sub { font-size: 0.74rem; color: #64748b; }
+            html.dark .vdc-cal-foot-sub { color: #94a3b8; }
             .vdc-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.15rem; }
             .vdc-cal-month { font-size: 1.05rem; font-weight: 800; color: #0f172a; }
             html.dark .vdc-cal-month { color: #ffffff; }
@@ -286,29 +302,36 @@
                 <div class="vdc-grid">
                     {{-- Live Calendar Widget --}}
                     <div class="vdc-card">
-                        <div class="vdc-cal-head">
-                            <button type="button" @click="prevCalMonth()" class="vdc-cal-nav" aria-label="Bulan sebelumnya">‹</button>
-                            <span class="vdc-cal-month" x-text="calMonthLabel"></span>
-                            <button type="button" @click="nextCalMonth()" class="vdc-cal-nav" aria-label="Bulan berikutnya">›</button>
+                        <div>
+                            <div class="vdc-cal-head">
+                                <button type="button" @click="prevCalMonth()" class="vdc-cal-nav" aria-label="Bulan sebelumnya">‹</button>
+                                <span class="vdc-cal-month" x-text="calMonthLabel"></span>
+                                <button type="button" @click="nextCalMonth()" class="vdc-cal-nav" aria-label="Bulan berikutnya">›</button>
+                            </div>
+                            <div class="vdc-cal-weekdays">
+                                <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+                            </div>
+                            <div class="vdc-cal-days">
+                                <template x-for="cell in calDays" :key="cell.key">
+                                    <button
+                                        type="button"
+                                        class="vdc-day"
+                                        :class="{
+                                            'is-outside': !cell.inMonth,
+                                            'is-selected': cell.iso === selectedDemoDate,
+                                            'is-today': cell.isToday
+                                        }"
+                                        :disabled="cell.isPast || !cell.inMonth"
+                                        @click="selectDemoDate(cell)"
+                                        x-text="cell.day"
+                                    ></button>
+                                </template>
+                            </div>
                         </div>
-                        <div class="vdc-cal-weekdays">
-                            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
-                        </div>
-                        <div class="vdc-cal-days">
-                            <template x-for="cell in calDays" :key="cell.key">
-                                <button
-                                    type="button"
-                                    class="vdc-day"
-                                    :class="{
-                                        'is-outside': !cell.inMonth,
-                                        'is-selected': cell.iso === selectedDemoDate,
-                                        'is-today': cell.isToday
-                                    }"
-                                    :disabled="cell.isPast || !cell.inMonth"
-                                    @click="selectDemoDate(cell)"
-                                    x-text="cell.day"
-                                ></button>
-                            </template>
+                        <div class="vdc-cal-foot">
+                            <span class="vdc-cal-foot-lbl">Tanggal Terpilih</span>
+                            <span class="vdc-cal-foot-val" x-text="formattedDemoDate"></span>
+                            <span class="vdc-cal-foot-sub">Waktu sesi fleksibel — dikonfirmasi bersama tim CRO kami.</span>
                         </div>
                     </div>
 
@@ -729,7 +752,7 @@
                     {{ __('Hubungi tim marketing kami untuk mendapatkan penawaran terbaik dan konsultasi gratis sesuai kebutuhan Anda.') }}
                 </p>
                 <div class="flex flex-wrap justify-center gap-4">
-                    <a href="https://wa.me/6281234567890" target="_blank"
+                    <a :href="'https://wa.me/6281261457547?text=' + encodeURIComponent('Halo CRO PT Visi Yosindo Medikal, saya ingin konsultasi mengenai produk ' + product.name)" target="_blank"
                         class="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-600 font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                             <path

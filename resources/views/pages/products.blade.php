@@ -160,7 +160,7 @@
 
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <!-- Section Header -->
-            <div class="text-center mb-12" data-gsap="fade-up">
+            <div class="text-center mb-10">
                 <span
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-semibold mb-4">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -177,34 +177,61 @@
                 </p>
             </div>
 
-            <!-- Filter by Brand -->
-            <div x-show="brands.length > 0" class="mb-8" data-gsap="fade-up">
-                <div class="text-center mb-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Filter Berdasarkan Brand') }}</span>
+            <!-- Scoped Brand Filter Bar (no Tailwind rebuild needed on cPanel) -->
+            <style>
+                .vp-brand-wrap {
+                    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem;
+                    padding: 0.85rem 1.15rem; margin-bottom: 1.5rem; border-radius: 1.15rem;
+                    background: #f8fafc; border: 1px solid #e2e8f0;
+                }
+                html.dark .vp-brand-wrap { background: #1e293b; border-color: #334155; }
+                .vp-brand-left { display: flex; align-items: center; gap: 0.65rem; flex-shrink: 0; }
+                .vp-brand-label { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; white-space: nowrap; }
+                html.dark .vp-brand-label { color: #cbd5e1; }
+                .vp-brand-select {
+                    padding: 0.48rem 0.9rem; border-radius: 0.75rem; font-size: 0.82rem; font-weight: 600;
+                    background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; cursor: pointer; min-width: 12.5rem;
+                }
+                html.dark .vp-brand-select { background: #0f172a; color: #f8fafc; border-color: #475569; }
+                .vp-brand-chips {
+                    display: flex; align-items: center; gap: 0.45rem; overflow-x: auto; flex: 1; min-width: 0;
+                    padding-bottom: 2px; scrollbar-width: thin;
+                }
+                .vp-brand-chip {
+                    flex-shrink: 0; padding: 0.38rem 0.85rem; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+                    border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+                }
+                html.dark .vp-brand-chip { background: #0f172a; border-color: #475569; color: #cbd5e1; }
+                .vp-brand-chip:hover { border-color: #2563eb; color: #2563eb; }
+                .vp-brand-chip.is-active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+            </style>
+            <div x-show="brands.length > 0" class="vp-brand-wrap">
+                <div class="vp-brand-left">
+                    <span class="vp-brand-label">{{ __('Brand') }}</span>
+                    <select x-model="activeBrand" @change="filterProducts()" class="vp-brand-select" aria-label="Filter berdasarkan Brand">
+                        <option value="all">{{ __('Semua Brand') }} (<span x-text="products.length"></span>)</option>
+                        <template x-for="b in brands" :key="'opt-' + b.name">
+                            <option :value="b.name" x-text="b.name + ' (' + b.count + ')'"></option>
+                        </template>
+                    </select>
                 </div>
-                <div class="flex flex-wrap justify-center gap-2">
+                <div class="vp-brand-chips">
                     <button type="button" @click="activeBrand = 'all'; filterProducts()"
-                        class="px-4 py-2 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer border"
-                        :class="activeBrand === 'all' ?
-                            'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm' :
-                            'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'">
-                        {{ __('Semua Brand') }}
+                        class="vp-brand-chip" :class="activeBrand === 'all' ? 'is-active' : ''">
+                        {{ __('Semua') }}
                     </button>
-                    <template x-for="b in brands" :key="b.name">
+                    <template x-for="b in brands.slice(0, 8)" :key="'chip-' + b.name">
                         <button type="button" @click="activeBrand = b.name; filterProducts()"
-                            class="px-4 py-2 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer border"
-                            :class="activeBrand === b.name ?
-                                'bg-blue-600 text-white border-blue-600 shadow-sm' :
-                                'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'">
+                            class="vp-brand-chip" :class="activeBrand === b.name ? 'is-active' : ''">
                             <span x-text="b.name"></span>
-                            <span class="opacity-70 ml-1" x-text="'(' + b.count + ')'"></span>
+                            <span style="opacity: 0.72; margin-left: 3px;" x-text="'(' + b.count + ')'"></span>
                         </button>
                     </template>
                 </div>
             </div>
 
             <!-- Filter Categories -->
-            <div class="flex flex-wrap justify-center gap-3 mb-12" data-gsap="fade-up">
+            <div class="flex flex-wrap justify-center gap-3 mb-10">
                 <template x-for="(category, index) in categories" :key="index">
                     <button @click="activeCategory = category.id; filterProducts()"
                         class="px-6 py-3 text-sm font-semibold rounded-full transition-all duration-300"
@@ -216,7 +243,7 @@
             </div>
 
             <!-- View Mode Switcher & Navigation Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800" data-gsap="fade-up">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
                 <div class="flex items-center gap-3">
                     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></span>
@@ -431,11 +458,12 @@
                                         <!-- Product Info -->
                                         <div class="p-5 flex-1 flex flex-col justify-between">
                                             <div>
-                                                <!-- Brand & Category -->
-                                                <div class="flex items-center justify-between mb-2">
-                                                    <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider"
-                                                        x-text="product.brand"></span>
-                                                    <span class="text-xs text-slate-500 dark:text-slate-400"
+                                                 <!-- Brand & Category -->
+                                                <div class="flex items-center justify-between gap-2 mb-2">
+                                                    <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider truncate"
+                                                        x-text="product.brand || product.category"></span>
+                                                    <span x-show="product.category && product.category.toLowerCase() !== (product.brand || '').toLowerCase()"
+                                                        class="text-xs text-slate-500 dark:text-slate-400 truncate"
                                                         x-text="product.category"></span>
                                                 </div>
 
@@ -450,7 +478,8 @@
 
                                             <!-- SKU & Action -->
                                             <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-700">
-                                                <span class="text-xs text-slate-400 dark:text-slate-500">SKU: <span x-text="product.sku"></span></span>
+                                                <span x-show="product.sku" class="text-xs text-slate-400 dark:text-slate-500">SKU: <span x-text="product.sku"></span></span>
+                                                <span x-show="!product.sku" class="text-xs text-slate-400 dark:text-slate-500" x-text="product.brand || ''"></span>
                                                 <span class="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 text-sm font-semibold group-hover:gap-2 transition-all">
                                                     {{ __('Detail') }}
                                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -529,15 +558,16 @@
                         </div>
                         <div class="p-5 flex-1 flex flex-col justify-between">
                             <div>
-                                <div class="flex items-center justify-between mb-2">
-                                    <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider" x-text="product.brand"></span>
-                                    <span class="text-xs text-slate-500 dark:text-slate-400" x-text="product.category"></span>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider truncate" x-text="product.brand || product.category"></span>
+                                    <span x-show="product.category && product.category.toLowerCase() !== (product.brand || '').toLowerCase()" class="text-xs text-slate-500 dark:text-slate-400 truncate" x-text="product.category"></span>
                                 </div>
                                 <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2 line-clamp-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" x-text="product.name"></h3>
                                 <p class="text-sm text-slate-500 dark:text-slate-400 mb-4 line-clamp-2" x-text="product.shortDesc"></p>
                             </div>
                             <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-700">
-                                <span class="text-xs text-slate-400 dark:text-slate-500">SKU: <span x-text="product.sku"></span></span>
+                                <span x-show="product.sku" class="text-xs text-slate-400 dark:text-slate-500">SKU: <span x-text="product.sku"></span></span>
+                                <span x-show="!product.sku" class="text-xs text-slate-400 dark:text-slate-500" x-text="product.brand || ''"></span>
                                 <span class="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400 text-sm font-semibold group-hover:gap-2 transition-all">{{ __('Detail') }} <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg></span>
                             </div>
                         </div>
@@ -1009,7 +1039,7 @@
                 {{ __('Tim marketing kami siap membantu Anda menemukan produk yang tepat sesuai dengan kebutuhan fasilitas kesehatan Anda.') }}
             </p>
             <div class="flex flex-wrap justify-center gap-4">
-                <a href="https://wa.me/6281234567890" target="_blank"
+                <a href="https://wa.me/6281261457547?text={{ rawurlencode('Halo CRO PT Visi Yosindo Medikal, saya butuh bantuan memilih produk alat kesehatan.') }}" target="_blank"
                     class="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-600 font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                         <path

@@ -85,9 +85,32 @@ class VisilabPage extends Model
         return match ($slug) {
             'ppr', 'penyegaran-ppr', 'webinar-edukasi', 'membership-visilab' => 0,
             'uji-kalibrasi', 'evaluasi-tld' => 2,
-            'uji-kesesuaian' => 3,
+            'uji-kesesuaian' => 4,
             default => 4,
         };
+    }
+
+    /**
+     * Ensure Uji Kesesuaian record is renamed to Quality Assurance X-Ray even before migrate runs
+     */
+    public static function ensureQualityAssuranceRename(): void
+    {
+        try {
+            $page = static::where('slug', 'uji-kesesuaian')->first();
+            if ($page && stripos((string) $page->name, 'Uji Kesesuaian') !== false) {
+                $replace = fn (?string $val) => $val ? str_ireplace('Uji Kesesuaian', 'Quality Assurance X-Ray', $val) : $val;
+                $page->update([
+                    'name' => 'Quality Assurance X-Ray',
+                    'hero_title' => $replace($page->hero_title) ?: 'Quality Assurance X-Ray',
+                    'intro_title' => $replace($page->intro_title),
+                    'services_title' => $replace($page->services_title),
+                    'process_title' => $replace($page->process_title),
+                    'cta_title' => $replace($page->cta_title),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // Silently continue
+        }
     }
 
     /**

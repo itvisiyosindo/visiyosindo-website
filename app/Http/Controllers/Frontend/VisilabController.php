@@ -15,6 +15,7 @@ class VisilabController extends Controller
      */
     public function ujiKesesuaian(): View
     {
+        VisilabPage::ensureQualityAssuranceRename();
         $page = VisilabPage::getBySlug('uji-kesesuaian');
         
         if (!$page || !$page->is_active) {

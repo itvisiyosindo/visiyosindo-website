@@ -73,6 +73,42 @@
         }
         .vso-wa-btn:hover { background: #15803d; }
 
+        .vso-head { text-align: center; max-width: 42rem; margin: 0 auto 2.5rem; }
+        .vso-h2 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 2.8vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; }
+        .vso-head-sub { margin: 0; font-size: 0.95rem; line-height: 1.6; color: #64748b; }
+        html.dark .vso-head-sub { color: #94a3b8; }
+        .vso-badge-pill {
+            position: absolute; top: 0.7rem; left: 0.7rem; z-index: 5;
+            padding: 0.25rem 0.65rem; border-radius: 999px;
+            background: #e11d48; color: #ffffff; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+            box-shadow: 0 6px 14px -4px rgba(225, 29, 72, 0.55);
+        }
+        .vso-modal-tag {
+            display: inline-flex; align-self: flex-start; padding: 0.28rem 0.75rem; border-radius: 999px;
+            font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+            background: #ffe4e6; color: #e11d48;
+        }
+        html.dark .vso-modal-tag { background: rgba(225, 29, 72, 0.22); color: #fda4af; }
+        .vso-modal-title { margin: 0; font-size: 1.3rem; font-weight: 800; line-height: 1.3; }
+        .vso-modal-desc { margin: 0; font-size: 0.9rem; line-height: 1.6; color: #475569; white-space: pre-line; }
+        html.dark .vso-modal-desc { color: #cbd5e1; }
+        .vso-prod-card {
+            display: flex; flex-direction: column; overflow: hidden; border-radius: 1.25rem; text-decoration: none;
+            background: #ffffff; border: 1px solid #e2e8f0; transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        html.dark .vso-prod-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); }
+        .vso-prod-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -18px rgba(15, 23, 42, 0.22); }
+        .vso-prod-thumb { aspect-ratio: 1 / 1; overflow: hidden; background: #f8fafc; position: relative; }
+        html.dark .vso-prod-thumb { background: #1e293b; }
+        .vso-prod-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .vso-prod-body { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+        .vso-prod-brand { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: #2563eb; }
+        html.dark .vso-prod-brand { color: #60a5fa; }
+        .vso-prod-name { margin: 0; font-size: 0.95rem; font-weight: 700; line-height: 1.35; color: #0f172a; }
+        html.dark .vso-prod-name { color: #ffffff; }
+        .vso-prod-link { margin-top: auto; padding-top: 0.5rem; font-size: 0.8rem; font-weight: 700; color: #2563eb; }
+        html.dark .vso-prod-link { color: #60a5fa; }
+
         .vso-srv-list { max-width: 56rem; margin: 0 auto; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
         @media (min-width: 768px) { .vso-srv-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .vso-srv-item { display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem 1.2rem; border-radius: 1rem; background: #ffffff; border: 1px solid #e2e8f0; font-size: 0.92rem; color: #334155; font-weight: 500; }
@@ -93,15 +129,16 @@
     {{-- Flyer Produk Promo (1080x1350 / 4:5) --}}
     <section class="vso-section" x-data="{ activeFlyer: null }" @keydown.escape.window="activeFlyer = null">
         <div class="vso-wrap">
-            <div class="text-center max-w-2xl mx-auto mb-10">
-                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Flyer Produk Promo</h2>
-                <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400">Klik flyer promo untuk melihat detail lengkap dan klaim penawaran via WhatsApp CRO.</p>
+            <div class="vso-head">
+                <h2 class="vso-h2">Flyer Produk Promo</h2>
+                <p class="vso-head-sub">Klik flyer promo untuk melihat detail lengkap dan klaim penawaran via WhatsApp CRO.</p>
             </div>
 
             <div class="vso-grid">
                 @foreach($flyers as $flyer)
                     <button type="button" class="vso-card" @click="activeFlyer = @js($flyer)">
                         <div class="vso-thumb">
+                            <span class="vso-badge-pill">Promo</span>
                             <img src="{{ $flyer['image'] }}" alt="{{ $flyer['title'] ?? 'Special Offer' }}" loading="lazy" decoding="async">
                         </div>
                         <div class="vso-body">
@@ -125,9 +162,9 @@
                     <img :src="activeFlyer?.image" :alt="activeFlyer?.title">
                 </div>
                 <div class="vso-modal-info">
-                    <span class="inline-flex self-start px-3 py-1 rounded-full text-xs font-bold uppercase bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300">Special Offer</span>
-                    <h3 class="text-xl font-extrabold m-0" x-text="activeFlyer?.title"></h3>
-                    <p x-show="activeFlyer?.description" x-text="activeFlyer?.description" class="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-line"></p>
+                    <span class="vso-modal-tag">Special Offer</span>
+                    <h3 class="vso-modal-title" x-text="activeFlyer?.title"></h3>
+                    <p x-show="activeFlyer?.description" x-text="activeFlyer?.description" class="vso-modal-desc"></p>
                     <a :href="'https://wa.me/6281261457547?text=' + encodeURIComponent('Halo CRO PT Visi Yosindo Medikal, saya tertarik dengan Special Offer: ' + (activeFlyer?.title || ''))"
                         target="_blank" rel="noopener noreferrer" class="vso-wa-btn">
                         Klaim Promo via WhatsApp CRO →
@@ -141,23 +178,22 @@
     @if(isset($promoProducts) && $promoProducts->count() > 0)
     <section class="vso-section-muted">
         <div class="vso-wrap">
-            <div class="text-center max-w-2xl mx-auto mb-10">
-                <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">Produk Promo Lainnya</h2>
-                <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400">Produk alat kesehatan dengan penawaran harga spesial.</p>
+            <div class="vso-head">
+                <h2 class="vso-h2">Produk Promo Lainnya</h2>
+                <p class="vso-head-sub">Produk alat kesehatan dengan penawaran harga spesial.</p>
             </div>
-            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="vso-grid">
                 @foreach($promoProducts as $product)
-                    <a href="{{ route('product.detail', $product->slug) }}"
-                        class="block rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:shadow-xl transition-all">
-                        <div class="aspect-square overflow-hidden bg-slate-100 dark:bg-slate-900 relative">
+                    <a href="{{ route('product.detail', $product->slug) }}" class="vso-prod-card">
+                        <div class="vso-prod-thumb">
+                            <span class="vso-badge-pill">Promo</span>
                             <img src="{{ $product->thumbnail ? asset('storage/' . $product->thumbnail) : 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=400&fit=crop' }}"
-                                alt="{{ $product->name }}" class="w-full h-full object-cover" loading="lazy">
-                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-600 text-white">Promo</span>
+                                alt="{{ $product->name }}" loading="lazy">
                         </div>
-                        <div class="p-4">
-                            <div class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase mb-1">{{ $product->brand ?: ($product->category->name ?? '') }}</div>
-                            <h3 class="font-bold text-slate-900 dark:text-white line-clamp-2 mb-2">{{ $product->name }}</h3>
-                            <span class="text-xs font-bold text-blue-600 dark:text-blue-400">Lihat Detail →</span>
+                        <div class="vso-prod-body">
+                            <div class="vso-prod-brand">{{ $product->brand ?: ($product->category->name ?? '') }}</div>
+                            <h3 class="vso-prod-name">{{ $product->name }}</h3>
+                            <span class="vso-prod-link">Lihat Detail →</span>
                         </div>
                     </a>
                 @endforeach
@@ -169,11 +205,13 @@
     @if(count($servicePoints) > 0)
     <section class="vso-section">
         <div class="vso-wrap">
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-center mb-8">{{ $config['service_title'] ?? 'Service & Dukungan' }}</h2>
+            <div class="vso-head">
+                <h2 class="vso-h2">{{ $config['service_title'] ?? 'Service & Dukungan' }}</h2>
+            </div>
             <ul class="vso-srv-list">
                 @foreach($servicePoints as $point)
                     <li class="vso-srv-item">
-                        <span class="text-blue-600 font-bold">✓</span>
+                        <span style="color: #2563eb; font-weight: 800;">✓</span>
                         <span>{{ $point }}</span>
                     </li>
                 @endforeach

@@ -27,6 +27,16 @@
         .vmv-flyer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
         .vmv-flyer:hover img { transform: scale(1.03); }
 
+        .vmv-tag {
+            display: inline-flex; padding: 0.3rem 0.85rem; border-radius: 999px;
+            font-size: 0.74rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+            background: #f3e8ff; color: #7e22ce; margin-bottom: 0.85rem;
+        }
+        html.dark .vmv-tag { background: rgba(139, 92, 246, 0.24); color: #d8b4fe; }
+        .vmv-h2 { margin: 0 0 0.75rem; font-size: clamp(1.5rem, 2.8vw, 2.1rem); font-weight: 800; letter-spacing: -0.02em; }
+        .vmv-desc { margin: 0; font-size: 0.98rem; line-height: 1.65; color: #475569; }
+        html.dark .vmv-desc { color: #94a3b8; }
+
         .vmv-list { list-style: none; padding: 0; margin: 1.5rem 0 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
         .vmv-item {
             display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1.1rem;
@@ -74,15 +84,9 @@
                 </button>
 
                 <div>
-                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold uppercase bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 mb-3">
-                        Program Keanggotaan
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold mb-3">
-                        {{ $page->intro_title ?? 'Keuntungan Membership Visilab' }}
-                    </h2>
-                    <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                        {{ $page->intro_description ?? 'Nikmati diskon pelatihan PPR, webinar SKP, training center, dan referral reward bersama VISILAB.' }}
-                    </p>
+                    <span class="vmv-tag">Program Keanggotaan</span>
+                    <h2 class="vmv-h2">{{ $page->intro_title ?? 'Keuntungan Membership Visilab' }}</h2>
+                    <p class="vmv-desc">{{ $page->intro_description ?? 'Nikmati diskon pelatihan PPR, webinar SKP, training center, dan referral reward bersama VISILAB.' }}</p>
 
                     @if(!empty($benefits))
                         <ul class="vmv-list">
