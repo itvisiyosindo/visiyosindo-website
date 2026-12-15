@@ -99,12 +99,12 @@
                                 fetchpriority="low"
                                 class="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
                             >
-                            <div class="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-slate-900/85 via-slate-900/35 to-transparent opacity-80 group-hover:opacity-95 transition-opacity duration-300"></div>
+                            <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(15, 23, 42, 0.94) 0%, rgba(15, 23, 42, 0.68) 26%, rgba(15, 23, 42, 0.12) 48%, transparent 66%);"></div>
 
-                            <div class="absolute bottom-4 left-4 right-4 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                                <span class="inline-block px-3 py-1 bg-cyan-500/85 backdrop-blur-sm rounded-full text-white text-xs font-semibold mb-2">{{ $dentalBadge }}</span>
-                                <p class="text-white font-semibold">{{ $dentalLabel }}</p>
-                                <p class="text-white/80 text-xs mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">{{ __('Kualitas terjamin') }}</p>
+                            <div class="absolute bottom-4 left-4 right-4 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300" style="z-index: 10;">
+                                <span style="display: inline-block; padding: 0.25rem 0.75rem; margin-bottom: 0.4rem; border-radius: 999px; background: rgba(6, 182, 212, 0.95); color: #ffffff; font-size: 0.75rem; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);">{{ $dentalBadge }}</span>
+                                <p style="margin: 0; color: #ffffff; font-weight: 700; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);">{{ $dentalLabel }}</p>
+                                <p class="text-white/80 text-xs mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="color: rgba(255,255,255,0.88); text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);">{{ __('Kualitas terjamin') }}</p>
                             </div>
                         </div>
                     </div>
