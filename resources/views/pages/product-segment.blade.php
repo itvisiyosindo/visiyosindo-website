@@ -1,6 +1,8 @@
 <x-layouts.frontend :title="($config['title'] ?? 'Produk') . ' - ' . config('app.name')">
     @php
         $installations = array_values($config['installations'] ?? []);
+        $flyers = array_values($config['flyers'] ?? []);
+        $servicePoints = array_values($config['service_points'] ?? []);
     @endphp
 
     {{-- Scoped styles (prefix vps-, no Tailwind rebuild needed on cPanel) --}}
@@ -27,10 +29,73 @@
             color: #e2e8f0; margin-bottom: 1.25rem;
         }
         .vps-hero-title {
-            margin: 0 0 1rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15;
+            margin: 0 0 0.65rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15;
             font-size: clamp(2rem, 4.2vw, 3.25rem); color: #ffffff;
         }
+        .vps-hero-tagline {
+            margin: 0 0 1rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em;
+            text-transform: uppercase; color: #93c5fd;
+        }
         .vps-hero-sub { margin: 0 auto 2rem; font-size: 1.05rem; line-height: 1.65; color: #cbd5e1; max-width: 40rem; }
+
+        /* Flyer 4:5 (1080x1350) Grid & Modal */
+        .vps-flyer-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+        @media (min-width: 640px) { .vps-flyer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 1024px) { .vps-flyer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .vps-flyer-card {
+            display: flex; flex-direction: column; overflow: hidden; border-radius: 1.35rem;
+            background: #ffffff; border: 1px solid #e2e8f0; cursor: pointer; text-align: left; padding: 0;
+            box-shadow: 0 12px 28px -18px rgba(15, 23, 42, 0.14);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        html.dark .vps-flyer-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
+        .vps-flyer-card:hover { transform: translateY(-4px); border-color: #93c5fd; box-shadow: 0 22px 42px -18px rgba(37, 99, 235, 0.24); }
+        .vps-flyer-thumb { width: 100%; aspect-ratio: 1080 / 1350; overflow: hidden; background: #0f172a; position: relative; }
+        .vps-flyer-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
+        .vps-flyer-card:hover .vps-flyer-thumb img { transform: scale(1.04); }
+        .vps-flyer-body { padding: 1.05rem 1.15rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+        .vps-flyer-title { margin: 0; font-size: 0.95rem; font-weight: 700; color: #0f172a; line-height: 1.35; }
+        html.dark .vps-flyer-title { color: #ffffff; }
+        .vps-flyer-desc { margin: 0; font-size: 0.8rem; color: #64748b; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        html.dark .vps-flyer-desc { color: #94a3b8; }
+        .vps-flyer-more { margin-top: auto; padding-top: 0.65rem; font-size: 0.78rem; font-weight: 700; color: #2563eb; }
+        html.dark .vps-flyer-more { color: #60a5fa; }
+
+        .vps-flyer-modal-box {
+            position: relative; width: 100%; max-width: 56rem; border-radius: 1.5rem; overflow: hidden;
+            background: #ffffff; color: #0f172a; display: grid; grid-template-columns: minmax(0, 1fr);
+            box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.65); max-height: 90vh; overflow-y: auto;
+        }
+        html.dark .vps-flyer-modal-box { background: #0f172a; color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.12); }
+        @media (min-width: 768px) { .vps-flyer-modal-box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+        .vps-flyer-modal-imgwrap { background: #0b1220; aspect-ratio: 1080 / 1350; position: relative; }
+        .vps-flyer-modal-imgwrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+        .vps-flyer-modal-info { padding: 1.75rem; display: flex; flex-direction: column; justify-content: center; gap: 1rem; text-align: left; }
+        .vps-flyer-wa {
+            display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.8rem 1.35rem; border-radius: 0.9rem; background: #16a34a; color: #ffffff;
+            font-size: 0.88rem; font-weight: 700; text-decoration: none; transition: background 0.2s ease;
+        }
+        .vps-flyer-wa:hover { background: #15803d; }
+
+        /* Service Points (text-only) */
+        .vps-srv-list {
+            max-width: 56rem; margin: 0 auto; padding: 0; list-style: none;
+            display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem;
+        }
+        @media (min-width: 768px) { .vps-srv-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .vps-srv-item {
+            display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem 1.2rem;
+            border-radius: 1rem; background: #ffffff; border: 1px solid #e2e8f0;
+            font-size: 0.92rem; line-height: 1.55; color: #334155; font-weight: 500;
+        }
+        html.dark .vps-srv-item { background: #111c32; border-color: rgba(255, 255, 255, 0.09); color: #e2e8f0; }
+        .vps-srv-check {
+            width: 1.35rem; height: 1.35rem; border-radius: 999px; flex-shrink: 0; margin-top: 0.1rem;
+            background: #dbeafe; color: #2563eb; display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 800;
+        }
+        html.dark .vps-srv-check { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
 
         /* Segment Switcher Pills */
         .vps-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.55rem; }
@@ -165,8 +230,11 @@
     <section class="vps-hero">
         <div class="vps-wrap">
             <div class="vps-hero-inner">
-                <span class="vps-hero-badge">{{ $config['badge'] ?? ('Segmen ' . strtoupper($slug)) }}</span>
+                <span class="vps-hero-badge">{{ $config['badge'] ?? 'Kategori Package' }}</span>
                 <h1 class="vps-hero-title">{{ $config['title'] }}</h1>
+                @if(!empty($config['tagline']))
+                    <p class="vps-hero-tagline">{{ $config['tagline'] }}</p>
+                @endif
                 <p class="vps-hero-sub">{{ $config['subtitle'] }}</p>
 
                 <div class="vps-pills">
@@ -176,11 +244,72 @@
                             {{ $segMeta['label'] }}
                         </a>
                     @endforeach
+                    <a href="{{ route('products.special-offers') }}" class="vps-pill">Special Offers</a>
                     <a href="{{ route('products') }}" class="vps-pill">All Product</a>
                 </div>
             </div>
         </div>
     </section>
+
+    {{-- 1. Space Flyer (1080 x 1350 px / rasio 4:5) --}}
+    @if(count($flyers) > 0)
+    <section
+        class="vps-section-muted"
+        x-data="{ activeFlyer: null }"
+        @keydown.escape.window="activeFlyer = null"
+    >
+        <div class="vps-wrap">
+            <div class="vps-head">
+                <span class="vps-eyebrow">Flyer {{ $config['label'] ?? strtoupper($slug) }}</span>
+                <h2 class="vps-title">Penawaran &amp; Flyer {{ $config['label'] ?? strtoupper($slug) }}</h2>
+                <p class="vps-desc">Klik flyer untuk melihat detail produk dan menghubungi tim CRO kami.</p>
+            </div>
+
+            <div class="vps-flyer-grid">
+                @foreach($flyers as $flyer)
+                    <button
+                        type="button"
+                        class="vps-flyer-card"
+                        @click="activeFlyer = @js($flyer)"
+                    >
+                        <div class="vps-flyer-thumb">
+                            <img src="{{ $flyer['image'] }}" alt="{{ $flyer['title'] ?: 'Flyer' }}" loading="lazy" decoding="async">
+                        </div>
+                        <div class="vps-flyer-body">
+                            @if(!empty($flyer['title']))
+                                <h3 class="vps-flyer-title">{{ $flyer['title'] }}</h3>
+                            @endif
+                            @if(!empty($flyer['description']))
+                                <p class="vps-flyer-desc">{{ $flyer['description'] }}</p>
+                            @endif
+                            <span class="vps-flyer-more">Detail →</span>
+                        </div>
+                    </button>
+                @endforeach
+            </div>
+        </div>
+
+        <div x-show="activeFlyer" x-cloak x-transition.opacity @click.self="activeFlyer = null" class="vps-lightbox">
+            <div class="vps-flyer-modal-box" x-show="activeFlyer">
+                <button type="button" @click="activeFlyer = null"
+                    style="position: absolute; top: 0.75rem; right: 0.75rem; z-index: 10; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: rgba(15, 23, 42, 0.7); color: #fff; border: 0; cursor: pointer;"
+                    aria-label="Tutup">✕</button>
+                <div class="vps-flyer-modal-imgwrap">
+                    <img :src="activeFlyer?.image" :alt="activeFlyer?.title">
+                </div>
+                <div class="vps-flyer-modal-info">
+                    <span class="vps-eyebrow" style="margin-bottom: 0; align-self: flex-start;">{{ $config['label'] ?? strtoupper($slug) }}</span>
+                    <h3 style="margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.3;" x-text="activeFlyer?.title || '{{ $config['label'] }}'"></h3>
+                    <p x-show="activeFlyer?.description" x-text="activeFlyer?.description" class="vps-desc" style="white-space: pre-line;"></p>
+                    <a :href="'https://wa.me/6281261457547?text=' + encodeURIComponent('Halo CRO PT Visi Yosindo Medikal, saya tertarik dengan flyer ' + (activeFlyer?.title || '{{ $config['label'] }}'))"
+                        target="_blank" rel="noopener noreferrer" class="vps-flyer-wa">
+                        Hubungi CRO via WhatsApp →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    @endif
 
     {{-- Produk Segmen --}}
     <section class="vps-section-light">
@@ -234,7 +363,27 @@
         </div>
     </section>
 
-    {{-- Dokumentasi Instalasi Segmen --}}
+    {{-- 2. Service (Poin-Poin Tulisan Only) --}}
+    @if(count($servicePoints) > 0)
+    <section class="vps-section-light" style="border-top: 1px solid rgba(148, 163, 184, 0.2);">
+        <div class="vps-wrap">
+            <div class="vps-head">
+                <span class="vps-eyebrow">Service</span>
+                <h2 class="vps-title">{{ $config['service_title'] ?? 'Service & Dukungan' }}</h2>
+            </div>
+            <ul class="vps-srv-list">
+                @foreach($servicePoints as $point)
+                    <li class="vps-srv-item">
+                        <span class="vps-srv-check">✓</span>
+                        <span>{{ $point }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
+    @endif
+
+    {{-- 3. Dokumentasi Instalasi Segmen --}}
     <section
         class="vps-section-muted"
         x-data="{ lightboxSrc: null, lightboxCap: '' }"

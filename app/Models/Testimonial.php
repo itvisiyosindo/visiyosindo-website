@@ -73,7 +73,7 @@ class Testimonial extends Model
     {
         return match($this->page_key) {
             'visilab-ppr' => 'Visilab - PPR',
-            'visilab-uji-kesesuaian' => 'Visilab - Uji Kesesuaian',
+            'visilab-uji-kesesuaian' => 'Visilab - Quality Assurance X-Ray',
             'visilab-uji-paparan' => 'Visilab - Uji Paparan',
             'visilab-uji-kalibrasi' => 'Visilab - Uji Kalibrasi',
             'sgm' => 'SGM',
@@ -88,7 +88,7 @@ class Testimonial extends Model
     {
         return [
             'visilab-ppr' => 'Visilab - PPR',
-            'visilab-uji-kesesuaian' => 'Visilab - Uji Kesesuaian',
+            'visilab-uji-kesesuaian' => 'Visilab - Quality Assurance X-Ray',
             'visilab-uji-paparan' => 'Visilab - Uji Paparan',
             'visilab-uji-kalibrasi' => 'Visilab - Uji Kalibrasi',
             'sgm' => 'SGM',

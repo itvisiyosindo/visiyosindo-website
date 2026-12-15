@@ -14,7 +14,7 @@ return [
     'news_event' => 'News & Events',
     'contact' => 'Contact',
     'visilab' => 'Visilab',
-    'uji_kesesuaian' => 'Compliance Test',
+    'uji_kesesuaian' => 'Quality Assurance X-Ray',
     'uji_paparan' => 'Exposure Test',
     'uji_kalibrasi' => 'Calibration Test',
     'ppr' => 'Radiation Protection',

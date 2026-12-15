@@ -114,8 +114,8 @@ class VisilabTeamPage extends Model
                 'slug' => 'uji-kesesuaian',
                 'route' => 'visilab.uji-kesesuaian',
                 'category' => 'Layanan Pengujian',
-                'default_title' => 'Uji Kesesuaian',
-                'default_desc' => 'Pengujian kesesuaian pesawat sinar-X radiologi diagnostik dan intervensional sesuai standar BAPETEN.',
+                'default_title' => 'Quality Assurance X-Ray',
+                'default_desc' => 'Layanan Quality Assurance X-Ray untuk radiologi diagnostik dan intervensional sesuai standar BAPETEN.',
                 'accent' => '#10b981',
             ],
             [

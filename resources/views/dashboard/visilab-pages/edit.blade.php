@@ -489,6 +489,19 @@
                 <input type="hidden" name="additional_data" x-model="getJSON()">
 
                 <div class="space-y-6">
+                    @if($page->slug === 'membership-visilab')
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Link Pendaftaran Membership</label>
+                        <input
+                            type="url"
+                            name="registration_url"
+                            value="{{ old('registration_url', $page->additional_data['registration_url'] ?? 'https://forms.gle/kNpBp9LCQF5yLDWz7') }}"
+                            placeholder="https://forms.gle/..."
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"
+                        >
+                    </div>
+                    @endif
+
                     @if($page->slug !== 'webinar-edukasi')
                     <!-- Pricing Section -->
                     <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-lg">

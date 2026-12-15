@@ -31,33 +31,54 @@ class ProductSegment extends Model
         return [
             'rsia' => [
                 'slug' => 'rsia',
-                'label' => 'RSIA',
-                'title' => 'Produk untuk RSIA',
-                'subtitle' => 'Rekomendasi peralatan medis dan radiologi pilihan untuk Rumah Sakit Ibu & Anak (RSIA).',
-                'badge' => 'Segmen RSIA',
+                'label' => 'RS Package',
+                'title' => 'RS Package',
+                'tagline' => 'GOVERNMENT / RSIA PACKAGE / PUBLIC HOSPITAL PACKAGE',
+                'subtitle' => 'Rekomendasi peralatan medis dan radiologi pilihan untuk Government, RSIA, dan Public Hospital.',
+                'badge' => 'Kategori Package',
             ],
             'klinik' => [
                 'slug' => 'klinik',
-                'label' => 'Klinik',
-                'title' => 'Produk untuk Klinik',
-                'subtitle' => 'Solusi alat radiologi dan kesehatan ringkas, akurat, dan efisien untuk operasional Klinik.',
-                'badge' => 'Segmen Klinik',
-            ],
-            'mcu' => [
-                'slug' => 'mcu',
-                'label' => 'MCU',
-                'title' => 'Produk untuk MCU',
-                'subtitle' => 'Peralatan pencitraan diagnostik dan pemeriksaan medis andal untuk layanan Medical Check-Up (MCU).',
-                'badge' => 'Segmen MCU',
+                'label' => 'Klinik Package',
+                'title' => 'Klinik Package',
+                'tagline' => 'MCU • MOBILE STATION MCU',
+                'subtitle' => 'Solusi alat radiologi dan kesehatan ringkas, akurat, dan efisien untuk operasional Klinik, MCU, dan Mobile Station MCU.',
+                'badge' => 'Kategori Package',
             ],
             'vet' => [
                 'slug' => 'vet',
-                'label' => 'VET',
-                'title' => 'Produk untuk VET (Klinik Hewan)',
+                'label' => 'VET Package',
+                'title' => 'VET Package',
+                'tagline' => 'VETERINARY / KLINIK HEWAN',
                 'subtitle' => 'Solusi X-Ray Portable, Mobile X-Ray, dan Digital Radiography (DR) khusus untuk Klinik Hewan (Veterinary).',
-                'badge' => 'Segmen VET',
+                'badge' => 'Kategori Package',
+            ],
+            'dental' => [
+                'slug' => 'dental',
+                'label' => 'Dental Package',
+                'title' => 'Dental Package',
+                'tagline' => 'DENTAL IMAGING & CLINIC',
+                'subtitle' => 'Solusi peralatan radiologi dan pencitraan diagnostik modern untuk Klinik Gigi dan Dental Center.',
+                'badge' => 'Kategori Package',
+            ],
+            'special-offers' => [
+                'slug' => 'special-offers',
+                'label' => 'Special Offers',
+                'title' => 'Special Offers',
+                'tagline' => 'FLYER PRODUK PROMO & PENAWARAN TERBATAS',
+                'subtitle' => 'Kumpulan flyer promo spesial, bundling peralatan radiologi, dan penawaran terbatas PT Visi Yosindo Medikal.',
+                'badge' => 'Special Offers',
             ],
         ];
+    }
+
+    public static function packageMeta(): array
+    {
+        return array_filter(
+            static::allMeta(),
+            fn ($slug) => $slug !== 'special-offers',
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     public static function isValidSlug(string $slug): bool
@@ -74,7 +95,11 @@ class ProductSegment extends Model
             'label' => $meta['label'],
             'badge' => $meta['badge'],
             'title' => $meta['title'],
+            'tagline' => $meta['tagline'] ?? '',
             'subtitle' => $meta['subtitle'],
+            'flyers' => [],
+            'service_title' => 'Service & Dukungan',
+            'service_points' => [],
             'installation_title' => 'Dokumentasi Instalasi ' . $meta['label'],
             'installation_subtitle' => 'Dokumentasi pemasangan, uji fungsi, dan penggunaan unit di mitra ' . $meta['label'] . '.',
             'product_ids' => [],

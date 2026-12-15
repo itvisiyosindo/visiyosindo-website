@@ -1,0 +1,148 @@
+<x-layouts.dashboard
+    :breadcrumbs="[
+        ['label' => 'Dashboard', 'url' => route('dashboard')],
+        ['label' => 'Business Partner', 'url' => route('dashboard.business-partners.index')],
+        ['label' => $application->registration_code]
+    ]"
+    title="Verifikasi Pendaftar Partner"
+>
+    <x-slot:pageHeader>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">{{ $application->full_name }}</h1>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">
+                    Kode: <strong>{{ $application->registration_code }}</strong>
+                    @if($application->partner_id)
+                        &bull; Partner ID: <strong class="text-emerald-600">{{ $application->partner_id }}</strong>
+                    @endif
+                </p>
+            </div>
+            <a href="{{ route('dashboard.business-partners.index') }}"
+                class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium">
+                ← Kembali ke Daftar
+            </a>
+        </div>
+    </x-slot:pageHeader>
+
+    @if(session('success'))
+        <div class="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm font-semibold">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+            @foreach($errors->all() as $err)<div>{{ $err }}</div>@endforeach
+        </div>
+    @endif
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {{-- Left 2 cols: Data & Dokumen --}}
+        <div class="lg:col-span-2 space-y-6">
+            <x-dashboard.card>
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Data Pendaftar &amp; Perusahaan</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div><span class="text-xs text-slate-500 block">Kategori Kemitraan</span><strong class="text-slate-900 dark:text-white">{{ $application->category_label }}</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Tipe Entitas</span><strong class="text-slate-900 dark:text-white">{{ $application->entity_type_label }}</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Email</span><strong class="text-slate-900 dark:text-white">{{ $application->email }}</strong></div>
+                    <div><span class="text-xs text-slate-500 block">No. WhatsApp / Telp</span><strong class="text-slate-900 dark:text-white">{{ $application->phone }}</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Status Kerja / Jabatan</span><strong class="text-slate-900 dark:text-white">{{ $application->job_status }}</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Nama Perusahaan</span><strong class="text-slate-900 dark:text-white">{{ $application->company_name ?: '-' }}</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Nomor NPWP</span><strong class="text-slate-900 dark:text-white">{{ $application->npwp_number }}</strong></div>
+                    <div><span class="text-xs text-slate-500 block">Rekening</span><strong class="text-slate-900 dark:text-white">{{ $application->bank_name }} - {{ $application->bank_account_number }} (a.n. {{ $application->bank_account_name }})</strong></div>
+                    <div class="sm:col-span-2"><span class="text-xs text-slate-500 block">Alamat Lengkap</span><strong class="text-slate-900 dark:text-white">{{ $application->address }}</strong></div>
+                    <div class="sm:col-span-2">
+                        <span class="text-xs text-slate-500 block">Digital Statement &amp; E-Signature</span>
+                        <strong class="text-emerald-600">Disetujui (14 Poin)</strong> — TTD: <strong>{{ $application->digital_signature }}</strong> ({{ $application->agreed_at?->format('d M Y H:i') }})
+                    </div>
+                </div>
+            </x-dashboard.card>
+
+            <x-dashboard.card>
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-white mb-4">Dokumen Persyaratan &amp; Bukti Pembayaran</h2>
+                @php
+                    $docs = [
+                        ['key' => 'ktp', 'label' => 'KTP Pemilik / PIC', 'path' => $application->ktp_path],
+                        ['key' => 'npwp', 'label' => 'NPWP', 'path' => $application->npwp_path],
+                        ['key' => 'company_profile', 'label' => 'Company Profile', 'path' => $application->company_profile_path],
+                        ['key' => 'akta', 'label' => 'Akta Perusahaan', 'path' => $application->akta_path],
+                        ['key' => 'nib', 'label' => 'NIB', 'path' => $application->nib_path],
+                        ['key' => 'portfolio', 'label' => 'Portofolio', 'path' => $application->portfolio_path],
+                        ['key' => 'supporting_doc', 'label' => 'Dokumen Pendukung', 'path' => $application->supporting_doc_path],
+                        ['key' => 'payment_proof', 'label' => 'Bukti Pembayaran (Rp 100.000)', 'path' => $application->payment_proof_path],
+                    ];
+                @endphp
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    @foreach($docs as $d)
+                        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                            <span class="text-sm font-medium text-slate-700 dark:text-slate-300">{{ $d['label'] }}</span>
+                            @if($d['path'])
+                                <a href="{{ route('dashboard.business-partners.document', [$application->id, $d['key']]) }}" target="_blank"
+                                    class="px-3 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold">
+                                    Lihat File →
+                                </a>
+                            @else
+                                <span class="text-xs text-slate-400">Tidak diunggah</span>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </x-dashboard.card>
+        </div>
+
+        {{-- Right col: Aksi Verifikasi --}}
+        <div class="space-y-6">
+            {{-- Verifikasi Pembayaran --}}
+            <x-dashboard.card>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">1. Verifikasi Pembayaran</h3>
+                <p class="text-xs text-slate-500 mb-3">Status saat ini: <strong>{{ $application->payment_status_label }}</strong></p>
+                <form action="{{ route('dashboard.business-partners.verify-payment', $application->id) }}" method="POST" class="space-y-3">
+                    @csrf
+                    <select name="payment_status" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                        <option value="verified" {{ $application->payment_status === 'verified' ? 'selected' : '' }}>Pembayaran Valid / Terverifikasi</option>
+                        <option value="rejected" {{ $application->payment_status === 'rejected' ? 'selected' : '' }}>Bukti Bayar Ditolak (Minta Upload Ulang)</option>
+                    </select>
+                    <textarea name="admin_notes" rows="2" placeholder="Catatan pembayaran (opsional)"
+                        class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">{{ $application->admin_notes }}</textarea>
+                    <button type="submit" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold cursor-pointer">
+                        Simpan Status Pembayaran
+                    </button>
+                </form>
+            </x-dashboard.card>
+
+            {{-- Approve & Terbitkan Partner ID --}}
+            <x-dashboard.card>
+                <h3 class="text-base font-bold text-emerald-700 dark:text-emerald-400 mb-2">2. Setujui &amp; Terbitkan Partner ID</h3>
+                <p class="text-xs text-slate-500 mb-3">
+                    Menyetujui pendaftaran akan otomatis menerbitkan <strong>Partner ID</strong>, mengaktifkan <strong>Digital Membership Card (1 tahun)</strong>, dan membuatkan akun login Portal Partner untuk pendaftar.
+                </p>
+                <form action="{{ route('dashboard.business-partners.approve', $application->id) }}" method="POST" class="space-y-3">
+                    @csrf
+                    <textarea name="admin_notes" rows="2" placeholder="Catatan persetujuan (opsional)"
+                        class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">{{ $application->admin_notes }}</textarea>
+                    <button type="submit" onclick="return confirm('Setujui pendaftaran dan terbitkan Partner ID?')"
+                        class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">
+                        ✓ Setujui &amp; Terbitkan Partner ID
+                    </button>
+                </form>
+            </x-dashboard.card>
+
+            {{-- Reject / Suspend --}}
+            <x-dashboard.card>
+                <h3 class="text-base font-bold text-red-600 mb-2">3. Tolak / Tangguhkan</h3>
+                <form action="{{ route('dashboard.business-partners.reject', $application->id) }}" method="POST" class="space-y-3">
+                    @csrf
+                    <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                        <option value="rejected">Tolak Pendaftaran</option>
+                        <option value="suspended">Tangguhkan (Suspend) Keanggotaan</option>
+                    </select>
+                    <textarea name="admin_notes" required rows="2" placeholder="Wajib isi alasan penolakan / penangguhan..."
+                        class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"></textarea>
+                    <button type="submit" class="w-full py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold cursor-pointer">
+                        Simpan Penolakan / Suspend
+                    </button>
+                </form>
+            </x-dashboard.card>
+        </div>
+    </div>
+</x-layouts.dashboard>

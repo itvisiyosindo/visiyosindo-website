@@ -136,7 +136,7 @@ class VisilabPageController extends Controller
         if ($isAcademyPage) {
             $additionalData = json_decode($validated['additional_data'] ?? '{}', true) ?: [];
 
-            // Handle Flyer Jakarta Upload
+            // Handle Flyer Jakarta / Membership Upload
             if ($request->hasFile('flyer_image_file')) {
                 $file = $request->file('flyer_image_file');
                 $path = $file->store("visilab/{$slug}/flyer", 'public');
@@ -148,6 +148,10 @@ class VisilabPageController extends Controller
                 }
 
                 $additionalData['flyer_image'] = $flyerUrl;
+            }
+
+            if ($request->filled('registration_url')) {
+                $additionalData['registration_url'] = trim((string) $request->input('registration_url'));
             }
 
             // Handle Flyer Pekanbaru Upload

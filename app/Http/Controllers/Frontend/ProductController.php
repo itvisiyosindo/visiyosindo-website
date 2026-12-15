@@ -25,27 +25,21 @@ class ProductController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Get products with eager loading for optimal performance
-        $productsQuery = ProductContent::with(['category', 'images'])
-            ->where('is_active', true);
+        // Get all active products so client-side brand, category, and search filters stay responsive
+        $products = ProductContent::with(['category', 'images'])
+            ->where('is_active', true)
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-        // Apply category filter if provided
-        if ($categorySlug = $request->get('category')) {
-            $productsQuery->whereHas('category', function ($query) use ($categorySlug) {
-                $query->where('slug', $categorySlug)->where('is_active', true);
-            });
-        }
-
-        // Apply search filter if provided
-        if ($search = $request->get('search')) {
-            $productsQuery->where(function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('brand', 'like', "%{$search}%")
-                    ->orWhere('short_description', 'like', "%{$search}%");
-            });
-        }
-
-        $products = $productsQuery->orderBy('created_at', 'desc')->get();
+        // Extract unique brands for brand filter ("pilihan all product berdasarkan brand")
+        $brandsData = $products
+            ->pluck('brand')
+            ->map(fn ($b) => trim((string) $b))
+            ->filter()
+            ->countBy()
+            ->sortKeys()
+            ->map(fn ($count, $name) => ['name' => $name, 'count' => $count])
+            ->values();
 
         // Transform products for the frontend
         $productsData = $products->map(function ($product) {
@@ -54,7 +48,7 @@ class ProductController extends Controller
                 'name' => $product->name,
                 'slug' => $product->slug,
                 'shortDesc' => $product->short_description ?? '',
-                'brand' => $product->brand,
+                'brand' => trim((string) ($product->brand ?? '')),
                 'sku' => $product->sku ?? '',
                 'category' => $product->category->name ?? '',
                 'categoryId' => $product->category->slug ?? 'all',
@@ -91,10 +85,14 @@ class ProductController extends Controller
         return view('pages.products', [
             'productsJson' => $productsData->toJson(),
             'categoriesJson' => $categoriesData->toJson(),
+            'brandsJson' => $brandsData->toJson(),
             'categories' => $categories,
             'productCount' => $products->count(),
             'categoryCount' => $categories->count(),
             'installations' => $installations,
+            'initialSearch' => (string) $request->get('search', ''),
+            'initialBrand' => (string) $request->get('brand', 'all'),
+            'initialCategory' => (string) $request->get('category', 'all'),
         ]);
     }
 

@@ -135,6 +135,36 @@ class VisilabController extends Controller
     }
 
     /**
+     * Display Membership Visilab page
+     */
+    public function membership(): View
+    {
+        VisilabPage::ensureVisiAcademyPagesExist();
+        $page = VisilabPage::getBySlug('membership-visilab');
+
+        if (!$page || !$page->is_active) {
+            abort(404);
+        }
+
+        $data = $page->additional_data ?? [];
+        $flyerImage = !empty($data['flyer_image'])
+            ? $data['flyer_image']
+            : url('/assets/images/flyers/membership-visilab-academy.jpg');
+        $registrationUrl = !empty($data['registration_url'])
+            ? $data['registration_url']
+            : 'https://forms.gle/kNpBp9LCQF5yLDWz7';
+        $benefits = $data['facilities'] ?? [
+            'Hanya Rp100.000/tahun',
+            'Diskon Webinar SKP 10%',
+            'Diskon Pelatihan PPR 10%',
+            'Diskon Training Center 20%',
+            'Referral Reward Hingga 10%',
+        ];
+
+        return view('pages.visilab.membership', compact('page', 'flyerImage', 'registrationUrl', 'benefits'));
+    }
+
+    /**
      * Display Team Visilab page
      */
     public function team(): View

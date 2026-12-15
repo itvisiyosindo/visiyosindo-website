@@ -755,7 +755,51 @@ Route::get('/', function () {
         ->take(5)
         ->get();
     
-    return view('home', compact('heroSlides', 'promoBanners', 'dealPosters', 'introduction', 'offices', 'galleries', 'productInstallations', 'news'));
+    // Best Seller Products (Home)
+    $bestSellerProducts = [
+        [
+            'name' => 'Mobile X-Ray',
+            'category' => 'Radiologi Diagnostik',
+            'description' => 'Unit Mobile X-Ray berdaya tinggi, ergonomis, dan siap mendukung mobilitas layanan radiografi di rumah sakit maupun klinik.',
+            'image' => url('/assets/images/flyers/bundling-alerio-cr-prima.jpg'),
+            'url' => route('products', ['search' => 'Mobile X-Ray']),
+            'match' => 'mobile x-ray',
+        ],
+        [
+            'name' => 'Shielding Door SGM',
+            'category' => 'Proteksi Radiasi SGM',
+            'description' => 'Pintu anti radiasi berlapis timbal (Pb) produksi SGM dengan standar keamanan ruang radiologi dan kualitas konstruksi presisi.',
+            'image' => url('/assets/images/sgm-products/prod-01.jpg'),
+            'url' => route('sgm'),
+            'match' => 'shielding door',
+        ],
+        [
+            'name' => 'TLD Soca Mata & TLD Badge',
+            'category' => 'Dosimetri & VISILAB',
+            'description' => 'Dosimeter perorangan TLD lensa mata (Soca Mata) dan TLD Badge untuk pemantauan dosis radiasi pekerja sesuai standar BAPETEN.',
+            'image' => url('/assets/images/flyers/calibration-care.jpg'),
+            'url' => route('visilab.evaluasi-tld'),
+            'match' => 'tld',
+        ],
+    ];
+
+    try {
+        foreach ($bestSellerProducts as $idx => $item) {
+            $matched = \App\Models\ProductContent::where('is_active', true)
+                ->where('name', 'like', '%' . $item['match'] . '%')
+                ->first();
+            if ($matched) {
+                $bestSellerProducts[$idx]['url'] = route('product.detail', $matched->slug);
+                if ($matched->thumbnail) {
+                    $bestSellerProducts[$idx]['image'] = asset('storage/' . $matched->thumbnail);
+                }
+            }
+        }
+    } catch (\Throwable $e) {
+        // Keep default links & images
+    }
+
+    return view('home', compact('heroSlides', 'promoBanners', 'dealPosters', 'bestSellerProducts', 'introduction', 'offices', 'galleries', 'productInstallations', 'news'));
 })->name('home');
 
 Route::get('/gallery', [\App\Http\Controllers\Frontend\GalleryController::class, 'index'])->name('gallery');
@@ -792,6 +836,7 @@ Route::get('/certificates', [\App\Http\Controllers\Frontend\CertificateControlle
 Route::get('/certificates/{slug}', [\App\Http\Controllers\Frontend\CertificateController::class, 'category'])->name('certificates.category');
 
 Route::get('/products', [ProductController::class, 'index'])->name('products');
+Route::get('/products/special-offers', [\App\Http\Controllers\Frontend\ProductSegmentController::class, 'specialOffers'])->name('products.special-offers');
 Route::get('/products/segment/{slug}', [\App\Http\Controllers\Frontend\ProductSegmentController::class, 'show'])->name('products.segment');
 
 Route::get('/products/{slug}', [ProductController::class, 'show'])->name('product.detail');
@@ -812,12 +857,33 @@ Route::get('/visilab/uji-kesesuaian', [VisilabController::class, 'ujiKesesuaian'
 Route::get('/visilab/uji-paparan', [VisilabController::class, 'ujiPaparan'])->name('visilab.uji-paparan');
 Route::get('/visilab/uji-kalibrasi', [VisilabController::class, 'ujiKalibrasi'])->name('visilab.uji-kalibrasi');
 Route::get('/visilab/evaluasi-tld', [VisilabController::class, 'evaluasiTld'])->name('visilab.evaluasi-tld');
+Route::get('/visilab/membership', [VisilabController::class, 'membership'])->name('visilab.membership');
 Route::get('/visilab/ppr', [VisilabController::class, 'ppr'])->name('visilab.ppr');
 Route::get('/visilab/penyegaran-ppr', [VisilabController::class, 'penyegaranPpr'])->name('visilab.penyegaran-ppr');
 Route::get('/visilab/webinar-edukasi', [VisilabController::class, 'webinarEdukasi'])->name('visilab.webinar-edukasi');
 
 Route::get('/sgm', [\App\Http\Controllers\Dashboard\SgmPageController::class, 'show'])->name('sgm');
 Route::get('/after-sales', [\App\Http\Controllers\Frontend\AfterSalesController::class, 'index'])->name('after-sales');
+
+/*
+|--------------------------------------------------------------------------
+| VISILAB ACADEMY – Business Partner Membership Routes
+|--------------------------------------------------------------------------
+*/
+Route::prefix('business-partner')->name('business-partner.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'index'])->name('index');
+    Route::get('/register', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'registerForm'])->name('register');
+    Route::post('/register', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'registerSubmit'])->name('register.submit')->middleware('throttle:10,1');
+    Route::get('/status', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'status'])->name('status');
+    Route::post('/payment-proof', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'uploadPaymentProof'])->name('payment-proof')->middleware('throttle:10,1');
+});
+
+Route::middleware(['auth'])->prefix('business-partner/portal')->name('partner.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'index'])->name('portal');
+    Route::post('/projects', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'storeProject'])->name('projects.store');
+    Route::post('/projects/{id}/negotiation', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'requestNegotiation'])->name('projects.negotiation');
+    Route::post('/projects/{id}/withdraw', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'requestWithdraw'])->name('projects.withdraw');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -993,6 +1059,21 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('dashboard/visilab-team')->name('dashboard.visilab-team.')->group(function () {
         Route::get('/edit', [\App\Http\Controllers\Dashboard\VisilabTeamController::class, 'edit'])->name('edit');
         Route::put('/update', [\App\Http\Controllers\Dashboard\VisilabTeamController::class, 'update'])->name('update');
+    });
+
+    // Business Partner Membership Management
+    Route::prefix('dashboard/business-partners')->name('dashboard.business-partners.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'index'])->name('index');
+        Route::get('/resources', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'resources'])->name('resources');
+        Route::post('/resources', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'storeResource'])->name('resources.store');
+        Route::delete('/resources/{id}', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'destroyResource'])->name('resources.destroy');
+        Route::get('/projects', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'projects'])->name('projects');
+        Route::put('/projects/{id}', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'updateProject'])->name('projects.update');
+        Route::get('/{id}', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'show'])->name('show');
+        Route::get('/{id}/document/{docType}', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'viewDocument'])->name('document');
+        Route::post('/{id}/verify-payment', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'verifyPayment'])->name('verify-payment');
+        Route::post('/{id}/approve', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'approve'])->name('approve');
+        Route::post('/{id}/reject', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'reject'])->name('reject');
     });
 
     // SGM Page Management

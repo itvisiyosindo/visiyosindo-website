@@ -1,4 +1,12 @@
-<x-layouts.frontend :title="__('Uji Kesesuaian') . ' - Visilab'">
+<x-layouts.frontend :title="__('Quality Assurance X-Ray') . ' - Visilab'">
+    @php
+        $qaReplace = fn (?string $text, string $fallback) => str_ireplace('Uji Kesesuaian', 'Quality Assurance X-Ray', $text ?: $fallback);
+        $heroTitle = $qaReplace($page->hero_title ?? null, 'Quality Assurance X-Ray');
+        $introTitle = $qaReplace($page->intro_title ?? null, 'Apa itu Quality Assurance X-Ray?');
+        $servicesTitle = $qaReplace($page->services_title ?? null, 'Layanan Quality Assurance X-Ray Kami');
+        $processTitle = $qaReplace($page->process_title ?? null, 'Alur Layanan Quality Assurance X-Ray');
+        $ctaTitle = $qaReplace($page->cta_title ?? null, 'Butuh Layanan Quality Assurance X-Ray?');
+    @endphp
     {{-- Hero Section - Matching Our Team & Gallery Style --}}
     <section class="relative pt-32 pb-20 bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 overflow-hidden">
         <!-- Background Pattern -->
@@ -18,7 +26,7 @@
                 <span>Visilab Service</span>
             </span>
             <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6">
-                {!! str_replace(['Uji Kesesuaian', 'Kesesuaian'], ['Uji <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400">Kesesuaian</span>', '<span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400">Kesesuaian</span>'], $page->hero_title ?? 'Uji Kesesuaian') !!}
+                {!! str_replace('X-Ray', '<span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-400">X-Ray</span>', e($heroTitle)) !!}
             </h1>
             <p class="text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto">
                 {{ $page->hero_description ?? 'Layanan pengujian kesesuaian alat kesehatan untuk memastikan peralatan medis Anda memenuhi standar keamanan dan performa yang ditetapkan.' }}
@@ -69,6 +77,49 @@
                             </div>
                         </div>
                         @endforeach
+
+                        {{-- Image 4: Dental X-Ray (Coming Soon / Space Foto) --}}
+                        @php
+                            $dentalImage = ($page->intro_images ?? [])[3] ?? null;
+                            $dentalUrl = trim((string) ($dentalImage['url'] ?? ''));
+                            $dentalBadge = trim((string) ($dentalImage['badge'] ?? '')) ?: 'Dental X-Ray';
+                            $dentalLabel = trim((string) ($dentalImage['label'] ?? '')) ?: 'Coming Soon';
+                        @endphp
+                        <div
+                            class="group relative rounded-2xl overflow-hidden aspect-[4/5]"
+                            @if($dentalUrl === '')
+                                style="background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 55%, #0e7490 100%); border: 2px dashed rgba(148, 163, 184, 0.45);"
+                            @endif
+                        >
+                            @if($dentalUrl !== '')
+                                <img
+                                    src="{{ $dentalUrl }}"
+                                    alt="{{ $dentalBadge }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    fetchpriority="low"
+                                    class="w-full h-full object-cover transition-all duration-500 group-hover:scale-110"
+                                >
+                                <div class="absolute inset-0 bg-gradient-to-t from-cyan-900/90 via-cyan-900/40 to-transparent opacity-75 group-hover:opacity-90 transition-opacity duration-300"></div>
+                            @else
+                                <div class="absolute inset-0 flex flex-col items-center justify-center p-5 text-center">
+                                    <div style="width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0.75rem;">
+                                        <svg class="w-7 h-7 text-cyan-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <span style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(251, 191, 36, 0.5); color: #fde68a; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;">
+                                        Coming Soon
+                                    </span>
+                                </div>
+                            @endif
+
+                            <div class="absolute bottom-4 left-4 right-4">
+                                <span class="inline-block px-3 py-1 bg-cyan-500/80 backdrop-blur-sm rounded-full text-white text-xs font-semibold mb-2">{{ $dentalBadge }}</span>
+                                <p class="text-white font-semibold">{{ $dentalLabel }}</p>
+                                <p class="text-white/80 text-xs mt-1">{{ $dentalUrl !== '' ? __('Coming Soon') : __('Segera Hadir') }}</p>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Stats Badge -->
@@ -91,7 +142,7 @@
                     </span>
 
                     <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white mb-6 leading-tight">
-                        {{ $page->intro_title ?? 'Apa itu Uji Kesesuaian?' }}
+                        {{ $introTitle }}
                     </h2>
 
                     <div class="space-y-5 text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -176,7 +227,7 @@
                     {{ __('Jenis Pengujian') }}
                 </span>
                 <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white mb-4">
-                    {{ $page->services_title ?? 'Layanan Uji Kesesuaian Kami' }}
+                    {{ $servicesTitle }}
                 </h2>
                 <p class="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
                     {{ __('Kami menyediakan berbagai layanan pengujian kesesuaian untuk beragam jenis peralatan medis') }}
@@ -286,7 +337,7 @@
                     {{ __('Proses Kerja') }}
                 </span>
                 <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 dark:text-white mb-4">
-                    {{ $page->process_title ?? 'Alur Layanan Uji Kesesuaian' }}
+                    {{ $processTitle }}
                 </h2>
                 <p class="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
                     {{ __('Proses pengujian yang terstruktur untuk memastikan hasil yang akurat dan terpercaya') }}
@@ -459,14 +510,14 @@
 
         <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center" data-gsap="fade-up">
             <h2 class="text-3xl lg:text-4xl font-bold text-white mb-6">
-                {{ $page->cta_title ?? 'Butuh Layanan Uji Kesesuaian?' }}
+                {{ $ctaTitle }}
             </h2>
             <p class="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
                 {{ $page->cta_description ?? 'Hubungi tim kami untuk konsultasi gratis dan dapatkan penawaran terbaik untuk kebutuhan pengujian alat kesehatan Anda.' }}
             </p>
             <div class="flex flex-wrap justify-center gap-4">
                 <a 
-                    href="https://wa.me/6281234567890?text={{ rawurlencode(__('Halo, saya tertarik dengan layanan Uji Kesesuaian')) }}" 
+                    href="https://wa.me/6289507240145?text={{ rawurlencode(__('Halo Admin VISILAB, saya tertarik dengan layanan Quality Assurance X-Ray')) }}" 
                     target="_blank"
                     class="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-600 font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
                 >

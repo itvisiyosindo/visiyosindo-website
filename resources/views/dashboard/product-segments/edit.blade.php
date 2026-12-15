@@ -8,10 +8,10 @@
     <x-slot:pageHeader>
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">Segmen Produk (RSIA, Klinik, MCU, VET)</h1>
-                <p class="text-slate-600 dark:text-slate-400 mt-1">Pilih produk dan kelola foto dokumentasi instalasi untuk tiap segmen</p>
+                <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">Kategori Package &amp; Special Offers</h1>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">Kelola Flyer (1080×1350 / 4:5), Produk, Service (poin tulisan), dan Dokumentasi Instalasi</p>
             </div>
-            <a href="{{ route('products.segment', $slug) }}" target="_blank"
+            <a href="{{ $slug === 'special-offers' ? route('products.special-offers') : route('products.segment', $slug) }}" target="_blank"
                 class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors">
                 Lihat Halaman {{ $config['label'] ?? strtoupper($slug) }} →
             </a>
@@ -65,8 +65,9 @@
                             class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Section Instalasi</label>
-                        <input type="text" name="installation_title" value="{{ old('installation_title', $config['installation_title'] ?? '') }}"
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Keterangan di Bawah Judul (Tagline)</label>
+                        <input type="text" name="tagline" value="{{ old('tagline', $config['tagline'] ?? '') }}"
+                            placeholder="Contoh: GOVERNMENT / RSIA PACKAGE / PUBLIC HOSPITAL PACKAGE"
                             class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">
                     </div>
                     <div>
@@ -75,9 +76,103 @@
                             class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">{{ old('subtitle', $config['subtitle'] ?? '') }}</textarea>
                     </div>
                     <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Section Instalasi</label>
+                        <input type="text" name="installation_title" value="{{ old('installation_title', $config['installation_title'] ?? '') }}"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">
+                    </div>
+                    <div class="md:col-span-2">
                         <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Subjudul Section Instalasi</label>
                         <textarea name="installation_subtitle" rows="2"
                             class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">{{ old('installation_subtitle', $config['installation_subtitle'] ?? '') }}</textarea>
+                    </div>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Space Flyer 1080 x 1350 px (rasio 4:5) --}}
+            <x-dashboard.card x-data="psFlyerManager()">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Space Flyer (1080 × 1350 px / Rasio 4:5)</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Upload flyer produk atau promo dengan rasio 4:5 (1080 × 1350 px) untuk ditampilkan di halaman {{ $config['label'] ?? strtoupper($slug) }}</p>
+                </div>
+
+                <template x-if="existing.length > 0">
+                    <div class="mb-6">
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">Flyer saat ini (<span x-text="existing.length"></span>):</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <template x-for="(item, index) in existing" :key="item._uid">
+                                <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3 border border-slate-200 dark:border-slate-700 space-y-2">
+                                    <div class="aspect-[4/5] w-full overflow-hidden rounded-lg bg-slate-200 dark:bg-slate-900">
+                                        <img :src="item.image" :alt="item.title" class="w-full h-full object-cover">
+                                    </div>
+                                    <input type="hidden" :name="'existing_flyers[' + item._origIdx + '][image]'" :value="item.image">
+                                    <input type="text" :name="'existing_flyers[' + item._origIdx + '][title]'" x-model="item.title"
+                                        placeholder="Judul Flyer"
+                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                    <textarea :name="'existing_flyers[' + item._origIdx + '][description]'" x-model="item.description" rows="2"
+                                        placeholder="Keterangan singkat (opsional)"
+                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"></textarea>
+                                    <button type="button" @click="removeExisting(index)"
+                                        class="w-full py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 rounded-lg">
+                                        Hapus Flyer
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <template x-for="(delIdx, i) in deletedOrigIndices" :key="'fdel-' + i">
+                    <input type="hidden" name="delete_flyers[]" :value="delIdx">
+                </template>
+
+                <div class="space-y-3">
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Tambah Flyer Baru (4:5):</p>
+                    <template x-for="(slot, idx) in newUploads" :key="idx">
+                        <div class="flex flex-col md:flex-row gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 items-start">
+                            <div class="w-full md:w-1/3">
+                                <input type="file" :name="'flyer_files[' + idx + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                    @change="onFileChange($event, idx)"
+                                    class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
+                                <img x-show="slot.preview" :src="slot.preview" class="mt-2 w-24 aspect-[4/5] object-cover rounded-lg">
+                            </div>
+                            <div class="w-full flex-1 space-y-2">
+                                <input type="text" :name="'flyer_titles[' + idx + ']'" x-model="slot.title"
+                                    placeholder="Judul Flyer / Nama Produk Promo"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                <textarea :name="'flyer_descriptions[' + idx + ']'" x-model="slot.description" rows="2"
+                                    placeholder="Deskripsi singkat / detail promo (opsional)"
+                                    class="w-full px-3 py-2 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"></textarea>
+                            </div>
+                            <div class="shrink-0">
+                                <button type="button" @click="removeSlot(idx)" class="text-xs font-medium text-red-600 hover:underline py-2 px-2">Hapus</button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <button type="button" @click="addSlot()"
+                        class="w-full py-2.5 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600">
+                        + Tambah Slot Upload Flyer (4:5)
+                    </button>
+                </div>
+            </x-dashboard.card>
+
+            {{-- Service (Point-point Tulisan Only) --}}
+            <x-dashboard.card>
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Service (Poin-Poin Tulisan Only)</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Masukkan daftar layanan/dukungan (tulis 1 poin per baris, tanpa gambar)</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Section Service</label>
+                        <input type="text" name="service_title" value="{{ old('service_title', $config['service_title'] ?? 'Service & Dukungan') }}"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Daftar Poin Service (satu poin per baris)</label>
+                        <textarea name="service_points_text" rows="5"
+                            placeholder="Garansi resmi dan dukungan suku cadang original&#10;Instalasi dan uji fungsi oleh teknisi bersertifikat&#10;Training operator & pendampingan perizinan BAPETEN"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">{{ old('service_points_text', implode("\n", $config['service_points'] ?? [])) }}</textarea>
                     </div>
                 </div>
             </x-dashboard.card>
@@ -249,6 +344,7 @@
             'product' => $inst->product_name ?? '',
             'image' => $inst->image_url,
         ])->values()->all(),
+        'flyers' => array_values($config['flyers'] ?? []),
         'installations' => array_values($config['installations'] ?? []),
     ];
 @endphp
@@ -348,6 +444,30 @@ function psInstallationPicker() {
             const idx = this.selectedIds.indexOf(num);
             if (idx >= 0) this.selectedIds.splice(idx, 1);
             else this.selectedIds.push(num);
+        }
+    };
+}
+
+function psFlyerManager() {
+    const initial = window.__PS_INIT__.flyers || [];
+    return {
+        existing: initial.map((item, idx) => ({ ...item, _origIdx: idx, _uid: 'flyer-' + idx })),
+        deletedOrigIndices: [],
+        newUploads: [{ preview: null, title: '', description: '' }],
+        removeExisting(idx) {
+            if (confirm('Hapus flyer ini?')) {
+                const removed = this.existing.splice(idx, 1)[0];
+                this.deletedOrigIndices.push(removed._origIdx);
+            }
+        },
+        addSlot() { this.newUploads.push({ preview: null, title: '', description: '' }); },
+        removeSlot(idx) { this.newUploads.splice(idx, 1); },
+        async onFileChange(event, idx) {
+            const file = await psShrinkInput(event.target);
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.newUploads[idx].preview = e.target.result; };
+            reader.readAsDataURL(file);
         }
     };
 }

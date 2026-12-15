@@ -207,33 +207,83 @@
                         x-transition:leave="transition ease-in duration-150"
                         x-transition:leave-start="opacity-100 translate-y-0"
                         x-transition:leave-end="opacity-0 translate-y-2"
-                        class="absolute top-full left-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden py-2">
-                        <a href="{{ route('products.segment', 'rsia') }}"
-                            class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-                            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
-                            RSIA
-                        </a>
-                        <a href="{{ route('products.segment', 'klinik') }}"
-                            class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                            Klinik
-                        </a>
-                        <a href="{{ route('products.segment', 'mcu') }}"
-                            class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-                            <span class="w-2 h-2 rounded-full bg-cyan-500 shrink-0"></span>
-                            MCU
-                        </a>
-                        <a href="{{ route('products.segment', 'vet') }}"
-                            class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
-                            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                            VET
-                        </a>
-                        <div class="border-t border-slate-100 dark:border-slate-700/70 my-1"></div>
+                        class="absolute top-full left-0 mt-2 bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 overflow-hidden py-2"
+                        style="width: 17.5rem;">
+                        {{-- 1. All Product (berdasarkan brand) --}}
                         <a href="{{ route('products') }}"
-                            class="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                            class="flex items-center gap-3 px-4 py-2.5 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors">
                             <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>
-                            All Product
+                            <span>All Product</span>
                         </a>
+
+                        {{-- 2. Kategori Package (drop down) --}}
+                        <div x-data="{ pkgOpen: true }" class="border-t border-slate-100 dark:border-slate-700/70 mt-1 pt-1">
+                            <button type="button" @click.stop="pkgOpen = !pkgOpen"
+                                class="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer">
+                                <span class="flex items-center gap-3">
+                                    <span class="w-2 h-2 rounded-full bg-indigo-500 shrink-0"></span>
+                                    <span>Kategori Package</span>
+                                </span>
+                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" :class="pkgOpen ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="pkgOpen" x-cloak class="bg-slate-50/80 dark:bg-slate-900/50 py-1">
+                                <a href="{{ route('products.segment', 'rsia') }}"
+                                    class="flex flex-col pl-9 pr-4 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="font-semibold flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+                                        RS Package
+                                    </span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 pl-3.5 mt-0.5 leading-tight">Government / RSIA / Public Hospital</span>
+                                </a>
+                                <a href="{{ route('products.segment', 'klinik') }}"
+                                    class="flex flex-col pl-9 pr-4 py-2 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="font-semibold flex items-center gap-2">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                                        Klinik Package
+                                    </span>
+                                    <span class="text-[10px] text-slate-500 dark:text-slate-400 pl-3.5 mt-0.5 leading-tight">MCU, Mobile Station MCU</span>
+                                </a>
+                                <a href="{{ route('products.segment', 'vet') }}"
+                                    class="flex items-center gap-2 pl-9 pr-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                                    VET Package
+                                </a>
+                                <a href="{{ route('products.segment', 'dental') }}"
+                                    class="flex items-center gap-2 pl-9 pr-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-500 shrink-0"></span>
+                                    Dental Package
+                                </a>
+                            </div>
+                        </div>
+
+                        {{-- 3. Search by name --}}
+                        <form action="{{ route('products') }}" method="GET" class="border-t border-slate-100 dark:border-slate-700/70 mt-1 px-3 py-2.5" @click.stop>
+                            <div class="relative flex items-center">
+                                <input type="text" name="search" placeholder="Search by name..."
+                                    class="w-full pl-3 pr-8 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <button type="submit" aria-label="Cari produk"
+                                    class="absolute right-2 text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </form>
+
+                        {{-- 4. Special Offers --}}
+                        <div class="border-t border-slate-100 dark:border-slate-700/70 pt-1">
+                            <a href="{{ route('products.special-offers') }}"
+                                class="flex items-center justify-between gap-2 px-4 py-2.5 text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-700 transition-colors">
+                                <span class="flex items-center gap-3">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                                    <span>Special Offers</span>
+                                </span>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300">Promo</span>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -299,7 +349,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            {{ __('Uji Kesesuaian') }}
+                            {{ __('Quality Assurance X-Ray') }}
                         </a>
                         <a href="{{ route('visilab.uji-paparan') }}"
                             class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
@@ -327,6 +377,15 @@
                                     d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                             </svg>
                             {{ __('Evaluasi TLD') }}
+                        </a>
+                        <a href="{{ route('visilab.membership') }}"
+                            class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-slate-700 transition-colors">
+                            <svg class="w-4 h-4 text-purple-500" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+                            </svg>
+                            {{ __('Membership Visilab') }}
                         </a>
                         <div x-data="{ academyOpen: false }" class="border-t border-slate-100 dark:border-slate-700/70 mt-1 pt-1">
                             <button type="button" @click.stop="academyOpen = !academyOpen"
@@ -361,6 +420,13 @@
                                 </a>
                             </div>
                         </div>
+                        <a href="{{ route('business-partner.index') }}"
+                            class="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-700 border-t border-slate-100 dark:border-slate-700/70 mt-1 transition-colors">
+                            <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            {{ __('Business Partner') }}
+                        </a>
                     </div>
                 </div>
 
@@ -546,21 +612,41 @@
                         </svg>
                     </button>
                     <div x-show="open" x-cloak class="pl-4 mt-1 space-y-1">
-                        <a href="{{ route('products.segment', 'rsia') }}" @click="mobileOpen = false"
-                            class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">RSIA</a>
-                        <a href="{{ route('products.segment', 'klinik') }}" @click="mobileOpen = false"
-                            class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">Klinik</a>
-                        <a href="{{ route('products.segment', 'mcu') }}" @click="mobileOpen = false"
-                            class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">MCU</a>
-                        <a href="{{ route('products.segment', 'vet') }}" @click="mobileOpen = false"
-                            class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">VET</a>
                         <a href="{{ route('products') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm font-semibold"
                             :class="(scrolled || solidPage) ? 'text-blue-600 dark:text-blue-400' : 'text-white'">All Product</a>
+                        <div x-data="{ pkgOpen: false }">
+                            <button type="button" @click="pkgOpen = !pkgOpen"
+                                class="w-full flex items-center justify-between px-4 py-2 text-sm font-medium"
+                                :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">
+                                <span>Kategori Package</span>
+                                <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="pkgOpen ? 'rotate-180' : ''"
+                                    fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="pkgOpen" x-cloak class="pl-4">
+                                <a href="{{ route('products.segment', 'rsia') }}" @click="mobileOpen = false"
+                                    class="block px-4 py-1.5 text-xs"
+                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">RS Package</a>
+                                <a href="{{ route('products.segment', 'klinik') }}" @click="mobileOpen = false"
+                                    class="block px-4 py-1.5 text-xs"
+                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">Klinik Package (MCU, Mobile Station MCU)</a>
+                                <a href="{{ route('products.segment', 'vet') }}" @click="mobileOpen = false"
+                                    class="block px-4 py-1.5 text-xs"
+                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">VET Package</a>
+                                <a href="{{ route('products.segment', 'dental') }}" @click="mobileOpen = false"
+                                    class="block px-4 py-1.5 text-xs"
+                                    :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">Dental Package</a>
+                            </div>
+                        </div>
+                        <form action="{{ route('products') }}" method="GET" class="px-4 py-1.5">
+                            <input type="text" name="search" placeholder="Search by name..."
+                                class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 bg-white/90 dark:bg-slate-900 text-slate-800 dark:text-white">
+                        </form>
+                        <a href="{{ route('products.special-offers') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm font-semibold"
+                            :class="(scrolled || solidPage) ? 'text-rose-600 dark:text-rose-400' : 'text-rose-300'">Special Offers</a>
                     </div>
                 </div>
 
@@ -609,7 +695,7 @@
                             :class="(scrolled || solidPage) ? 'text-blue-600 dark:text-blue-400' : 'text-cyan-300'">{{ __('Team Visilab') }}</a>
                         <a href="{{ route('visilab.uji-kesesuaian') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
-                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Uji Kesesuaian') }}</a>
+                            :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Quality Assurance X-Ray') }}</a>
                         <a href="{{ route('visilab.uji-paparan') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
                             :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Uji Paparan') }}</a>
@@ -619,6 +705,9 @@
                         <a href="{{ route('visilab.evaluasi-tld') }}" @click="mobileOpen = false"
                             class="block px-4 py-2 text-sm"
                             :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Evaluasi TLD') }}</a>
+                        <a href="{{ route('visilab.membership') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm font-semibold"
+                            :class="(scrolled || solidPage) ? 'text-purple-600 dark:text-purple-400' : 'text-purple-300'">{{ __('Membership Visilab') }}</a>
                         <div x-data="{ academyOpen: false }">
                             <button type="button" @click="academyOpen = !academyOpen"
                                 class="w-full flex items-center justify-between px-4 py-2 text-sm font-medium"
@@ -641,6 +730,9 @@
                                     :class="(scrolled || solidPage) ? 'text-slate-600 dark:text-slate-400' : 'text-white/75'">{{ __('Webinar Edukasi') }}</a>
                             </div>
                         </div>
+                        <a href="{{ route('business-partner.index') }}" @click="mobileOpen = false"
+                            class="block px-4 py-2 text-sm font-semibold"
+                            :class="(scrolled || solidPage) ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-300'">{{ __('Business Partner') }}</a>
                     </div>
                 </div>
 

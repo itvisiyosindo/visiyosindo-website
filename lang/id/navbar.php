@@ -14,7 +14,7 @@ return [
     'news_event' => 'Berita & Acara',
     'contact' => 'Kontak',
     'visilab' => 'Visilab',
-    'uji_kesesuaian' => 'Uji Kesesuaian',
+    'uji_kesesuaian' => 'Quality Assurance X-Ray',
     'uji_paparan' => 'Uji Paparan',
     'uji_kalibrasi' => 'Uji Kalibrasi',
     'ppr' => 'PPR',

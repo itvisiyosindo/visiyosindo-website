@@ -146,16 +146,23 @@
                         </div>
 
                         <!-- CTA Buttons -->
-                        <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                        <div class="flex flex-col sm:flex-row gap-3 pt-4">
                             <a :href="'https://wa.me/6281261457547?text=Halo,%20saya%20tertarik%20dengan%20produk%20' +
                             encodeURIComponent(product.name)"
                                 target="_blank"
-                                class="flex-1 inline-flex items-center justify-center gap-3 px-8 py-4 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-2xl shadow-lg shadow-green-500/30 hover:shadow-xl hover:shadow-green-500/40 transition-all duration-300 hover:scale-[1.02]">
+                                class="flex-1 inline-flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-2xl shadow-lg shadow-green-500/30 hover:shadow-xl hover:shadow-green-500/40 transition-all duration-300 hover:scale-[1.02]">
                                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                                     <path
                                         d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
                                 </svg>
                                 <span>{{ __('Hubungi Marketing') }}</span>
+                            </a>
+                            <a href="#demo-calendar"
+                                class="inline-flex items-center justify-center gap-2 px-6 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-2xl shadow-lg shadow-blue-500/25 transition-all duration-300 hover:scale-[1.02]">
+                                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                                <span>{{ __('Jadwalkan Demo') }}</span>
                             </a>
                         </div>
 
@@ -214,6 +221,122 @@
                                     </svg>
                                 </a>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- Demo / Presentation Product Live Calendar (CTA WA CRO) --}}
+        <style>
+            .vdc-section { padding: 4rem 0; background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+            html.dark .vdc-section { background: #0f172a; border-color: rgba(255, 255, 255, 0.08); }
+            .vdc-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; align-items: start; }
+            @media (min-width: 1024px) { .vdc-grid { grid-template-columns: 380px minmax(0, 1fr); } }
+            .vdc-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 14px 32px -20px rgba(15, 23, 42, 0.16); }
+            html.dark .vdc-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
+            .vdc-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.15rem; }
+            .vdc-cal-month { font-size: 1.05rem; font-weight: 800; color: #0f172a; }
+            html.dark .vdc-cal-month { color: #ffffff; }
+            .vdc-cal-nav { width: 2rem; height: 2rem; border-radius: 0.65rem; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+            html.dark .vdc-cal-nav { border-color: #334155; background: #1e293b; color: #e2e8f0; }
+            .vdc-cal-nav:hover { background: #2563eb; color: #ffffff; border-color: #2563eb; }
+            .vdc-cal-weekdays, .vdc-cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; text-align: center; }
+            .vdc-cal-weekdays span { font-size: 0.72rem; font-weight: 700; color: #64748b; padding: 0.35rem 0; }
+            .vdc-day {
+                aspect-ratio: 1 / 1; border-radius: 0.65rem; border: 0; background: transparent;
+                font-size: 0.85rem; font-weight: 600; color: #0f172a; cursor: pointer;
+                display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s ease;
+            }
+            html.dark .vdc-day { color: #e2e8f0; }
+            .vdc-day:hover:not(:disabled) { background: #eff6ff; color: #2563eb; }
+            html.dark .vdc-day:hover:not(:disabled) { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+            .vdc-day.is-outside, .vdc-day:disabled { color: #cbd5e1; cursor: not-allowed; }
+            html.dark .vdc-day.is-outside, html.dark .vdc-day:disabled { color: #475569; }
+            .vdc-day.is-selected { background: #2563eb !important; color: #ffffff !important; box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.55); }
+            .vdc-day.is-today:not(.is-selected) { border: 1.5px solid #2563eb; color: #2563eb; }
+            .vdc-pills { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+            .vdc-pill {
+                padding: 0.55rem 1.05rem; border-radius: 999px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+                border: 1.5px solid #cbd5e1; background: #ffffff; color: #334155; transition: all 0.15s ease;
+            }
+            html.dark .vdc-pill { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+            .vdc-pill.is-active { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+            .vdc-preview {
+                background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1.1rem 1.25rem;
+                font-size: 0.84rem; line-height: 1.65; color: #334155; white-space: pre-line;
+            }
+            html.dark .vdc-preview { background: #0b1220; border-color: #334155; color: #cbd5e1; }
+        </style>
+
+        <section id="demo-calendar" class="vdc-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-xs font-bold uppercase tracking-wider mb-3">
+                        Demo / Presentation Product
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-2">
+                        Jadwalkan Demo &amp; Presentasi Produk
+                    </h2>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+                        Pilih tanggal dan format sesi melalui kalender live, lalu konfirmasi langsung ke WhatsApp CRO kami.
+                    </p>
+                </div>
+
+                <div class="vdc-grid">
+                    {{-- Live Calendar Widget --}}
+                    <div class="vdc-card">
+                        <div class="vdc-cal-head">
+                            <button type="button" @click="prevCalMonth()" class="vdc-cal-nav" aria-label="Bulan sebelumnya">‹</button>
+                            <span class="vdc-cal-month" x-text="calMonthLabel"></span>
+                            <button type="button" @click="nextCalMonth()" class="vdc-cal-nav" aria-label="Bulan berikutnya">›</button>
+                        </div>
+                        <div class="vdc-cal-weekdays">
+                            <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+                        </div>
+                        <div class="vdc-cal-days">
+                            <template x-for="cell in calDays" :key="cell.key">
+                                <button
+                                    type="button"
+                                    class="vdc-day"
+                                    :class="{
+                                        'is-outside': !cell.inMonth,
+                                        'is-selected': cell.iso === selectedDemoDate,
+                                        'is-today': cell.isToday
+                                    }"
+                                    :disabled="cell.isPast || !cell.inMonth"
+                                    @click="selectDemoDate(cell)"
+                                    x-text="cell.day"
+                                ></button>
+                            </template>
+                        </div>
+                    </div>
+
+                    {{-- Session Format & WA CRO Preview --}}
+                    <div class="vdc-card space-y-5">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Format Sesi</label>
+                            <div class="vdc-pills">
+                                <template x-for="fmt in ['Online', 'Kunjungan Langsung', 'Lainnya']" :key="fmt">
+                                    <button type="button" class="vdc-pill" :class="demoSessionFormat === fmt ? 'is-active' : ''"
+                                        @click="demoSessionFormat = fmt" x-text="fmt"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Format Chat WhatsApp CRO</label>
+                            <div class="vdc-preview" x-text="demoWaMessage"></div>
+                        </div>
+
+                        <div>
+                            <a :href="demoWaUrl" target="_blank" rel="noopener noreferrer"
+                                class="w-full inline-flex items-center justify-center gap-3 px-6 py-4 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold rounded-2xl shadow-lg shadow-green-500/25 transition-all">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                                </svg>
+                                <span>Konfirmasi Jadwal Demo via WA CRO</span>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -703,14 +826,100 @@
 
                 relatedProducts: {!! $relatedProductsJson ?? '[]' !!},
 
+                calYear: new Date().getFullYear(),
+                calMonth: new Date().getMonth(),
+                selectedDemoDate: '',
+                demoSessionFormat: 'Online',
+
                 init() {
                     this.currentImage = this.product.gallery[0] || '';
-                    
-                    // Debug specifications
-                    console.log('Product Data:', this.product);
-                    console.log('Specifications:', this.product.specifications);
-                    console.log('Specifications Type:', typeof this.product.specifications);
-                    console.log('Specifications Keys:', Object.keys(this.product.specifications || {}));
+                    const today = new Date();
+                    this.selectedDemoDate = this.toIsoDate(today);
+                },
+
+                toIsoDate(d) {
+                    const y = d.getFullYear();
+                    const m = String(d.getMonth() + 1).padStart(2, '0');
+                    const day = String(d.getDate()).padStart(2, '0');
+                    return `${y}-${m}-${day}`;
+                },
+
+                get calMonthLabel() {
+                    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                    return `${months[this.calMonth]} ${this.calYear}`;
+                },
+
+                get calDays() {
+                    const first = new Date(this.calYear, this.calMonth, 1);
+                    const startDow = (first.getDay() + 6) % 7; // Monday = 0
+                    const daysInMonth = new Date(this.calYear, this.calMonth + 1, 0).getDate();
+                    const prevMonthDays = new Date(this.calYear, this.calMonth, 0).getDate();
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const todayIso = this.toIsoDate(today);
+
+                    const cells = [];
+                    for (let i = startDow - 1; i >= 0; i--) {
+                        const d = prevMonthDays - i;
+                        cells.push({ key: `p-${d}`, day: d, inMonth: false, isPast: true, isToday: false, iso: '' });
+                    }
+                    for (let d = 1; d <= daysInMonth; d++) {
+                        const dt = new Date(this.calYear, this.calMonth, d);
+                        const iso = this.toIsoDate(dt);
+                        cells.push({
+                            key: `c-${iso}`,
+                            day: d,
+                            inMonth: true,
+                            isPast: dt < today,
+                            isToday: iso === todayIso,
+                            iso
+                        });
+                    }
+                    const rem = (7 - (cells.length % 7)) % 7;
+                    for (let d = 1; d <= rem; d++) {
+                        cells.push({ key: `n-${d}`, day: d, inMonth: false, isPast: true, isToday: false, iso: '' });
+                    }
+                    return cells;
+                },
+
+                prevCalMonth() {
+                    if (this.calMonth === 0) {
+                        this.calMonth = 11;
+                        this.calYear -= 1;
+                    } else {
+                        this.calMonth -= 1;
+                    }
+                },
+
+                nextCalMonth() {
+                    if (this.calMonth === 11) {
+                        this.calMonth = 0;
+                        this.calYear += 1;
+                    } else {
+                        this.calMonth += 1;
+                    }
+                },
+
+                selectDemoDate(cell) {
+                    if (!cell.inMonth || cell.isPast) return;
+                    this.selectedDemoDate = cell.iso;
+                },
+
+                get formattedDemoDate() {
+                    if (!this.selectedDemoDate) return '[Tanggal dari Kalender]';
+                    const [y, m, d] = this.selectedDemoDate.split('-').map(Number);
+                    const dt = new Date(y, m - 1, d);
+                    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                    return `${days[dt.getDay()]}, ${d} ${months[m - 1]} ${y}`;
+                },
+
+                get demoWaMessage() {
+                    return `Halo Sobat Visi,\n\nTerima kasih telah menghubungi PT. Visi Yosindo Medikal. Jadwal demo / presentation product Anda telah tercatat pada kalender kami dengan detail berikut:\n\nProduk / Topik: ${this.product.name}\n\nTanggal Pilihan: ${this.formattedDemoDate}\n\nFormat Sesi: ${this.demoSessionFormat}`;
+                },
+
+                get demoWaUrl() {
+                    return 'https://wa.me/6281261457547?text=' + encodeURIComponent(this.demoWaMessage);
                 },
 
                 openSampleModal(sample) {

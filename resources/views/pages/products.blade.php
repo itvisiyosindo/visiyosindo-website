@@ -2,7 +2,7 @@
     {{-- Hero Section with Parallax Scroll Effects --}}
     <section class="relative pt-32 pb-20 overflow-hidden" x-data="{
         scrollY: 0,
-        heroSearch: '',
+        heroSearch: @js($initialSearch ?? ''),
         init() {
             window.addEventListener('scroll', () => {
                 this.scrollY = window.scrollY;
@@ -175,6 +175,32 @@
                 <p class="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
                     {{ __('Berbagai pilihan alat kesehatan berkualitas tinggi untuk memenuhi kebutuhan rumah sakit, klinik, dan fasilitas kesehatan Anda') }}
                 </p>
+            </div>
+
+            <!-- Filter by Brand -->
+            <div x-show="brands.length > 0" class="mb-8" data-gsap="fade-up">
+                <div class="text-center mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ __('Filter Berdasarkan Brand') }}</span>
+                </div>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button type="button" @click="activeBrand = 'all'; filterProducts()"
+                        class="px-4 py-2 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer border"
+                        :class="activeBrand === 'all' ?
+                            'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-sm' :
+                            'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'">
+                        {{ __('Semua Brand') }}
+                    </button>
+                    <template x-for="b in brands" :key="b.name">
+                        <button type="button" @click="activeBrand = b.name; filterProducts()"
+                            class="px-4 py-2 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer border"
+                            :class="activeBrand === b.name ?
+                                'bg-blue-600 text-white border-blue-600 shadow-sm' :
+                                'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-400'">
+                            <span x-text="b.name"></span>
+                            <span class="opacity-70 ml-1" x-text="'(' + b.count + ')'"></span>
+                        </button>
+                    </template>
+                </div>
             </div>
 
             <!-- Filter Categories -->
@@ -547,7 +573,7 @@
                 </div>
                 <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">{{ __('Product Not Found') }}</h3>
                 <p class="text-slate-500 dark:text-slate-400 mb-6">{{ __('Coba ubah kata kunci pencarian atau pilih kategori lain') }}</p>
-                <button @click="searchQuery = ''; activeCategory = 'all'; filterProducts(); window.dispatchEvent(new CustomEvent('clear-hero-search'))"
+                <button @click="searchQuery = ''; activeCategory = 'all'; activeBrand = 'all'; filterProducts(); window.dispatchEvent(new CustomEvent('clear-hero-search'))"
                     class="inline-flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-full transition-colors cursor-pointer">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -1007,8 +1033,9 @@
     <script>
         function productsPage() {
             return {
-                searchQuery: '',
-                activeCategory: 'all',
+                searchQuery: @js($initialSearch ?? ''),
+                activeCategory: @js($initialCategory ?: 'all'),
+                activeBrand: @js($initialBrand ?: 'all'),
                 viewMode: 'slider', // 'slider' | 'grid'
                 showAllRows: false,
                 canScrollLeft: false,
@@ -1087,16 +1114,17 @@
                 hoverScrollSpeed: 0,
 
                 categories: {!! $categoriesJson ?? '[]' !!},
+                brands: {!! $brandsJson ?? '[]' !!},
 
                 products: {!! $productsJson ?? '[]' !!},
 
                 filteredProducts: [],
 
                 init() {
-                    this.filteredProducts = this.products;
-                    this.$nextTick(() => {
-                        this.initWheelSupport();
-                    });
+                    if (this.searchQuery.trim() !== '' || this.activeBrand !== 'all' || this.activeCategory !== 'all') {
+                        this.viewMode = 'grid';
+                    }
+                    this.filterProducts();
                 },
 
                 initWheelSupport() {
@@ -1250,6 +1278,11 @@
                 filterProducts() {
                     let result = this.products;
 
+                    // Filter by brand
+                    if (this.activeBrand !== 'all') {
+                        result = result.filter(p => (p.brand || '').toLowerCase() === this.activeBrand.toLowerCase());
+                    }
+
                     // Filter by category
                     if (this.activeCategory !== 'all') {
                         result = result.filter(p => p.categoryId === this.activeCategory);
@@ -1260,9 +1293,9 @@
                         const query = this.searchQuery.toLowerCase();
                         result = result.filter(p =>
                             p.name.toLowerCase().includes(query) ||
-                            p.brand.toLowerCase().includes(query) ||
-                            p.category.toLowerCase().includes(query) ||
-                            p.shortDesc.toLowerCase().includes(query)
+                            (p.brand || '').toLowerCase().includes(query) ||
+                            (p.category || '').toLowerCase().includes(query) ||
+                            (p.shortDesc || '').toLowerCase().includes(query)
                         );
                     }
 

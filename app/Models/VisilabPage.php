@@ -60,8 +60,9 @@ class VisilabPage extends Model
         return [
             'uji-kalibrasi' => 'Uji Kalibrasi',
             'uji-paparan' => 'Uji Paparan',
-            'uji-kesesuaian' => 'Uji Kesesuaian',
+            'uji-kesesuaian' => 'Quality Assurance X-Ray',
             'evaluasi-tld' => 'Evaluasi TLD',
+            'membership-visilab' => 'Membership Visilab',
             'ppr' => 'PPR TK. 2 Medik (Visi Academy)',
             'penyegaran-ppr' => 'Penyegaran TK. 2 Medik (Visi Academy)',
             'webinar-edukasi' => 'Webinar Edukasi (Visi Academy)',
@@ -73,7 +74,7 @@ class VisilabPage extends Model
      */
     public static function isAcademyPage(string $slug): bool
     {
-        return in_array($slug, ['ppr', 'penyegaran-ppr', 'webinar-edukasi'], true);
+        return in_array($slug, ['ppr', 'penyegaran-ppr', 'webinar-edukasi', 'membership-visilab'], true);
     }
 
     /**
@@ -82,7 +83,7 @@ class VisilabPage extends Model
     public static function introImageLimit(string $slug): int
     {
         return match ($slug) {
-            'ppr', 'penyegaran-ppr', 'webinar-edukasi' => 0,
+            'ppr', 'penyegaran-ppr', 'webinar-edukasi', 'membership-visilab' => 0,
             'uji-kalibrasi', 'evaluasi-tld' => 2,
             'uji-kesesuaian' => 3,
             default => 4,
@@ -245,6 +246,35 @@ class VisilabPage extends Model
                             'image' => '/assets/images/flyers/webinar-portable-xray.jpg',
                             'caption' => 'Webinar Visi Academy: Pemahaman Regulasi Penggunaan Portable X-Ray bersama BAPETEN',
                         ],
+                    ],
+                ],
+                'is_active' => true,
+            ]
+        );
+        static::firstOrCreate(
+            ['slug' => 'membership-visilab'],
+            [
+                'name' => 'Membership Visilab',
+                'hero_title' => 'Membership Visilab',
+                'hero_description' => 'Bayar sekali untuk 1 tahun penuh dan nikmati berbagai keuntungan eksklusif pelatihan, webinar SKP, dan layanan VISILAB.',
+                'intro_title' => 'Keuntungan Membership Visilab',
+                'intro_description' => 'Program keanggotaan resmi VISILAB & Visi Academy dengan diskon pelatihan PPR, webinar SKP, training center, dan referral reward.',
+                'intro_images' => [],
+                'services_title' => 'Benefit Member',
+                'services_content' => [],
+                'process_title' => 'Cara Bergabung',
+                'process_steps' => [],
+                'cta_title' => 'Siap Bergabung Membership Visilab?',
+                'cta_description' => 'Daftar sekarang melalui formulir resmi atau hubungi Admin VISILAB untuk informasi lebih lanjut.',
+                'additional_data' => [
+                    'flyer_image' => '/assets/images/flyers/membership-visilab-academy.jpg',
+                    'registration_url' => 'https://forms.gle/kNpBp9LCQF5yLDWz7',
+                    'facilities' => [
+                        'Hanya Rp100.000/tahun',
+                        'Diskon Webinar SKP 10%',
+                        'Diskon Pelatihan PPR 10%',
+                        'Diskon Training Center 20%',
+                        'Referral Reward Hingga 10%',
                     ],
                 ],
                 'is_active' => true,

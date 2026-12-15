@@ -1789,6 +1789,95 @@
         @media (prefers-reduced-motion: reduce) { .va-play-btn::after { animation: none; } }
     </style>
 
+    {{-- Best Seller Product Section --}}
+    @if(!empty($bestSellerProducts))
+    <style>
+        .vbs-section { padding: 5rem 0; background: #f8fafc; color: #0f172a; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; }
+        html.dark .vbs-section { background: #0f172a; color: #f8fafc; border-color: rgba(255, 255, 255, 0.08); }
+        .vbs-wrap { max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; }
+        @media (min-width: 640px) { .vbs-wrap { padding: 0 1.5rem; } }
+        @media (min-width: 1024px) { .vbs-wrap { padding: 0 2rem; } }
+        .vbs-head { text-align: center; max-width: 40rem; margin: 0 auto 3rem; }
+        .vbs-eyebrow {
+            display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.9rem; border-radius: 999px;
+            font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+            color: #d97706; background: #fef3c7; border: 1px solid #fde68a; margin-bottom: 0.85rem;
+        }
+        html.dark .vbs-eyebrow { color: #fcd34d; background: rgba(245, 158, 11, 0.16); border-color: rgba(251, 191, 36, 0.28); }
+        .vbs-title { margin: 0 0 0.65rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 800; letter-spacing: -0.02em; }
+        .vbs-sub { margin: 0; font-size: 0.98rem; line-height: 1.6; color: #64748b; }
+        html.dark .vbs-sub { color: #94a3b8; }
+        .vbs-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+        @media (min-width: 768px) { .vbs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .vbs-card {
+            display: flex; flex-direction: column; overflow: hidden; border-radius: 1.5rem;
+            background: #ffffff; border: 1px solid #e2e8f0;
+            box-shadow: 0 14px 32px -20px rgba(15, 23, 42, 0.16);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        html.dark .vbs-card { background: #111c32; border-color: rgba(255, 255, 255, 0.09); box-shadow: none; }
+        .vbs-card:hover { transform: translateY(-5px); border-color: #93c5fd; box-shadow: 0 24px 44px -20px rgba(37, 99, 235, 0.24); }
+        .vbs-thumb { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #0f172a; }
+        .vbs-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s ease; }
+        .vbs-card:hover .vbs-thumb img { transform: scale(1.05); }
+        .vbs-rank {
+            position: absolute; top: 0.85rem; left: 0.85rem; padding: 0.3rem 0.75rem; border-radius: 999px;
+            background: linear-gradient(135deg, #f59e0b, #ea580c); color: #ffffff;
+            font-size: 0.72rem; font-weight: 800; letter-spacing: 0.03em; box-shadow: 0 8px 18px -6px rgba(234, 88, 12, 0.6);
+        }
+        .vbs-body { padding: 1.4rem; display: flex; flex-direction: column; flex: 1; }
+        .vbs-cat { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #2563eb; margin-bottom: 0.35rem; }
+        html.dark .vbs-cat { color: #60a5fa; }
+        .vbs-name { margin: 0 0 0.55rem; font-size: 1.18rem; font-weight: 800; line-height: 1.3; color: #0f172a; }
+        html.dark .vbs-name { color: #ffffff; }
+        .vbs-desc { margin: 0 0 1.25rem; font-size: 0.86rem; line-height: 1.6; color: #64748b; }
+        html.dark .vbs-desc { color: #94a3b8; }
+        .vbs-foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+        html.dark .vbs-foot { border-top-color: rgba(255, 255, 255, 0.08); }
+        .vbs-link { font-size: 0.84rem; font-weight: 700; color: #2563eb; text-decoration: none; }
+        .vbs-link:hover { text-decoration: underline; }
+        html.dark .vbs-link { color: #60a5fa; }
+        .vbs-wa {
+            padding: 0.45rem 0.9rem; border-radius: 999px; background: #16a34a; color: #ffffff;
+            font-size: 0.76rem; font-weight: 700; text-decoration: none;
+        }
+        .vbs-wa:hover { background: #15803d; }
+    </style>
+
+    <section id="best-seller" class="vbs-section">
+        <div class="vbs-wrap">
+            <div class="vbs-head">
+                <span class="vbs-eyebrow">★ Best Seller Product</span>
+                <h2 class="vbs-title">{{ __('Produk Terlaris Kami') }}</h2>
+                <p class="vbs-sub">{{ __('Pilihan produk unggulan yang paling banyak dipercaya oleh rumah sakit, klinik, dan fasilitas kesehatan di Indonesia.') }}</p>
+            </div>
+
+            <div class="vbs-grid">
+                @foreach($bestSellerProducts as $idx => $bs)
+                    <div class="vbs-card">
+                        <a href="{{ $bs['url'] }}" class="vbs-thumb">
+                            <img src="{{ $bs['image'] }}" alt="{{ $bs['name'] }}" loading="lazy" decoding="async">
+                            <span class="vbs-rank">Best Seller #{{ $idx + 1 }}</span>
+                        </a>
+                        <div class="vbs-body">
+                            <span class="vbs-cat">{{ $bs['category'] }}</span>
+                            <h3 class="vbs-name">{{ $bs['name'] }}</h3>
+                            <p class="vbs-desc">{{ $bs['description'] }}</p>
+                            <div class="vbs-foot">
+                                <a href="{{ $bs['url'] }}" class="vbs-link">Lihat Produk →</a>
+                                <a href="https://wa.me/6281261457547?text={{ rawurlencode('Halo CRO PT Visi Yosindo Medikal, saya tertarik dengan Best Seller Product: ' . $bs['name']) }}"
+                                    target="_blank" rel="noopener noreferrer" class="vbs-wa">
+                                    Tanya WA CRO
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+    @endif
+
     <section id="about" class="va-section">
         <div class="va-container">
             <div class="va-grid">

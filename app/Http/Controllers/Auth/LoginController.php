@@ -22,7 +22,7 @@ class LoginController extends Controller
     {
         if (Auth::check()) {
             if (Auth::user()->isStudent()) {
-                return redirect()->route('student.dashboard');
+                return redirect()->to($this->memberHomeUrl(Auth::user()));
             }
             return redirect()->route('dashboard');
         }
@@ -142,7 +142,7 @@ class LoginController extends Controller
         ]);
 
         if ($user->isStudent()) {
-            $redirectUrl = route('student.dashboard');
+            $redirectUrl = $this->memberHomeUrl($user);
         } elseif ($user->isAcademyAdmin() && !$user->isAdmin()) {
             $redirectUrl = route('dashboard.trainings.classes');
         } else {
@@ -182,5 +182,24 @@ class LoginController extends Controller
             'type' => 'success',
             'message' => 'You have been logged out successfully.',
         ]);
+    }
+
+    private function memberHomeUrl(User $user): string
+    {
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('business_partner_applications')) {
+                $hasActivePartner = \App\Models\BusinessPartnerApplication::where(function ($q) use ($user) {
+                    $q->where('user_id', $user->id)->orWhere('email', strtolower($user->email));
+                })->where('status', \App\Models\BusinessPartnerApplication::STATUS_APPROVED)->exists();
+
+                if ($hasActivePartner) {
+                    return route('partner.portal');
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fall through to standard member dashboard
+        }
+
+        return route('student.dashboard');
     }
 }
