@@ -512,7 +512,77 @@
                     </div>
                     @endif
 
-                    @if($page->slug !== 'webinar-edukasi')
+                    @if($page->slug === 'lab-xray')
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Keunggulan Lab X-Ray (satu poin per baris)</label>
+                        <textarea
+                            name="advantages_text"
+                            rows="4"
+                            placeholder="Akurasi citra diagnostik yang konsisten.&#10;Penerapan standar proteksi radiasi dan prosedur operasional yang terukur."
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"
+                        >{{ old('advantages_text', implode("\n", $page->additional_data['advantages'] ?? [])) }}</textarea>
+                    </div>
+
+                    <!-- Alat Lab X-Ray Photos Upload -->
+                    <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-800/50"
+                         x-data='galleryManager(@json($page->additional_data["equipment_images"] ?? []))'>
+                        <h3 class="font-medium text-slate-900 dark:text-white mb-2">Upload Foto Alat Lab X-Ray</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-3">Upload foto-foto peralatan di Lab X-Ray beserta nama/caption alat (max 5MB per file)</p>
+
+                        <template x-if="existingImages.length > 0">
+                            <div class="mb-4">
+                                <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Foto alat saat ini:</p>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                    <template x-for="(img, index) in existingImages" :key="index">
+                                        <div class="relative group bg-white dark:bg-slate-700 rounded-lg p-2 border border-slate-200 dark:border-slate-600">
+                                            <img :src="img.image" :alt="img.caption" class="w-full h-32 object-cover rounded-lg mb-2">
+                                            <p class="text-xs text-slate-600 dark:text-slate-400 truncate" x-text="img.caption"></p>
+                                            <button type="button" @click="deleteExisting(index)"
+                                                class="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        <template x-for="(delIdx, di) in deletedIndices" :key="'eq-del-' + di">
+                            <input type="hidden" name="delete_equipment_images[]" :value="delIdx">
+                        </template>
+
+                        <div class="space-y-3">
+                            <template x-for="(upload, index) in newUploads" :key="index">
+                                <div class="flex gap-3 items-start p-3 bg-white dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600">
+                                    <div class="flex-1">
+                                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Foto Alat</label>
+                                        <input type="file" :name="'equipment_images_files[' + index + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                            @change="previewGallery($event, index)"
+                                            class="w-full px-2 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded dark:bg-slate-800 dark:text-white file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:bg-blue-50 file:text-blue-700">
+                                        <div x-show="upload.preview" class="mt-2">
+                                            <img :src="upload.preview" alt="Preview" class="w-20 h-20 object-cover rounded">
+                                        </div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nama / Caption Alat</label>
+                                        <input type="text" :name="'equipment_captions[' + index + ']'" x-model="upload.caption"
+                                            placeholder="Contoh: Pesawat Sinar-X Stationary"
+                                            class="w-full px-2 py-1.5 text-sm border border-slate-300 dark:border-slate-600 rounded dark:bg-slate-800 dark:text-white">
+                                    </div>
+                                    <button type="button" @click="removeUpload(index)" class="text-xs font-medium text-red-600 hover:underline py-2">Hapus</button>
+                                </div>
+                            </template>
+                            <button type="button" @click="addUpload()"
+                                class="w-full py-2 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600">
+                                + Tambah Slot Foto Alat Lab X-Ray
+                            </button>
+                        </div>
+                    </div>
+                    @endif
+
+                    @if(!in_array($page->slug, ['webinar-edukasi', 'lab-xray'], true))
                     <!-- Pricing Section -->
                     <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-lg">
                         <h3 class="font-medium text-slate-900 dark:text-white mb-4">Biaya Pelatihan</h3>

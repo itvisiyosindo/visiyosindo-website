@@ -28,7 +28,7 @@ class NewsPostController extends Controller
 
         // Filter by category
         if ($request->filled('category')) {
-            $query->whereRaw('LOWER(category) = ?', [strtolower($request->category)]);
+            $query->filterCategory($request->category);
         }
 
         // Search
@@ -67,6 +67,8 @@ class NewsPostController extends Controller
             'excerpt' => 'nullable|string',
             'content' => 'required|string',
             'category' => 'nullable|string|max:100',
+            'event_formats' => 'nullable|array',
+            'event_formats.*' => 'string|in:' . implode(',', NewsPost::EVENT_FORMATS),
             'tags' => 'nullable|string',
             'status' => 'required|in:draft,published,scheduled',
             'published_at' => 'nullable|date',
@@ -92,18 +94,15 @@ class NewsPostController extends Controller
             $validated['og_image'] = $request->file('og_image')->store('news/og-images', 'public');
         }
 
-        // Process tags
-        if ($request->filled('tags')) {
-            $validated['tags'] = array_map('trim', explode(',', $request->tags));
-        }
+        // Process tags & event checklist
+        $this->applyEventFormatsAndTags($request, $validated);
 
         // Process meta keywords
         if ($request->filled('meta_keywords')) {
             $validated['meta_keywords'] = array_map('trim', explode(',', $request->meta_keywords));
         }
 
-        // Normalize category; auto-assign "Visi Academy" if left blank on a Visi Academy article
-        $validated['category'] = isset($validated['category']) ? trim($validated['category']) : null;
+        // Auto-assign "Visi Academy" if category & event formats are both blank on a Visi Academy article
         if (blank($validated['category'])) {
             $combined = strtolower(($validated['title'] ?? '') . ' ' . ($validated['excerpt'] ?? '') . ' ' . ($validated['content'] ?? ''));
             if (str_contains($combined, 'visi academy')) {
@@ -168,6 +167,8 @@ class NewsPostController extends Controller
             'excerpt' => 'nullable|string',
             'content' => 'required|string',
             'category' => 'nullable|string|max:100',
+            'event_formats' => 'nullable|array',
+            'event_formats.*' => 'string|in:' . implode(',', NewsPost::EVENT_FORMATS),
             'tags' => 'nullable|string',
             'status' => 'required|in:draft,published,scheduled',
             'published_at' => 'nullable|date',
@@ -201,12 +202,8 @@ class NewsPostController extends Controller
             $validated['og_image'] = $request->file('og_image')->store('news/og-images', 'public');
         }
 
-        // Process tags
-        if ($request->filled('tags')) {
-            $validated['tags'] = array_map('trim', explode(',', $request->tags));
-        } else {
-            $validated['tags'] = null;
-        }
+        // Process tags & event checklist
+        $this->applyEventFormatsAndTags($request, $validated);
 
         // Process meta keywords
         if ($request->filled('meta_keywords')) {
@@ -215,8 +212,7 @@ class NewsPostController extends Controller
             $validated['meta_keywords'] = null;
         }
 
-        // Normalize category; auto-assign "Visi Academy" if left blank on a Visi Academy article
-        $validated['category'] = isset($validated['category']) ? trim($validated['category']) : null;
+        // Auto-assign "Visi Academy" if category & event formats are both blank on a Visi Academy article
         if (blank($validated['category'])) {
             $combined = strtolower(($validated['title'] ?? '') . ' ' . ($validated['excerpt'] ?? '') . ' ' . ($validated['content'] ?? ''));
             if (str_contains($combined, 'visi academy')) {
@@ -299,5 +295,35 @@ class NewsPostController extends Controller
         }
 
         return response()->json(['error' => 'No file uploaded'], 400);
+    }
+
+    /**
+     * Merge checked event formats with manual tags and normalize category.
+     */
+    private function applyEventFormatsAndTags(Request $request, array &$validated): void
+    {
+        unset($validated['event_formats']);
+
+        $checkedFormats = array_values(array_unique(array_intersect(
+            (array) $request->input('event_formats', []),
+            NewsPost::EVENT_FORMATS
+        )));
+
+        $formatLowers = array_map('strtolower', NewsPost::EVENT_FORMATS);
+        $manualTags = [];
+        if ($request->filled('tags')) {
+            $manualTags = array_values(array_filter(
+                array_map('trim', explode(',', (string) $request->tags)),
+                fn (string $tag) => $tag !== '' && !in_array(strtolower($tag), $formatLowers, true)
+            ));
+        }
+
+        $validated['category'] = isset($validated['category']) ? trim((string) $validated['category']) : null;
+        if (blank($validated['category']) && !empty($checkedFormats)) {
+            $validated['category'] = $checkedFormats[0];
+        }
+
+        $mergedTags = array_values(array_unique(array_merge($checkedFormats, $manualTags)));
+        $validated['tags'] = !empty($mergedTags) ? $mergedTags : null;
     }
 }

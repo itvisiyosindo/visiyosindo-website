@@ -861,6 +861,7 @@ Route::get('/visilab/membership', [VisilabController::class, 'membership'])->nam
 Route::get('/visilab/ppr', [VisilabController::class, 'ppr'])->name('visilab.ppr');
 Route::get('/visilab/penyegaran-ppr', [VisilabController::class, 'penyegaranPpr'])->name('visilab.penyegaran-ppr');
 Route::get('/visilab/webinar-edukasi', [VisilabController::class, 'webinarEdukasi'])->name('visilab.webinar-edukasi');
+Route::get('/visilab/lab-xray', [VisilabController::class, 'labXray'])->name('visilab.lab-xray');
 
 Route::get('/sgm', [\App\Http\Controllers\Dashboard\SgmPageController::class, 'show'])->name('sgm');
 Route::get('/after-sales', [\App\Http\Controllers\Frontend\AfterSalesController::class, 'index'])->name('after-sales');

@@ -66,6 +66,7 @@ class VisilabPage extends Model
             'ppr' => 'PPR TK. 2 Medik (Visi Academy)',
             'penyegaran-ppr' => 'Penyegaran TK. 2 Medik (Visi Academy)',
             'webinar-edukasi' => 'Webinar Edukasi (Visi Academy)',
+            'lab-xray' => 'Lab X-Ray (Visi Academy)',
         ];
     }
 
@@ -74,7 +75,7 @@ class VisilabPage extends Model
      */
     public static function isAcademyPage(string $slug): bool
     {
-        return in_array($slug, ['ppr', 'penyegaran-ppr', 'webinar-edukasi', 'membership-visilab'], true);
+        return in_array($slug, ['ppr', 'penyegaran-ppr', 'webinar-edukasi', 'membership-visilab', 'lab-xray'], true);
     }
 
     /**
@@ -83,7 +84,7 @@ class VisilabPage extends Model
     public static function introImageLimit(string $slug): int
     {
         return match ($slug) {
-            'ppr', 'penyegaran-ppr', 'webinar-edukasi', 'membership-visilab' => 0,
+            'ppr', 'penyegaran-ppr', 'webinar-edukasi', 'membership-visilab', 'lab-xray' => 0,
             'uji-kalibrasi', 'evaluasi-tld' => 2,
             'uji-kesesuaian' => 4,
             default => 4,
@@ -299,6 +300,33 @@ class VisilabPage extends Model
                         'Diskon Training Center 20%',
                         'Referral Reward Hingga 10%',
                     ],
+                ],
+                'is_active' => true,
+            ]
+        );
+        static::firstOrCreate(
+            ['slug' => 'lab-xray'],
+            [
+                'name' => 'Lab X-Ray',
+                'hero_title' => 'Lab X-Ray',
+                'hero_description' => 'Lab X-Ray sebagai ruang pemeriksaan pencitraan medis/diagnostik berbasis sinar-X yang mengutamakan akurasi hasil, kenyamanan pasien/pengguna, serta kepatuhan terhadap standar keselamatan radiasi dan regulasi berlaku.',
+                'intro_title' => 'Keunggulan Lab X-Ray',
+                'intro_description' => 'Lab X-Ray sebagai ruang pemeriksaan pencitraan medis/diagnostik berbasis sinar-X yang mengutamakan akurasi hasil, kenyamanan pasien/pengguna, serta kepatuhan terhadap standar keselamatan radiasi dan regulasi berlaku.',
+                'intro_images' => [],
+                'services_title' => 'Alat Lab X-Ray',
+                'services_content' => [],
+                'process_title' => 'Dokumentasi Lab X-Ray',
+                'process_steps' => [],
+                'cta_title' => 'Ingin Mengunjungi atau Menggunakan Fasilitas Lab X-Ray?',
+                'cta_description' => 'Hubungi tim Visi Academy & VISILAB untuk informasi jadwal pelatihan, praktik, dan layanan Lab X-Ray.',
+                'additional_data' => [
+                    'advantages' => [
+                        'Akurasi citra diagnostik yang konsisten.',
+                        'Penerapan standar proteksi radiasi dan prosedur operasional yang terukur.',
+                        'Dukungan teknis, kalibrasi, serta ketersediaan suku cadang/layanan purnajual.',
+                    ],
+                    'equipment_images' => [],
+                    'gallery_images' => [],
                 ],
                 'is_active' => true,
             ]

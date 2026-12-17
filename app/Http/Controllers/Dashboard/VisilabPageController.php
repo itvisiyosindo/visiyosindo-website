@@ -82,12 +82,16 @@ class VisilabPageController extends Controller
             'cta_description' => 'required|string',
             'additional_data' => 'nullable|json',
             'is_active' => 'boolean',
-            // Visi Academy file uploads (PPR, Penyegaran PPR, Webinar Edukasi)
+            // Visi Academy file uploads (PPR, Penyegaran PPR, Webinar Edukasi, Lab X-Ray)
             'flyer_image_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'flyer_image_pku_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_images_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'gallery_captions' => 'nullable|array',
             'delete_gallery_images' => 'nullable|array',
+            'equipment_images_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'equipment_captions' => 'nullable|array',
+            'delete_equipment_images' => 'nullable|array',
+            'advantages_text' => 'nullable|string|max:5000',
         ];
 
         $introImageLimit = VisilabPage::introImageLimit($slug);
@@ -160,6 +164,45 @@ class VisilabPageController extends Controller
 
             if ($request->filled('registration_url')) {
                 $additionalData['registration_url'] = trim((string) $request->input('registration_url'));
+            }
+
+            if ($slug === 'lab-xray' && $request->has('advantages_text')) {
+                $additionalData['advantages'] = array_values(array_filter(
+                    array_map('trim', preg_split('/\r\n|\r|\n/', (string) $request->input('advantages_text')) ?: []),
+                    fn ($line) => $line !== ''
+                ));
+            }
+
+            // Handle Lab X-Ray Equipment Images Upload & Deletions
+            if ($request->hasFile('equipment_images_files')) {
+                $equipmentImages = $additionalData['equipment_images'] ?? [];
+                $captions = $request->input('equipment_captions', []);
+
+                foreach ($request->file('equipment_images_files') as $index => $file) {
+                    if ($file) {
+                        $path = $file->store("visilab/{$slug}/equipment", 'public');
+                        $equipmentImages[] = [
+                            'image' => Storage::url($path),
+                            'caption' => trim((string) ($captions[$index] ?? '')) ?: 'Alat Lab X-Ray',
+                        ];
+                    }
+                }
+
+                $additionalData['equipment_images'] = $equipmentImages;
+            }
+
+            if ($request->has('delete_equipment_images')) {
+                $equipmentImages = $additionalData['equipment_images'] ?? [];
+                foreach ($request->input('delete_equipment_images', []) as $deleteIndex) {
+                    if (isset($equipmentImages[$deleteIndex])) {
+                        $imageUrl = $equipmentImages[$deleteIndex]['image'] ?? '';
+                        if (str_starts_with($imageUrl, '/storage/')) {
+                            Storage::disk('public')->delete(str_replace('/storage/', '', $imageUrl));
+                        }
+                        unset($equipmentImages[$deleteIndex]);
+                    }
+                }
+                $additionalData['equipment_images'] = array_values($equipmentImages);
             }
 
             // Handle Flyer Pekanbaru Upload

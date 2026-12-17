@@ -214,6 +214,20 @@
             max-width: 100%;
             object-fit: contain;
         }
+        .vni-ev-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.6rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        html.dark .vni-ev-badge {
+            background: rgba(14, 165, 233, 0.18);
+            color: #7dd3fc;
+        }
     </style>
 
     {{-- Hero Section --}}
@@ -416,13 +430,18 @@
                                 </div>
                                 
                                 <div class="p-6">
-                                    <div class="flex items-center gap-3 mb-3 text-xs text-slate-500 dark:text-slate-400">
+                                    <div class="flex flex-wrap items-center gap-2 mb-3 text-xs text-slate-500 dark:text-slate-400">
                                         @if($featured->category)
                                             @php $isFeatBrand = strtolower((string) $featured->category) === 'visi academy'; @endphp
                                             <span class="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg font-medium {{ $isFeatBrand ? 'notranslate' : '' }}" @if($isFeatBrand) translate="no" @endif>
                                                 {{ $featured->category }}
                                             </span>
                                         @endif
+                                        @foreach($featured->event_formats as $evFmt)
+                                            @if(strtolower($evFmt) !== strtolower((string) $featured->category))
+                                                <span class="vni-ev-badge">{{ $evFmt }}</span>
+                                            @endif
+                                        @endforeach
                                         <span>{{ $featured->formatted_published_date }}</span>
                                     </div>
                                     
@@ -528,13 +547,18 @@
                                         </div>
                                         
                                         <div class="flex-1 p-6">
-                                            <div class="flex items-center gap-3 mb-3 text-xs">
+                                            <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
                                                 @if($post->category)
                                                     @php $isPostBrand = strtolower((string) $post->category) === 'visi academy'; @endphp
                                                     <span class="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg font-medium {{ $isPostBrand ? 'notranslate' : '' }}" @if($isPostBrand) translate="no" @endif>
                                                         {{ $post->category }}
                                                     </span>
                                                 @endif
+                                                @foreach($post->event_formats as $evFmt)
+                                                    @if(strtolower($evFmt) !== strtolower((string) $post->category))
+                                                        <span class="vni-ev-badge">{{ $evFmt }}</span>
+                                                    @endif
+                                                @endforeach
                                                 <span class="text-slate-500 dark:text-slate-400">{{ $post->formatted_published_date }}</span>
                                             </div>
                                             

@@ -17,7 +17,19 @@ class NewsPost extends Model
 
     public const EVENT_CATEGORY = 'Dokumentasi Event';
 
-    public const DEFAULT_CATEGORIES = ['Visi Academy', self::EVENT_CATEGORY];
+    public const EVENT_FORMATS = [
+        'International Event',
+        'National Event',
+        'Pelatihan',
+    ];
+
+    public const DEFAULT_CATEGORIES = [
+        'International Event',
+        'National Event',
+        'Pelatihan',
+        'Visi Academy',
+        self::EVENT_CATEGORY,
+    ];
 
     private static bool $visiAcademySynced = false;
 
@@ -281,6 +293,60 @@ class NewsPost extends Model
     }
 
     /**
+     * Scope: By category (also matches checked event formats stored in tags)
+     */
+    public function scopeFilterCategory($query, string $category)
+    {
+        $lower = strtolower(trim($category));
+        $canonicalFormat = collect(self::EVENT_FORMATS)
+            ->first(fn (string $fmt) => strtolower($fmt) === $lower);
+
+        return $query->where(function ($q) use ($lower, $canonicalFormat) {
+            $q->whereRaw('LOWER(category) = ?', [$lower]);
+            if ($canonicalFormat !== null) {
+                // shortcut: stored in tags JSON to avoid a DB migration on cPanel; add a pivot table if event metadata grows
+                $q->orWhereRaw('LOWER(CAST(tags AS CHAR)) LIKE ?', ['%"' . strtolower($canonicalFormat) . '"%']);
+            }
+        });
+    }
+
+    /**
+     * Checked event formats for this post (from tags and/or category).
+     */
+    public function getEventFormatsAttribute(): array
+    {
+        $pool = [];
+        if (is_array($this->tags)) {
+            $pool = array_merge($pool, $this->tags);
+        }
+        if (!empty($this->category)) {
+            $pool[] = $this->category;
+        }
+        $lowerPool = array_map(fn ($v) => strtolower(trim((string) $v)), $pool);
+
+        return array_values(array_filter(
+            self::EVENT_FORMATS,
+            fn (string $fmt) => in_array(strtolower($fmt), $lowerPool, true)
+        ));
+    }
+
+    /**
+     * Manual tags excluding event format checklist items.
+     */
+    public function getCustomTagsAttribute(): array
+    {
+        if (!is_array($this->tags)) {
+            return [];
+        }
+        $formatLowers = array_map('strtolower', self::EVENT_FORMATS);
+
+        return array_values(array_filter(
+            $this->tags,
+            fn ($tag) => trim((string) $tag) !== '' && !in_array(strtolower(trim((string) $tag)), $formatLowers, true)
+        ));
+    }
+
+    /**
      * Check whether a category value refers to the Event / Dokumentasi Event category.
      */
     public static function isEventCategory(?string $category): bool
@@ -289,7 +355,7 @@ class NewsPost extends Model
     }
 
     /**
-     * Distinct categories including built-in defaults, with "Dokumentasi Event" always last (rightmost).
+     * Distinct categories including built-in defaults, with Event Formats first and "Dokumentasi Event" last.
      */
     public static function availableCategories(bool $publishedOnly = false)
     {
@@ -306,11 +372,16 @@ class NewsPost extends Model
         }
 
         $eventKey = strtolower(self::EVENT_CATEGORY);
+        $formatKeys = array_map('strtolower', self::EVENT_FORMATS);
+
         $others = $categories
-            ->reject(fn ($cat) => strtolower((string) $cat) === $eventKey)
+            ->reject(fn ($cat) => strtolower((string) $cat) === $eventKey || in_array(strtolower((string) $cat), $formatKeys, true))
             ->sort(SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
 
-        return $others->push(self::EVENT_CATEGORY)->values();
+        return collect(self::EVENT_FORMATS)
+            ->merge($others)
+            ->push(self::EVENT_CATEGORY)
+            ->values();
     }
 }

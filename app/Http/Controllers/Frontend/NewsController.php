@@ -21,9 +21,9 @@ class NewsController extends Controller
             ->published()
             ->latest('published_at');
 
-        // Filter by category (case-insensitive so Event/event both match)
+        // Filter by category (case-insensitive + matches checked event formats)
         if ($request->filled('category')) {
-            $query->whereRaw('LOWER(category) = ?', [strtolower($request->category)]);
+            $query->filterCategory($request->category);
         }
 
         // Search
@@ -40,7 +40,7 @@ class NewsController extends Controller
             ->latest('published_at');
 
         if ($request->filled('category')) {
-            $featuredQuery->whereRaw('LOWER(category) = ?', [strtolower($request->category)]);
+            $featuredQuery->filterCategory($request->category);
         }
 
         $featuredPosts = $featuredQuery->limit(3)->get();

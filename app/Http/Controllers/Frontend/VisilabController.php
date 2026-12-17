@@ -136,6 +136,30 @@ class VisilabController extends Controller
     }
 
     /**
+     * Display Lab X-Ray page (Visi Academy)
+     */
+    public function labXray(): View
+    {
+        VisilabPage::ensureVisiAcademyPagesExist();
+        $page = VisilabPage::getBySlug('lab-xray');
+
+        if (!$page || !$page->is_active) {
+            abort(404);
+        }
+
+        $data = $page->additional_data ?? [];
+        $advantages = $data['advantages'] ?? [
+            'Akurasi citra diagnostik yang konsisten.',
+            'Penerapan standar proteksi radiasi dan prosedur operasional yang terukur.',
+            'Dukungan teknis, kalibrasi, serta ketersediaan suku cadang/layanan purnajual.',
+        ];
+        $equipmentImages = array_values($data['equipment_images'] ?? []);
+        $documentationImages = array_values($data['gallery_images'] ?? []);
+
+        return view('pages.visilab.lab-xray', compact('page', 'advantages', 'equipmentImages', 'documentationImages'));
+    }
+
+    /**
      * Display Membership Visilab page
      */
     public function membership(): View

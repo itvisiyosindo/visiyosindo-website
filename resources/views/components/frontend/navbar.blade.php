@@ -488,6 +488,11 @@
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                                     {{ __('Webinar Edukasi') }}
                                 </a>
+                                <a href="{{ route('visilab.lab-xray') }}"
+                                    class="flex items-center gap-2.5 pl-9 pr-4 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-cyan-500 shrink-0"></span>
+                                    {{ __('Lab X-Ray') }}
+                                </a>
                                 <a href="{{ route('visilab.membership') }}"
                                     class="flex items-center gap-2.5 pl-9 pr-4 py-2.5 text-xs font-semibold text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-slate-700 transition-colors">
                                     <span class="w-1.5 h-1.5 rounded-full bg-pink-500 shrink-0"></span>
@@ -777,6 +782,9 @@
                                 <a href="{{ route('visilab.webinar-edukasi') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs"
                                     :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Webinar Edukasi') }}</a>
+                                <a href="{{ route('visilab.lab-xray') }}" @click="mobileOpen = false"
+                                    class="block px-4 py-1.5 text-xs"
+                                    :class="isSolid ? 'text-slate-600 dark:text-slate-400' : 'text-white/80'">{{ __('Lab X-Ray') }}</a>
                                 <a href="{{ route('visilab.membership') }}" @click="mobileOpen = false"
                                     class="block px-4 py-1.5 text-xs font-semibold"
                                     :class="isSolid ? 'text-purple-600 dark:text-purple-400' : 'text-purple-300'">{{ __('Membership Visilab') }}</a>
