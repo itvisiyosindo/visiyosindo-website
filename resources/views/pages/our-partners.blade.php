@@ -2,6 +2,19 @@
     :title="__('Mitra Kami') . ' - ' . config('app.name')"
     :description="__('Mitra dan klien terpercaya dari PT Visi Yosindo Medikal. Kami dengan bangga berkolaborasi dengan organisasi kesehatan dan institusi medis terkemuka.')"
 >
+    {{-- Scoped logo card contrast fix for Dark Mode (no Tailwind rebuild needed on cPanel) --}}
+    <style>
+        html.dark .vop-logo-card {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-color: rgba(255, 255, 255, 0.22) !important;
+            box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.65) !important;
+        }
+        html.dark .vop-logo-card:hover {
+            background: #ffffff !important;
+            box-shadow: 0 16px 34px -12px rgba(59, 130, 246, 0.35) !important;
+        }
+    </style>
+
     {{-- Hero Section --}}
     <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
         {{-- Gradient Background --}}
@@ -96,7 +109,7 @@
                                                     class="block"
                                                     title="{{ $partner->name }}">
                                                     @if($logoExists)
-                                                        <div class="w-56 h-24 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center p-6 hover:shadow-xl transition-all duration-300 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-110 hover:-translate-y-2">
+                                                        <div class="vop-logo-card w-56 h-24 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center p-6 hover:shadow-xl transition-all duration-300 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-110 hover:-translate-y-2">
                                                             <img src="{{ $partner->logo_url }}" 
                                                                 alt="{{ $partner->name }}" 
                                                                 loading="lazy"
@@ -113,7 +126,7 @@
                                             @else
                                                 <div class="block" title="{{ $partner->name }}">
                                                     @if($logoExists)
-                                                        <div class="w-56 h-24 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center p-6 hover:shadow-xl transition-all duration-300 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-110 hover:-translate-y-2">
+                                                        <div class="vop-logo-card w-56 h-24 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center p-6 hover:shadow-xl transition-all duration-300 border border-slate-200 dark:border-slate-700 shadow-sm hover:scale-110 hover:-translate-y-2">
                                                             <img src="{{ $partner->logo_url }}" 
                                                                 alt="{{ $partner->name }}" 
                                                                 loading="lazy"
@@ -178,7 +191,7 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     title="{{ $client->name }}"
-                                    class="group/logo block w-full max-w-[220px] h-24 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
+                                    class="{{ $logoExists ? 'vop-logo-card ' : '' }}group/logo block w-full max-w-[220px] h-24 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5">
                                     @if($logoExists)
                                         <div class="w-full h-full flex items-center justify-center overflow-hidden">
                                             <img src="{{ $client->logo_url }}"
@@ -196,14 +209,14 @@
                                 </a>
                             @else
                                 <div title="{{ $client->name }}"
-                                    class="w-full max-w-[220px] h-24 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 overflow-hidden shadow-sm">
+                                    class="{{ $logoExists ? 'vop-logo-card ' : '' }}w-full max-w-[220px] h-24 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 overflow-hidden shadow-sm">
                                     @if($logoExists)
                                         <div class="w-full h-full flex items-center justify-center overflow-hidden">
                                             <img src="{{ $client->logo_url }}"
                                                 alt="{{ $client->name }}"
                                                 loading="lazy"
                                                 decoding="async"
-                                                class="w-full h-full object-contain object-center opacity-85">
+                                                class="w-full h-full object-contain object-center">
                                         </div>
                                     @else
                                         <div class="w-full h-full flex flex-col items-center justify-center text-center overflow-hidden">
@@ -251,7 +264,7 @@
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         title="{{ $client->name }}"
-                                                        class="group/logo block shrink-0 w-52 h-24 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5"
+                                                        class="{{ $logoExists ? 'vop-logo-card ' : '' }}group/logo block shrink-0 w-52 h-24 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5"
                                                         {!! $dup > 0 ? 'aria-hidden="true" tabindex="-1"' : '' !!}>
                                                         @if($logoExists)
                                                             <div class="w-full h-full flex items-center justify-center overflow-hidden">
@@ -270,7 +283,7 @@
                                                     </a>
                                                 @else
                                                     <div title="{{ $client->name }}"
-                                                        class="shrink-0 w-52 h-24 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 overflow-hidden shadow-sm"
+                                                        class="{{ $logoExists ? 'vop-logo-card ' : '' }}shrink-0 w-52 h-24 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-3 overflow-hidden shadow-sm"
                                                         {!! $dup > 0 ? 'aria-hidden="true"' : '' !!}>
                                                         @if($logoExists)
                                                             <div class="w-full h-full flex items-center justify-center overflow-hidden">
@@ -278,7 +291,7 @@
                                                                     alt="{{ $client->name }}"
                                                                     loading="lazy"
                                                                     decoding="async"
-                                                                    class="w-full h-full object-contain object-center opacity-85">
+                                                                    class="w-full h-full object-contain object-center">
                                                             </div>
                                                         @else
                                                             <div class="w-full h-full flex flex-col items-center justify-center text-center overflow-hidden">

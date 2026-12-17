@@ -261,10 +261,10 @@
             window.location.href = "{{ url('/locale') }}/" + lang;
         };
 
-        // Protect proper brand name "Visi Academy" from Google Translate / browser auto-translation
+        // Protect proper brand/company names from Google Translate / browser auto-translation
         function protectBrandTerms() {
             if (!document.body) return;
-            const brandRegex = /\bvisi\s+academy\b/gi;
+            const brandRegex = /\b(?:visi\s+academy|pt\.?\s*sumpah\s+gajah\s+mada|sumpah\s+gajah\s+mada|pt\.?\s*visi\s+yosindo\s+medikal)\b/gi;
             const skipTags = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1, NOSCRIPT: 1, SVG: 1 };
 
             document.querySelectorAll('option').forEach(function(opt) {
@@ -325,6 +325,11 @@
         }
 
         protectBrandTerms();
+        window.addEventListener('DOMContentLoaded', protectBrandTerms);
+        document.addEventListener('alpine:initialized', function() {
+            protectBrandTerms();
+            setTimeout(protectBrandTerms, 150);
+        });
 
         (function() {
             const currentLocale = @js(app()->getLocale());
