@@ -82,7 +82,6 @@
                             <span class="text-xs font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">Cabang Pelaksanaan</span>
                             <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">PPR TK. 2 Medik — Jakarta</h3>
                         </div>
-                        <span class="va-coming-badge">COMING SOON</span>
                     </div>
                     <div class="relative bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/30 dark:to-violet-900/30 rounded-2xl p-3">
                         <div class="va-flyer-frame rounded-xl overflow-hidden bg-white dark:bg-slate-800 shadow-inner">
@@ -97,7 +96,7 @@
                         </div>
                     </div>
                     <p class="text-sm text-slate-600 dark:text-slate-400 mt-4">
-                        Jadwal pelaksanaan dan pendaftaran PPR TK. 2 Medik cabang Jakarta segera dibuka.
+                        Informasi jadwal pelaksanaan dan pendaftaran PPR TK. 2 Medik cabang Jakarta.
                     </p>
                 </div>
 
@@ -108,7 +107,9 @@
                             <span class="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">Cabang Pelaksanaan</span>
                             <h3 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">PPR TK. 2 Medik — Pekanbaru</h3>
                         </div>
-                        <span class="va-coming-badge">COMING SOON</span>
+                        @if(empty($flyerPekanbaru))
+                            <span class="va-coming-badge">COMING SOON</span>
+                        @endif
                     </div>
                     <div class="relative bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 rounded-2xl p-3">
                         <div class="va-flyer-frame rounded-xl overflow-hidden bg-white dark:bg-slate-800 shadow-inner">
@@ -208,9 +209,18 @@
                 </p>
             </div>
 
-            <!-- Details Grid (4 cards: Biaya Coming Soon, Fasilitas, Persyaratan, Peserta) -->
-            <div class="va-details-grid" x-data="{ activeTab: null }" data-gsap-stagger="scale">
-                <!-- Biaya (Coming Soon) -->
+            @php
+                $pricing = $page->additional_data['pricing'] ?? [];
+                $priceRegular = (int) ($pricing['regular'] ?? 0);
+                $priceEarlyBird = (int) ($pricing['early_bird'] ?? 0);
+                $priceGroupRate = (int) ($pricing['group_rate'] ?? 0);
+                $priceGroupMin = (int) ($pricing['group_min'] ?? 3);
+                $hasPricing = $priceRegular > 0 || $priceEarlyBird > 0 || $priceGroupRate > 0;
+            @endphp
+            <!-- Details Grid (Biaya hanya tampil jika diinput admin, + Fasilitas, Persyaratan, Peserta) -->
+            <div class="va-details-grid {{ $hasPricing ? '' : 'is-three' }}" x-data="{ activeTab: null }" data-gsap-stagger="scale">
+                @if($hasPricing)
+                <!-- Biaya (dari input admin) -->
                 <div 
                     class="group bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-700 transform hover:-translate-y-2"
                     @mouseenter="activeTab = 'biaya'"
@@ -223,16 +233,28 @@
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-4">{{ __('Biaya') }}</h3>
-                    <div class="rounded-2xl bg-purple-50 dark:bg-purple-900/20 border border-purple-100 dark:border-purple-800/50 p-5 text-center mb-4">
-                        <span class="va-coming-badge mb-2">COMING SOON</span>
-                        <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
-                            Rincian biaya pelatihan PPR TK. 2 Medik untuk cabang Jakarta &amp; Pekanbaru akan segera diumumkan.
-                        </p>
+                    <div class="space-y-3">
+                        @if($priceRegular > 0)
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800">
+                                <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Regular</span>
+                                <span class="font-bold text-slate-900 dark:text-white">Rp {{ number_format($priceRegular, 0, ',', '.') }}</span>
+                            </div>
+                        @endif
+                        @if($priceEarlyBird > 0)
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20">
+                                <span class="text-sm font-medium text-emerald-700 dark:text-emerald-300">Early Bird</span>
+                                <span class="font-bold text-emerald-700 dark:text-emerald-300">Rp {{ number_format($priceEarlyBird, 0, ',', '.') }}</span>
+                            </div>
+                        @endif
+                        @if($priceGroupRate > 0)
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-purple-50 dark:bg-purple-900/20">
+                                <span class="text-sm font-medium text-purple-700 dark:text-purple-300">Group (min. {{ $priceGroupMin }} org)</span>
+                                <span class="font-bold text-purple-700 dark:text-purple-300">Rp {{ number_format($priceGroupRate, 0, ',', '.') }}</span>
+                            </div>
+                        @endif
                     </div>
-                    <p class="text-sm text-slate-500 dark:text-slate-400">
-                        Hubungi admin Visi Academy untuk informasi jadwal dan estimasi biaya.
-                    </p>
                 </div>
+                @endif
 
                 <!-- Fasilitas -->
                 <div 
@@ -787,6 +809,11 @@
         @media (min-width: 768px) {
             .va-details-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            .va-details-grid.is-three {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }
         }
 

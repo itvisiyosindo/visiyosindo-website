@@ -257,13 +257,9 @@
                     <div>
                         <span class="bp-cat-badge" style="background: #ecfeff; color: #0891b2;">Kategori 02 &bull; Kolaborasi Proyek</span>
                         <h3 style="margin: 0 0 0.6rem; font-size: 1.5rem; font-weight: 800;" class="text-slate-900 dark:text-white">Sales Partner</h3>
-                        <p class="bp-desc">Mitra yang berpartisipasi aktif dalam pengembangan pasar, identifikasi kebutuhan instansi, dan kolaborasi proyek penjualan bersama tim VYM.</p>
-                        <ul class="bp-cat-list">
-                            <li><span class="chk">✓</span> <span><strong>Information Lead (0,5%):</strong> menyampaikan kebutuhan produk instansi &amp; menghubungkan ke PIC sah.</span></li>
-                            <li><span class="chk">✓</span> <span><strong>Active Sales Collaboration (Maks. 15%):</strong> terlibat aktif presentasi, demo, follow-up &amp; negosiasi.</span></li>
-                            <li><span class="chk">✓</span> <span><strong>Timely Payment Bonus (+0,5% dari komisi dasar):</strong> bila pembayaran pelanggan sesuai termin.</span></li>
-                            <li><span class="chk">✓</span> <span>Wajib Project Registration di sistem &amp; mengikuti pembekalan Product Knowledge.</span></li>
-                        </ul>
+                        <p class="bp-desc" style="margin-top: 0.75rem;">
+                            Sales Partner, mitra kami dalam kegiatan pemasaran, pengembangan pelanggan, identifikasi kebutuhan, serta pengembangan proyek penjualan berdasarkan ruang lingkup kerja sama yang disetujui PT Visi Yosindo Medikal.
+                        </p>
                     </div>
                     <a href="{{ route('business-partner.register', ['category' => 'sales_partner']) }}" class="bp-btn-primary" style="justify-content: center; background: linear-gradient(135deg, #0891b2, #2563eb);">
                         Daftar Sebagai Sales Partner →
@@ -332,29 +328,11 @@
                     <p>Login untuk unduh Digital Card, Katalog Harga, Product Knowledge, Training &amp; Project Tracker.</p>
                 </div>
             </div>
-        </div>
-    </section>
 
-    {{-- 5. Ringkasan 14 Poin Digital Statement --}}
-    <section class="bp-sec-muted">
-        <div class="bp-wrap">
-            <div class="bp-head">
-                <span class="bp-eyebrow">Kepatuhan &amp; Etika Bisnis</span>
-                <h2 class="bp-title">Digital <span>Statement Kemitraan</span></h2>
-                <p class="bp-desc">Pernyataan persetujuan resmi yang wajib disetujui setiap calon anggota Business Partner Membership PT Visi Yosindo Medikal.</p>
-            </div>
-
-            <div class="bp-statement">
-                <ol>
-                    @foreach($statementPoints as $point)
-                        <li>{{ $point }}</li>
-                    @endforeach
-                </ol>
-                <div style="text-align: center; margin-top: 2rem;">
-                    <a href="{{ route('business-partner.register') }}" class="bp-btn-primary">
-                        Lanjut ke Formulir Pendaftaran Online →
-                    </a>
-                </div>
+            <div style="text-align: center; margin-top: 2.5rem;">
+                <a href="{{ route('business-partner.register') }}" class="bp-btn-primary">
+                    Lanjut ke Formulir Pendaftaran Online →
+                </a>
             </div>
         </div>
     </section>
