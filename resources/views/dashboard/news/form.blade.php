@@ -611,63 +611,10 @@
                 <!-- Category & Tags -->
                 <x-dashboard.card>
                     <x-slot:header>
-                        <h3 class="text-sm font-semibold text-surface-900 dark:text-white">Kategori, Format Event & Tags</h3>
+                        <h3 class="text-sm font-semibold text-surface-900 dark:text-white">Kategori & Tags</h3>
                     </x-slot:header>
 
-                    @php
-                        $checkedEventFormats = old('event_formats', isset($post) ? $post->event_formats : []);
-                        if (!is_array($checkedEventFormats)) {
-                            $checkedEventFormats = [];
-                        }
-                        $customTagsValue = old('tags', isset($post) ? implode(', ', $post->custom_tags) : '');
-                    @endphp
-
                     <div class="space-y-4">
-                        <!-- Event Format Checklist -->
-                        <div>
-                            <style>
-                                .dn-ev-list { display: flex; flex-direction: column; gap: 0.5rem; }
-                                .dn-ev-item {
-                                    display: flex; align-items: center; gap: 0.65rem;
-                                    padding: 0.6rem 0.85rem; border-radius: 0.65rem; cursor: pointer;
-                                    background: #f8fafc; border: 1px solid #cbd5e1; color: #334155;
-                                    font-size: 0.8125rem; font-weight: 600; transition: all 0.15s ease;
-                                }
-                                .dn-ev-item:hover { border-color: #60a5fa; background: #eff6ff; color: #1d4ed8; }
-                                .dn-ev-item:has(input:checked) {
-                                    background: #eff6ff; border-color: #2563eb; color: #1d4ed8;
-                                    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
-                                }
-                                html.dark .dn-ev-item { background: #1e293b; border-color: #475569; color: #e2e8f0; }
-                                html.dark .dn-ev-item:hover { border-color: #3b82f6; background: #1e3a8a; color: #93c5fd; }
-                                html.dark .dn-ev-item:has(input:checked) {
-                                    background: rgba(37, 99, 235, 0.22); border-color: #3b82f6; color: #93c5fd;
-                                }
-                                .dn-ev-check { width: 1rem; height: 1rem; accent-color: #2563eb; cursor: pointer; flex-shrink: 0; }
-                            </style>
-                            <label class="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1.5">
-                                Checklist Format Event
-                            </label>
-                            <div class="dn-ev-list">
-                                @foreach(\App\Models\NewsPost::EVENT_FORMATS as $eventFormat)
-                                    <label class="dn-ev-item">
-                                        <input
-                                            type="checkbox"
-                                            name="event_formats[]"
-                                            value="{{ $eventFormat }}"
-                                            class="dn-ev-check"
-                                            {{ in_array($eventFormat, $checkedEventFormats, true) ? 'checked' : '' }}
-                                        >
-                                        <span>{{ $eventFormat }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                            <p class="text-xs text-surface-400 mt-1.5">Centang satu atau lebih format event agar otomatis tampil di filter halaman News & Events.</p>
-                            @error('event_formats')
-                                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-                            @enderror
-                        </div>
-
                         <!-- Category -->
                         <div x-data="{ selectedCategory: @js(old('category', $post->category ?? '')) }">
                             <style>
@@ -686,7 +633,7 @@
                                 }
                             </style>
                             <label for="category" class="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-1.5">
-                                Kategori Utama
+                                Kategori
                             </label>
                             <input 
                                 type="text" 
@@ -717,7 +664,7 @@
                                     @endforeach
                                 </div>
                             @endif
-                            <p class="text-xs text-surface-400 mt-1.5">Jika dikosongkan dan Checklist Format Event dicentang, kategori utama otomatis mengikuti pilihan pertama.</p>
+                            <p class="text-xs text-surface-400 mt-1.5">Pilih cepat kategori (seperti Visi Academy atau Dokumentasi Event) atau ketik kategori baru.</p>
                         </div>
 
                         <!-- Tags -->
@@ -729,7 +676,7 @@
                                 type="text" 
                                 id="tags" 
                                 name="tags" 
-                                value="{{ $customTagsValue }}"
+                                value="{{ old('tags', isset($post) && $post->tags ? implode(', ', $post->tags) : '') }}"
                                 class="w-full px-4 py-2.5 text-sm border border-surface-300 dark:border-surface-600 rounded-lg bg-white dark:bg-surface-700 text-surface-900 dark:text-white placeholder-surface-400 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                                 placeholder="teknologi, kesehatan, inovasi"
                             >

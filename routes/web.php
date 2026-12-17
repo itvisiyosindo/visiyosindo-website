@@ -1201,6 +1201,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/', [GalleryController::class, 'index'])->name('index')->middleware('permission:view-galleries');
         Route::get('/create', [GalleryController::class, 'create'])->name('create')->middleware('permission:create-galleries');
         Route::post('/', [GalleryController::class, 'store'])->name('store')->middleware('permission:create-galleries');
+        Route::post('/bulk-assign-category', [GalleryController::class, 'bulkAssignCategory'])->name('bulk-assign')->middleware('permission:edit-galleries');
         Route::get('/{encryptedId}/edit', [GalleryController::class, 'edit'])->name('edit')->middleware('permission:edit-galleries');
         Route::put('/{encryptedId}', [GalleryController::class, 'update'])->name('update')->middleware('permission:edit-galleries');
         Route::post('/{encryptedId}/toggle-status', [GalleryController::class, 'toggleStatus'])->name('toggle-status')->middleware('permission:edit-galleries');

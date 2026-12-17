@@ -72,6 +72,18 @@
                                     </option>
                                 @endforeach
                             </select>
+                            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-top:0.55rem;">
+                                @foreach($categories as $category)
+                                    @if(array_key_exists($category->slug, \App\Models\GalleryCategory::EVENT_SECTIONS) || in_array(strtolower($category->name), array_map('strtolower', \App\Models\GalleryCategory::EVENT_SECTIONS), true))
+                                        <button type="button"
+                                            onclick="document.getElementById('gallery_category_id').value='{{ $category->id }}';"
+                                            style="padding:0.3rem 0.75rem;border-radius:9999px;font-size:0.75rem;font-weight:600;background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;cursor:pointer;">
+                                            ✓ {{ $category->name }}
+                                        </button>
+                                    @endif
+                                @endforeach
+                            </div>
+                            <p class="mt-1 text-xs text-surface-400">Pilih cepat section Dokumentasi Event: International Event, National Event, atau Pelatihan.</p>
                             @error('gallery_category_id')
                                 <p class="mt-1.5 text-xs text-red-500 flex items-center gap-1">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -139,19 +139,12 @@
                 @endif
             </nav>
 
-            <div class="flex flex-wrap items-center gap-3 mb-6">
+            <div class="flex items-center gap-4 mb-6">
                 @if($post->category)
                     <span class="px-3 py-1.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg text-sm font-semibold {{ strtolower((string) $post->category) === 'visi academy' ? 'notranslate' : '' }}" @if(strtolower((string) $post->category) === 'visi academy') translate="no" @endif>
                         {{ $post->category }}
                     </span>
                 @endif
-                @foreach($post->event_formats as $evFmt)
-                    @if(strtolower($evFmt) !== strtolower((string) $post->category))
-                        <span style="padding:0.35rem 0.75rem;border-radius:0.5rem;font-size:0.875rem;font-weight:600;background:#e0f2fe;color:#0369a1;">
-                            {{ $evFmt }}
-                        </span>
-                    @endif
-                @endforeach
                 <span class="text-slate-600 dark:text-slate-400 text-sm">
                     {{ $post->formatted_published_date }}
                 </span>
@@ -276,10 +269,10 @@
                 {!! $post->content !!}
             </div>
 
-            @if(count($post->custom_tags) > 0)
+            @if($post->tags && count($post->tags) > 0)
                 <div class="flex flex-wrap items-center gap-2 py-6 border-t border-slate-200 dark:border-slate-700">
                     <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">{{ __('Tags') }}:</span>
-                    @foreach($post->custom_tags as $tag)
+                    @foreach($post->tags as $tag)
                         <span class="px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-full text-sm">
                             #{{ $tag }}
                         </span>

@@ -32,6 +32,84 @@
         </div>
     </x-slot:pageHeader>
 
+    <style>
+        .dg-sec-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+        .dg-sec-tab {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            padding: 0.45rem 0.95rem; border-radius: 9999px;
+            font-size: 0.8125rem; font-weight: 600; text-decoration: none;
+            background: #ffffff; color: #475569; border: 1px solid #cbd5e1;
+            transition: all 0.16s ease;
+        }
+        .dg-sec-tab:hover { background: #eff6ff; color: #1d4ed8; border-color: #60a5fa; }
+        html.dark .dg-sec-tab { background: #1e293b; color: #cbd5e1; border-color: #334155; }
+        html.dark .dg-sec-tab:hover { background: #1e3a8a; color: #93c5fd; border-color: #3b82f6; }
+        .dg-sec-tab.is-active, .dg-sec-tab.is-active:hover {
+            background: #2563eb !important; color: #ffffff !important; border-color: #2563eb !important;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+        .dg-sec-count {
+            font-size: 0.7rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.08);
+        }
+        html.dark .dg-sec-count { background: rgba(255, 255, 255, 0.12); }
+        .dg-sec-tab.is-active .dg-sec-count { background: rgba(255, 255, 255, 0.24); color: #ffffff; }
+
+        .dg-bulk-bar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
+            padding: 0.75rem 1rem; margin-bottom: 1rem; border-radius: 0.9rem;
+            background: #f8fafc; border: 1px solid #cbd5e1;
+        }
+        html.dark .dg-bulk-bar { background: #1e293b; border-color: #334155; }
+        .dg-bulk-bar.has-selection {
+            background: #eff6ff; border-color: #3b82f6;
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
+        }
+        html.dark .dg-bulk-bar.has-selection { background: rgba(37, 99, 235, 0.18); border-color: #3b82f6; }
+        .dg-bulk-btn {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            padding: 0.42rem 0.85rem; border-radius: 0.6rem;
+            font-size: 0.78rem; font-weight: 600; cursor: pointer;
+            background: #2563eb; color: #ffffff; border: none; transition: all 0.15s ease;
+        }
+        .dg-bulk-btn:hover { background: #1d4ed8; }
+        .dg-bulk-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .dg-card-check-wrap {
+            position: absolute; top: 0.55rem; left: 0.55rem; z-index: 10;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 1.7rem; height: 1.7rem; border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.92); border: 1px solid #cbd5e1;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18); cursor: pointer;
+        }
+        .dg-card-selected {
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 2px #2563eb !important;
+        }
+    </style>
+
+    <!-- 3-Section Quick Filter Bar (Dokumentasi Event) -->
+    @php
+        $baseQuery = array_filter([
+            'search' => request('search'),
+            'status' => request('status'),
+        ], fn ($v) => $v !== null && $v !== '');
+        $activeCatId = (string) request('category', '');
+    @endphp
+    <div class="dg-sec-bar">
+        <a href="{{ route('dashboard.galleries.index', $baseQuery) }}"
+            class="dg-sec-tab {{ $activeCatId === '' ? 'is-active' : '' }}">
+            <span>Semua</span>
+            <span class="dg-sec-count">{{ $totalGalleryCount ?? $galleries->total() }}</span>
+        </a>
+        @foreach(($eventSectionCategories ?? collect()) as $secCat)
+            <a href="{{ route('dashboard.galleries.index', array_merge($baseQuery, ['category' => $secCat->id])) }}"
+                class="dg-sec-tab {{ $activeCatId === (string) $secCat->id ? 'is-active' : '' }}">
+                <span>{{ $secCat->name }}</span>
+                <span class="dg-sec-count">{{ $secCat->galleries_count ?? 0 }}</span>
+            </a>
+        @endforeach
+    </div>
+
     <!-- Filters -->
     <x-dashboard.card class="mb-4">
         <form action="{{ route('dashboard.galleries.index') }}" method="GET" class="flex flex-col sm:flex-row gap-3">
@@ -83,11 +161,73 @@
         </form>
     </x-dashboard.card>
 
-    <!-- Gallery Grid -->
+    <!-- Gallery Grid with Event Checklist Mode -->
     @if($galleries->count() > 0)
+        <div
+            x-data="{
+                allIds: @js($galleries->pluck('id')->values()),
+                selectedIds: [],
+                toggleAll(checked) {
+                    this.selectedIds = checked ? [...this.allIds] : [];
+                },
+                toggleId(id) {
+                    if (this.selectedIds.includes(id)) {
+                        this.selectedIds = this.selectedIds.filter(i => i !== id);
+                    } else {
+                        this.selectedIds.push(id);
+                    }
+                },
+                assignTo(catId) {
+                    if (!this.selectedIds.length || !catId) return;
+                    this.$refs.bulkCategoryInput.value = catId;
+                    this.$refs.bulkForm.submit();
+                }
+            }"
+        >
+            @if(auth()->user()?->hasPermission('edit-galleries'))
+                <form x-ref="bulkForm" action="{{ route('dashboard.galleries.bulk-assign') }}" method="POST" class="dg-bulk-bar" :class="{ 'has-selection': selectedIds.length > 0 }">
+                    @csrf
+                    <input type="hidden" name="gallery_category_id" x-ref="bulkCategoryInput" value="">
+                    <template x-for="id in selectedIds" :key="id">
+                        <input type="hidden" name="gallery_ids[]" :value="id">
+                    </template>
+
+                    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                        <label style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.8125rem;font-weight:600;cursor:pointer;" class="text-surface-700 dark:text-surface-200">
+                            <input type="checkbox"
+                                style="width:1rem;height:1rem;accent-color:#2563eb;cursor:pointer;"
+                                :checked="selectedIds.length > 0 && selectedIds.length === allIds.length"
+                                @change="toggleAll($event.target.checked)">
+                            <span>Pilih Semua</span>
+                        </label>
+                        <span class="text-xs font-semibold text-surface-600 dark:text-surface-300" x-text="selectedIds.length > 0 ? selectedIds.length + ' foto dipilih — pilih section tujuan:' : 'Centang foto di bawah untuk memindahkan ke section event:'"></span>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+                        @foreach(($eventSectionCategories ?? collect()) as $secCat)
+                            <button type="button"
+                                class="dg-bulk-btn"
+                                :disabled="selectedIds.length === 0"
+                                @click="assignTo({{ $secCat->id }})">
+                                <span>✓ {{ $secCat->name }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </form>
+            @endif
+
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 mb-6">
             @foreach($galleries as $gallery)
-                <div class="group relative bg-white dark:bg-surface-800 rounded-xl overflow-hidden border border-surface-200 dark:border-surface-700 hover:shadow-lg transition-all">
+                <div class="group relative bg-white dark:bg-surface-800 rounded-xl overflow-hidden border border-surface-200 dark:border-surface-700 hover:shadow-lg transition-all"
+                    :class="selectedIds.includes({{ $gallery->id }}) ? 'dg-card-selected' : ''">
+                    @if(auth()->user()?->hasPermission('edit-galleries'))
+                        <label class="dg-card-check-wrap" title="Centang untuk pindah section event">
+                            <input type="checkbox"
+                                style="width:1rem;height:1rem;accent-color:#2563eb;cursor:pointer;"
+                                :checked="selectedIds.includes({{ $gallery->id }})"
+                                @change="toggleId({{ $gallery->id }})">
+                        </label>
+                    @endif
                     <!-- Image -->
                     <div class="aspect-square overflow-hidden bg-surface-100 dark:bg-surface-700">
                         <img 
@@ -103,7 +243,7 @@
                             {{ $gallery->title }}
                         </h3>
                         <p class="text-xs text-surface-500 dark:text-surface-400 truncate mb-2">
-                            {{ $gallery->category->name }}
+                            {{ $gallery->category?->name ?? '-' }}
                         </p>
                         
                         <!-- Status Badge -->
@@ -168,6 +308,7 @@
                 {{ $galleries->links() }}
             </x-dashboard.card>
         @endif
+        </div>
     @else
         <!-- Empty State -->
         <x-dashboard.card>

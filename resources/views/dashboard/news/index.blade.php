@@ -218,27 +218,13 @@
 
                                 <!-- Category -->
                                 <td class="py-3 px-4">
-                                    @php
-                                        $extraFormats = array_filter(
-                                            $post->event_formats,
-                                            fn ($fmt) => strtolower($fmt) !== strtolower((string) $post->category)
-                                        );
-                                    @endphp
-                                    <div style="display:flex;flex-wrap:wrap;gap:0.35rem;align-items:center;">
-                                        @if($post->category)
-                                            <span class="px-2.5 py-1 bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 text-xs font-medium rounded-lg">
-                                                {{ $post->category }}
-                                            </span>
-                                        @endif
-                                        @foreach($extraFormats as $fmt)
-                                            <span style="padding:0.2rem 0.55rem;border-radius:0.5rem;font-size:0.7rem;font-weight:600;background:#e0f2fe;color:#0369a1;">
-                                                {{ $fmt }}
-                                            </span>
-                                        @endforeach
-                                        @if(!$post->category && empty($extraFormats))
-                                            <span class="text-surface-400">-</span>
-                                        @endif
-                                    </div>
+                                    @if($post->category)
+                                        <span class="px-2.5 py-1 bg-primary-100 text-primary-700 dark:bg-primary-900/30 dark:text-primary-400 text-xs font-medium rounded-lg">
+                                            {{ $post->category }}
+                                        </span>
+                                    @else
+                                        <span class="text-surface-400">-</span>
+                                    @endif
                                 </td>
 
                                 <!-- Status -->

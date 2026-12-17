@@ -214,19 +214,101 @@
             max-width: 100%;
             object-fit: contain;
         }
-        .vni-ev-badge {
+        /* Dokumentasi Event Dropdown Bubble & Sub-tabs */
+        .vni-ev-dd {
+            position: relative;
+            display: inline-flex;
+        }
+        .vni-ev-dd-menu {
+            position: absolute;
+            top: calc(100% + 0.45rem);
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 220px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.9rem;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+            padding: 0.4rem;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        html.dark .vni-ev-dd-menu {
+            background: #1e293b;
+            border-color: #334155;
+            box-shadow: 0 16px 36px rgba(2, 6, 23, 0.55);
+        }
+        .vni-ev-dd-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: 0.6rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #334155;
+            text-decoration: none;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .vni-ev-dd-item:hover {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        html.dark .vni-ev-dd-item {
+            color: #e2e8f0;
+        }
+        html.dark .vni-ev-dd-item:hover {
+            background: #1e3a8a;
+            color: #93c5fd;
+        }
+        .vni-ev-dd-item.is-active {
+            background: #2563eb;
+            color: #ffffff;
+        }
+        .vni-subtabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .vni-subtab {
             display: inline-flex;
             align-items: center;
-            padding: 0.25rem 0.6rem;
-            border-radius: 0.5rem;
-            font-size: 0.75rem;
+            gap: 0.4rem;
+            padding: 0.45rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.82rem;
             font-weight: 600;
-            background: #e0f2fe;
-            color: #0369a1;
+            text-decoration: none;
+            background: #ffffff;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            transition: all 0.18s ease;
         }
-        html.dark .vni-ev-badge {
-            background: rgba(14, 165, 233, 0.18);
-            color: #7dd3fc;
+        .vni-subtab:hover {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border-color: #60a5fa;
+        }
+        html.dark .vni-subtab {
+            background: #1e293b;
+            color: #cbd5e1;
+            border-color: #334155;
+        }
+        html.dark .vni-subtab:hover {
+            background: #1e3a8a;
+            color: #93c5fd;
+            border-color: #3b82f6;
+        }
+        .vni-subtab.is-active,
+        .vni-subtab.is-active:hover {
+            background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
         }
     </style>
 
@@ -279,20 +361,56 @@
                     <span>{{ __('Semua') }}</span>
                 </a>
                 @foreach($categories as $cat)
-                    @php $isBrandCat = strtolower((string) $cat) === 'visi academy'; @endphp
-                    <a href="{{ route('news', array_filter(['category' => $cat, 'search' => $currentSearch])) }}"
-                        class="vni-bubble {{ $activeCategory === strtolower((string) $cat) ? 'vni-bubble-active' : '' }} {{ $isBrandCat ? 'notranslate' : '' }}"
-                        @if($isBrandCat) translate="no" @endif>
-                        <span class="vni-bubble-dot"></span>
-                        <span>{{ $cat }}</span>
-                    </a>
+                    @php
+                        $isBrandCat = strtolower((string) $cat) === 'visi academy';
+                        $isEventCatBubble = \App\Models\NewsPost::isEventCategory($cat);
+                    @endphp
+                    @if($isEventCatBubble)
+                        <div class="vni-ev-dd"
+                            x-data="{ open: false }"
+                            @mouseenter="open = true"
+                            @mouseleave="open = false"
+                            @click.outside="open = false">
+                            <button type="button"
+                                @click="open = !open"
+                                class="vni-bubble {{ $isEventCategory ? 'vni-bubble-active' : '' }}"
+                                style="cursor:pointer;">
+                                <span class="vni-bubble-dot"></span>
+                                <span>
+                                    {{ $cat }}@if($isEventCategory && !empty($activeEventType) && isset($eventSections[$activeEventType])): {{ $eventSections[$activeEventType] }}@endif
+                                </span>
+                                <svg style="width:0.9rem;height:0.9rem;transition:transform 0.18s ease;" :style="open ? 'transform:rotate(180deg)' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+                            <div x-show="open" x-cloak x-transition.opacity.duration.150ms class="vni-ev-dd-menu" style="display:none;">
+                                <a href="{{ route('news', array_filter(['category' => $cat, 'search' => $currentSearch])) }}"
+                                    class="vni-ev-dd-item {{ $isEventCategory && empty($activeEventType) ? 'is-active' : '' }}">
+                                    <span>{{ __('Semua Dokumentasi Event') }}</span>
+                                </a>
+                                @foreach(($eventSections ?? \App\Models\GalleryCategory::EVENT_SECTIONS) as $evSlug => $evLabel)
+                                    <a href="{{ route('news', array_filter(['category' => $cat, 'event_type' => $evSlug, 'search' => $currentSearch])) }}"
+                                        class="vni-ev-dd-item {{ $isEventCategory && ($activeEventType ?? '') === $evSlug ? 'is-active' : '' }}">
+                                        <span>{{ $evLabel }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @else
+                        <a href="{{ route('news', array_filter(['category' => $cat, 'search' => $currentSearch])) }}"
+                            class="vni-bubble {{ $activeCategory === strtolower((string) $cat) ? 'vni-bubble-active' : '' }} {{ $isBrandCat ? 'notranslate' : '' }}"
+                            @if($isBrandCat) translate="no" @endif>
+                            <span class="vni-bubble-dot"></span>
+                            <span>{{ $cat }}</span>
+                        </a>
+                    @endif
                 @endforeach
             </div>
         </div>
     </section>
 
     {{-- Activity Documentation (Synced from Home / Gallery into Dokumentasi Event Category) --}}
-    @if($isEventCategory && isset($eventGalleries) && $eventGalleries->count() > 0)
+    @if($isEventCategory)
         <section class="vni-doc-section"
             x-data="{
                 activePhoto: null,
@@ -311,13 +429,16 @@
             }"
             @keydown.escape.window="closePhoto()">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
                     <div>
                         <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider mb-2">
                             {{ __('Dokumentasi Event') }}
+                            @if(!empty($activeEventType) && isset($eventSections[$activeEventType]))
+                                &middot; {{ $eventSections[$activeEventType] }}
+                            @endif
                         </span>
                         <h2 class="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white">
-                            {{ __('Activity Documentation') }}
+                            {{ !empty($activeEventType) && isset($eventSections[$activeEventType]) ? $eventSections[$activeEventType] : __('Activity Documentation') }}
                         </h2>
                         <p class="text-slate-600 dark:text-slate-400 text-sm mt-1">
                             {{ __('Dokumentasi kegiatan, acara, dan aktivitas resmi PT Visi Yosindo Medikal') }}
@@ -331,6 +452,21 @@
                     </a>
                 </div>
 
+                {{-- Sub-section Filter Pills (International Event, National Event, Pelatihan) --}}
+                <div class="vni-subtabs">
+                    <a href="{{ route('news', array_filter(['category' => \App\Models\NewsPost::EVENT_CATEGORY, 'search' => $currentSearch])) }}"
+                        class="vni-subtab {{ empty($activeEventType) ? 'is-active' : '' }}">
+                        {{ __('Semua Event') }}
+                    </a>
+                    @foreach(($eventSections ?? \App\Models\GalleryCategory::EVENT_SECTIONS) as $evSlug => $evLabel)
+                        <a href="{{ route('news', array_filter(['category' => \App\Models\NewsPost::EVENT_CATEGORY, 'event_type' => $evSlug, 'search' => $currentSearch])) }}"
+                            class="vni-subtab {{ ($activeEventType ?? '') === $evSlug ? 'is-active' : '' }}">
+                            {{ $evLabel }}
+                        </a>
+                    @endforeach
+                </div>
+
+                @if(isset($eventGalleries) && $eventGalleries->count() > 0)
                 <div class="vni-doc-grid">
                     @foreach($eventGalleries as $gallery)
                         <article class="vni-doc-card"
@@ -359,6 +495,13 @@
                         </article>
                     @endforeach
                 </div>
+                @else
+                    <div class="vni-card rounded-2xl bg-white dark:bg-slate-800 p-8 text-center">
+                        <p class="text-sm text-slate-600 dark:text-slate-300">
+                            {{ __('Belum ada dokumentasi foto untuk kategori ini.') }}
+                        </p>
+                    </div>
+                @endif
             </div>
 
             {{-- Lightbox Modal --}}
@@ -430,18 +573,13 @@
                                 </div>
                                 
                                 <div class="p-6">
-                                    <div class="flex flex-wrap items-center gap-2 mb-3 text-xs text-slate-500 dark:text-slate-400">
+                                    <div class="flex items-center gap-3 mb-3 text-xs text-slate-500 dark:text-slate-400">
                                         @if($featured->category)
                                             @php $isFeatBrand = strtolower((string) $featured->category) === 'visi academy'; @endphp
                                             <span class="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg font-medium {{ $isFeatBrand ? 'notranslate' : '' }}" @if($isFeatBrand) translate="no" @endif>
                                                 {{ $featured->category }}
                                             </span>
                                         @endif
-                                        @foreach($featured->event_formats as $evFmt)
-                                            @if(strtolower($evFmt) !== strtolower((string) $featured->category))
-                                                <span class="vni-ev-badge">{{ $evFmt }}</span>
-                                            @endif
-                                        @endforeach
                                         <span>{{ $featured->formatted_published_date }}</span>
                                     </div>
                                     
@@ -547,18 +685,13 @@
                                         </div>
                                         
                                         <div class="flex-1 p-6">
-                                            <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
+                                            <div class="flex items-center gap-3 mb-3 text-xs">
                                                 @if($post->category)
                                                     @php $isPostBrand = strtolower((string) $post->category) === 'visi academy'; @endphp
                                                     <span class="px-2.5 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 rounded-lg font-medium {{ $isPostBrand ? 'notranslate' : '' }}" @if($isPostBrand) translate="no" @endif>
                                                         {{ $post->category }}
                                                     </span>
                                                 @endif
-                                                @foreach($post->event_formats as $evFmt)
-                                                    @if(strtolower($evFmt) !== strtolower((string) $post->category))
-                                                        <span class="vni-ev-badge">{{ $evFmt }}</span>
-                                                    @endif
-                                                @endforeach
                                                 <span class="text-slate-500 dark:text-slate-400">{{ $post->formatted_published_date }}</span>
                                             </div>
                                             

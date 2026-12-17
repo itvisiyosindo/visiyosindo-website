@@ -19,6 +19,8 @@ class GalleryController extends Controller
      */
     public function index(Request $request): View
     {
+        GalleryCategory::ensureEventSectionsExist();
+
         $query = Gallery::query()
             ->with('category');
 
@@ -41,12 +43,47 @@ class GalleryController extends Controller
         }
 
         $galleries = $query->ordered()
-            ->paginate(12)
+            ->paginate(24)
             ->withQueryString();
 
-        $categories = GalleryCategory::active()->ordered()->get();
+        $categories = GalleryCategory::active()->withCount('galleries')->ordered()->get();
+        $totalGalleryCount = Gallery::count();
 
-        return view('dashboard.management.galleries.index', compact('galleries', 'categories'));
+        $eventSectionCategories = collect(GalleryCategory::EVENT_SECTIONS)
+            ->map(function (string $name, string $slug) use ($categories) {
+                return $categories->first(
+                    fn ($cat) => $cat->slug === $slug || strtolower((string) $cat->name) === strtolower($name)
+                );
+            })
+            ->filter()
+            ->values();
+
+        return view('dashboard.management.galleries.index', compact(
+            'galleries',
+            'categories',
+            'eventSectionCategories',
+            'totalGalleryCount'
+        ));
+    }
+
+    /**
+     * Bulk-assign checked galleries to an event section / category.
+     */
+    public function bulkAssignCategory(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'gallery_ids' => ['required', 'array', 'min:1'],
+            'gallery_ids.*' => ['integer', 'exists:galleries,id'],
+            'gallery_category_id' => ['required', 'exists:gallery_categories,id'],
+        ]);
+
+        $targetCategory = GalleryCategory::findOrFail($validated['gallery_category_id']);
+        $updated = Gallery::whereIn('id', $validated['gallery_ids'])
+            ->update(['gallery_category_id' => $targetCategory->id]);
+
+        return redirect()
+            ->back()
+            ->with('success', "{$updated} foto gallery berhasil dipindahkan ke section {$targetCategory->name}.");
     }
 
     /**
@@ -54,6 +91,7 @@ class GalleryController extends Controller
      */
     public function create(): View
     {
+        GalleryCategory::ensureEventSectionsExist();
         $categories = GalleryCategory::active()->ordered()->get();
         return view('dashboard.management.galleries.form', compact('categories'));
     }
@@ -95,6 +133,7 @@ class GalleryController extends Controller
      */
     public function edit(string $encryptedId): View
     {
+        GalleryCategory::ensureEventSectionsExist();
         $id = EncryptedRouteHelper::decryptOrFail($encryptedId);
         $gallery = Gallery::with('category')->findOrFail($id);
         $categories = GalleryCategory::active()->ordered()->get();

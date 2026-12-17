@@ -12,6 +12,14 @@ class GalleryCategory extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const EVENT_SECTIONS = [
+        'international-event' => 'International Event',
+        'national-event' => 'National Event',
+        'pelatihan' => 'Pelatihan',
+    ];
+
+    private static bool $eventSectionsEnsured = false;
+
     protected $fillable = [
         'name',
         'slug',
@@ -72,5 +80,46 @@ class GalleryCategory extends Model
     public function scopeOrdered($query)
     {
         return $query->orderBy('order')->orderBy('name');
+    }
+
+    /**
+     * Ensure the 3 built-in Dokumentasi Event sections exist in gallery_categories.
+     */
+    public static function ensureEventSectionsExist(): void
+    {
+        if (self::$eventSectionsEnsured) {
+            return;
+        }
+        self::$eventSectionsEnsured = true;
+
+        try {
+            $order = 1;
+            foreach (self::EVENT_SECTIONS as $slug => $name) {
+                $existing = static::withTrashed()
+                    ->where('slug', $slug)
+                    ->orWhereRaw('LOWER(name) = ?', [strtolower($name)])
+                    ->first();
+
+                if ($existing) {
+                    if ($existing->trashed()) {
+                        $existing->restore();
+                    }
+                    if (!$existing->is_active) {
+                        $existing->update(['is_active' => true]);
+                    }
+                } else {
+                    static::create([
+                        'name' => $name,
+                        'slug' => $slug,
+                        'description' => 'Dokumentasi kegiatan ' . $name . ' PT Visi Yosindo Medikal.',
+                        'order' => $order,
+                        'is_active' => true,
+                    ]);
+                }
+                $order++;
+            }
+        } catch (\Throwable $e) {
+            // Keep page rendering safely if DB lacks write permission during read request
+        }
     }
 }

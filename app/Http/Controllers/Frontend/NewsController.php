@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Helpers\EncryptedRouteHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
+use App\Models\GalleryCategory;
 use App\Models\NewsPost;
 use Illuminate\Http\Request;
 
@@ -16,14 +17,15 @@ class NewsController extends Controller
     public function index(Request $request)
     {
         NewsPost::syncVisiAcademyCategoryOnce();
+        GalleryCategory::ensureEventSectionsExist();
 
         $query = NewsPost::with('author')
             ->published()
             ->latest('published_at');
 
-        // Filter by category (case-insensitive + matches checked event formats)
+        // Filter by category (case-insensitive so Event/event both match)
         if ($request->filled('category')) {
-            $query->filterCategory($request->category);
+            $query->whereRaw('LOWER(category) = ?', [strtolower($request->category)]);
         }
 
         // Search
@@ -40,16 +42,30 @@ class NewsController extends Controller
             ->latest('published_at');
 
         if ($request->filled('category')) {
-            $featuredQuery->filterCategory($request->category);
+            $featuredQuery->whereRaw('LOWER(category) = ?', [strtolower($request->category)]);
         }
 
         $featuredPosts = $featuredQuery->limit(3)->get();
 
         // Include Activity Documentation (Gallery) items when viewing Dokumentasi Event category
+        $eventSections = GalleryCategory::EVENT_SECTIONS;
+        $activeEventType = strtolower(trim((string) $request->query('event_type', '')));
+        if (!array_key_exists($activeEventType, $eventSections)) {
+            $activeEventType = '';
+        }
+
         $eventGalleries = collect();
         if (NewsPost::isEventCategory($request->category)) {
             try {
                 $galleryQuery = Gallery::with('category')->active()->ordered();
+
+                if ($activeEventType !== '') {
+                    $sectionName = strtolower($eventSections[$activeEventType]);
+                    $galleryQuery->whereHas('category', function ($q) use ($activeEventType, $sectionName) {
+                        $q->where('slug', $activeEventType)
+                            ->orWhereRaw('LOWER(name) = ?', [$sectionName]);
+                    });
+                }
 
                 if ($request->filled('search')) {
                     $term = '%' . $request->search . '%';
@@ -65,7 +81,7 @@ class NewsController extends Controller
             }
         }
 
-        return view('pages.news.index', compact('posts', 'categories', 'featuredPosts', 'eventGalleries'));
+        return view('pages.news.index', compact('posts', 'categories', 'featuredPosts', 'eventGalleries', 'eventSections', 'activeEventType'));
     }
 
     /**
