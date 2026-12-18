@@ -552,6 +552,10 @@
                                 </a>
                             </div>
                         </div>
+
+                        <div style="margin-top: 0.75rem;">
+                            <x-frontend.contact-barcode-card slot-key="office_sgm" />
+                        </div>
                     </div>
 
                     <div class="sgm-loc-actions">
@@ -712,9 +716,6 @@
                     </svg>
                     WhatsApp SGM Manufacture
                 </a>
-            </div>
-            <div style="max-width: 26rem; margin: 2rem auto 0; text-align: left;">
-                <x-frontend.contact-barcode-card slot-key="office_sgm" />
             </div>
         </div>
     </section>
