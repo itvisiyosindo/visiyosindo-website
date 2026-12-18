@@ -1,11 +1,11 @@
 @props([
     'slotKey' => null,
-    'slot' => null,
+    'barcodeData' => null,
     'compact' => false,
 ])
 
 @php
-    $data = $slot ?? ($slotKey ? \App\Models\ContactBarcode::getSlot($slotKey) : null);
+    $data = is_array($barcodeData) ? $barcodeData : ($slotKey ? \App\Models\ContactBarcode::getSlot($slotKey) : null);
     $isActive = is_array($data) && !empty($data['is_active']);
     $waUrl = $isActive ? \App\Models\ContactBarcode::normalizeWhatsappUrl($data['whatsapp'] ?? '') : null;
     $imgUrl = $isActive ? trim((string) ($data['image'] ?? '')) : '';
