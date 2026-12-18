@@ -1228,6 +1228,12 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/{encryptedId}', [CertificateController::class, 'destroy'])->name('destroy')->middleware('permission:delete-certificates');
     });
 
+    // Contact Barcodes Management (QR WhatsApp)
+    Route::prefix('dashboard/contact-barcodes')->name('dashboard.contact-barcodes.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Dashboard\ContactBarcodeController::class, 'edit'])->name('edit');
+        Route::put('/', [\App\Http\Controllers\Dashboard\ContactBarcodeController::class, 'update'])->name('update');
+    });
+
     // Contact Submissions Management
     Route::prefix('dashboard/contact-submissions')->name('dashboard.contact-submissions.')->group(function () {
         Route::get('/', [ContactSubmissionController::class, 'index'])->name('index')->middleware('permission:view-contact-submissions');

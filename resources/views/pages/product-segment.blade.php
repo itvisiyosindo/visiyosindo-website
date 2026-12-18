@@ -3,6 +3,7 @@
         $installations = array_values($config['installations'] ?? []);
         $flyers = array_values($config['flyers'] ?? []);
         $servicePoints = array_values($config['service_points'] ?? []);
+        $busStationPhotos = array_values($config['bus_station_photos'] ?? []);
     @endphp
 
     {{-- Scoped styles (prefix vps-, no Tailwind rebuild needed on cPanel) --}}
@@ -307,6 +308,60 @@
                         Hubungi CRO via WhatsApp →
                     </a>
                 </div>
+            </div>
+        </div>
+    </section>
+    @endif
+
+    {{-- 1b. Dokumentasi Instalasi Bus Station (Klinik Package — tepat di bawah Penawaran & Flyer Klinik Package) --}}
+    @if($slug === 'klinik')
+    <section
+        class="vps-section-light"
+        style="border-top: 1px solid rgba(148, 163, 184, 0.2);"
+        x-data="{ busLightboxSrc: null, busLightboxCap: '' }"
+        @keydown.escape.window="busLightboxSrc = null"
+    >
+        <div class="vps-wrap">
+            <div class="vps-head">
+                <span class="vps-eyebrow">Bus Station / Mobile Station MCU</span>
+                <h2 class="vps-title">{{ $config['bus_station_title'] ?? 'Dokumentasi Instalasi Bus Station' }}</h2>
+                @if(!empty($config['bus_station_subtitle']))
+                    <p class="vps-desc">{{ $config['bus_station_subtitle'] }}</p>
+                @endif
+            </div>
+
+            @if(count($busStationPhotos) > 0)
+                <div class="vps-inst-grid">
+                    @foreach($busStationPhotos as $item)
+                        <button
+                            type="button"
+                            class="vps-inst-card"
+                            @click="busLightboxSrc = @js($item['image']); busLightboxCap = @js($item['caption'] ?? 'Dokumentasi Instalasi Bus Station')"
+                        >
+                            <div class="vps-inst-thumb">
+                                <img src="{{ $item['image'] }}" alt="{{ $item['caption'] ?? 'Dokumentasi Instalasi Bus Station' }}" loading="lazy" decoding="async">
+                            </div>
+                            @if(!empty($item['caption']))
+                                <div class="vps-inst-body">
+                                    <div class="vps-inst-cap">{{ $item['caption'] }}</div>
+                                </div>
+                            @endif
+                        </button>
+                    @endforeach
+                </div>
+            @else
+                <div class="vps-empty">
+                    <h3 style="margin: 0 0 0.45rem; font-size: 1.1rem; font-weight: 700;">Dokumentasi Instalasi Bus Station Segera Hadir</h3>
+                    <p class="vps-desc">Foto dan keterangan dokumentasi instalasi Bus Station dapat ditambahkan melalui dashboard admin.</p>
+                </div>
+            @endif
+        </div>
+
+        <div x-show="busLightboxSrc" x-cloak x-transition.opacity @click.self="busLightboxSrc = null" class="vps-lightbox">
+            <div class="vps-lightbox-inner">
+                <button type="button" @click="busLightboxSrc = null" class="vps-lightbox-close" aria-label="Tutup">✕</button>
+                <img :src="busLightboxSrc" :alt="busLightboxCap" class="vps-lightbox-img">
+                <p x-show="busLightboxCap" x-text="busLightboxCap" style="color: #e2e8f0; font-size: 0.92rem; font-weight: 500; margin-top: 0.85rem;"></p>
             </div>
         </div>
     </section>

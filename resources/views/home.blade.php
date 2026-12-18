@@ -3018,6 +3018,9 @@
                             <p class="vc-note">{{ __('Sabtu, Minggu & Hari Libur Nasional: Tutup') }}</p>
                         </div>
                     </div>
+
+                    {{-- Barcode Kontak Admin CRO --}}
+                    <x-frontend.contact-barcode-card slot-key="home_cro" />
                 </div>
 
                 {{-- Contact Form --}}

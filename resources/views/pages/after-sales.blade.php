@@ -701,6 +701,10 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div style="margin-top: 1.25rem;">
+                            <x-frontend.contact-barcode-card slot-key="after_sales_teknisi" />
+                        </div>
                     </div>
                 </div>
             </div>

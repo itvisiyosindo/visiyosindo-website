@@ -48,6 +48,14 @@ class ProductSegmentController extends Controller
             'service_points_text' => 'nullable|string|max:5000',
             'installation_title' => 'nullable|string|max:255',
             'installation_subtitle' => 'nullable|string|max:1000',
+            'bus_station_title' => 'nullable|string|max:255',
+            'bus_station_subtitle' => 'nullable|string|max:1000',
+            'existing_bus_station_photos' => 'nullable|array',
+            'existing_bus_station_photos.*.image' => 'required|string|max:500',
+            'existing_bus_station_photos.*.caption' => 'nullable|string|max:255',
+            'delete_bus_station_photos' => 'nullable|array',
+            'bus_station_files.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'bus_station_captions' => 'nullable|array',
             'product_ids' => 'nullable|array',
             'product_ids.*' => 'integer',
             'installation_ids' => 'nullable|array',
@@ -153,6 +161,43 @@ class ProductSegmentController extends Controller
             }
         }
 
+        // Process Bus Station photos (Klinik Package)
+        $deleteBusIndices = array_map('intval', $request->input('delete_bus_station_photos', []));
+        $currentBusPhotos = $current['bus_station_photos'] ?? [];
+
+        foreach ($deleteBusIndices as $delIdx) {
+            $oldUrl = $currentBusPhotos[$delIdx]['image'] ?? '';
+            if (str_starts_with($oldUrl, '/storage/')) {
+                Storage::disk('public')->delete(str_replace('/storage/', '', $oldUrl));
+            }
+        }
+
+        $busStationPhotos = [];
+        foreach ($request->input('existing_bus_station_photos', []) as $index => $item) {
+            if (in_array((int) $index, $deleteBusIndices, true)) {
+                continue;
+            }
+            if (!empty($item['image'])) {
+                $busStationPhotos[] = [
+                    'image' => $item['image'],
+                    'caption' => trim((string) ($item['caption'] ?? '')),
+                ];
+            }
+        }
+
+        if ($request->hasFile('bus_station_files')) {
+            $busCaptions = $request->input('bus_station_captions', []);
+            foreach ($request->file('bus_station_files') as $idx => $file) {
+                if ($file) {
+                    $path = $file->store("product-segments/{$slug}/bus-station", 'public');
+                    $busStationPhotos[] = [
+                        'image' => Storage::url($path),
+                        'caption' => trim((string) ($busCaptions[$idx] ?? '')) ?: 'Dokumentasi Instalasi Bus Station',
+                    ];
+                }
+            }
+        }
+
         $defaults = ProductSegment::defaultConfig($slug);
         ProductSegment::saveConfig($slug, [
             'slug' => $slug,
@@ -166,6 +211,9 @@ class ProductSegmentController extends Controller
             'service_points' => $servicePoints,
             'installation_title' => trim((string) ($validated['installation_title'] ?? '')) ?: $defaults['installation_title'],
             'installation_subtitle' => trim((string) ($validated['installation_subtitle'] ?? '')) ?: $defaults['installation_subtitle'],
+            'bus_station_title' => trim((string) ($validated['bus_station_title'] ?? '')) ?: $defaults['bus_station_title'],
+            'bus_station_subtitle' => trim((string) ($validated['bus_station_subtitle'] ?? '')) ?: $defaults['bus_station_subtitle'],
+            'bus_station_photos' => $slug === 'klinik' ? $busStationPhotos : ($current['bus_station_photos'] ?? []),
             'product_ids' => array_values(array_unique(array_map('intval', $validated['product_ids'] ?? []))),
             'installation_ids' => array_values(array_unique(array_map('intval', $validated['installation_ids'] ?? []))),
             'installations' => $installations,

@@ -186,6 +186,11 @@
                                 </p>
                             </div>
                         </div>
+
+                        <!-- Barcode Kontak Admin CRO -->
+                        <div data-gsap-item>
+                            <x-frontend.contact-barcode-card slot-key="home_cro" />
+                        </div>
                     </div>
 
                     <!-- Social Media -->

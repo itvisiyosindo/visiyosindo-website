@@ -504,6 +504,10 @@
                                 </div>
                             </div>
                         @endif
+
+                        <div style="margin-top: 1.25rem;">
+                            <x-frontend.contact-barcode-card slot-key="visilab_admin" />
+                        </div>
                     </div>
                 </div>
             </div>

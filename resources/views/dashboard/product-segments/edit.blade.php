@@ -156,6 +156,82 @@
                 </div>
             </x-dashboard.card>
 
+            @if($slug === 'klinik')
+            {{-- Dokumentasi Instalasi Bus Station (Di bawah Penawaran & Flyer Klinik Package) --}}
+            <x-dashboard.card x-data="psBusStationManager()">
+                <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
+                    <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Dokumentasi Instalasi Bus Station</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Tampil tepat di bawah Penawaran &amp; Flyer Klinik Package. Atur judul, keterangan, dan upload foto dokumentasi.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Judul Section</label>
+                        <input type="text" name="bus_station_title" value="{{ old('bus_station_title', $config['bus_station_title'] ?? 'Dokumentasi Instalasi Bus Station') }}"
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Keterangan / Subjudul</label>
+                        <input type="text" name="bus_station_subtitle" value="{{ old('bus_station_subtitle', $config['bus_station_subtitle'] ?? '') }}"
+                            placeholder="Keterangan singkat dokumentasi instalasi Bus Station..."
+                            class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white text-sm">
+                    </div>
+                </div>
+
+                <template x-if="existing.length > 0">
+                    <div class="mb-6">
+                        <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">Foto Bus Station saat ini (<span x-text="existing.length"></span>):</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <template x-for="(item, index) in existing" :key="item._uid">
+                                <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3 border border-slate-200 dark:border-slate-700 space-y-2">
+                                    <img :src="item.image" :alt="item.caption" class="w-full h-36 object-cover rounded-lg">
+                                    <input type="hidden" :name="'existing_bus_station_photos[' + item._origIdx + '][image]'" :value="item.image">
+                                    <input type="text" :name="'existing_bus_station_photos[' + item._origIdx + '][caption]'" x-model="item.caption"
+                                        placeholder="Keterangan foto instalasi Bus Station"
+                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                    <button type="button" @click="removeExisting(index)"
+                                        class="w-full py-1.5 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 rounded-lg">
+                                        Hapus Foto
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <template x-for="(delIdx, i) in deletedOrigIndices" :key="'busdel-' + i">
+                    <input type="hidden" name="delete_bus_station_photos[]" :value="delIdx">
+                </template>
+
+                <div class="space-y-3">
+                    <p class="text-sm font-medium text-slate-700 dark:text-slate-300">Tambah Foto Dokumentasi Bus Station:</p>
+                    <template x-for="(slot, idx) in newUploads" :key="idx">
+                        <div class="flex flex-col md:flex-row gap-3 p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700 items-start">
+                            <div class="w-full md:w-2/5">
+                                <input type="file" :name="'bus_station_files[' + idx + ']'" accept="image/jpeg,image/png,image/jpg,image/webp"
+                                    @change="onFileChange($event, idx)"
+                                    class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
+                                <img x-show="slot.preview" :src="slot.preview" class="mt-2 w-24 h-20 object-cover rounded-lg">
+                            </div>
+                            <div class="w-full flex-1">
+                                <input type="text" :name="'bus_station_captions[' + idx + ']'" x-model="slot.caption"
+                                    placeholder="Keterangan foto instalasi Bus Station"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                            <div class="shrink-0">
+                                <button type="button" @click="removeSlot(idx)" class="text-xs font-medium text-red-600 hover:underline py-2 px-2">Hapus</button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <button type="button" @click="addSlot()"
+                        class="w-full py-2.5 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:border-blue-500 hover:text-blue-600">
+                        + Tambah Slot Upload Foto Bus Station
+                    </button>
+                </div>
+            </x-dashboard.card>
+            @endif
+
             {{-- Service (Point-point Tulisan Only) --}}
             <x-dashboard.card>
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-5">
@@ -345,6 +421,7 @@
             'image' => $inst->image_url,
         ])->values()->all(),
         'flyers' => array_values($config['flyers'] ?? []),
+        'busStationPhotos' => array_values($config['bus_station_photos'] ?? []),
         'installations' => array_values($config['installations'] ?? []),
     ];
 @endphp
@@ -461,6 +538,30 @@ function psFlyerManager() {
             }
         },
         addSlot() { this.newUploads.push({ preview: null, title: '', description: '' }); },
+        removeSlot(idx) { this.newUploads.splice(idx, 1); },
+        async onFileChange(event, idx) {
+            const file = await psShrinkInput(event.target);
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => { this.newUploads[idx].preview = e.target.result; };
+            reader.readAsDataURL(file);
+        }
+    };
+}
+
+function psBusStationManager() {
+    const initial = window.__PS_INIT__.busStationPhotos || [];
+    return {
+        existing: initial.map((item, idx) => ({ ...item, _origIdx: idx, _uid: 'bus-' + idx })),
+        deletedOrigIndices: [],
+        newUploads: [{ preview: null, caption: '' }],
+        removeExisting(idx) {
+            if (confirm('Hapus foto Bus Station ini?')) {
+                const removed = this.existing.splice(idx, 1)[0];
+                this.deletedOrigIndices.push(removed._origIdx);
+            }
+        },
+        addSlot() { this.newUploads.push({ preview: null, caption: '' }); },
         removeSlot(idx) { this.newUploads.splice(idx, 1); },
         async onFileChange(event, idx) {
             const file = await psShrinkInput(event.target);

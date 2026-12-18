@@ -335,6 +335,14 @@
                     <x-slot:badge>{{ $newCount }}</x-slot:badge>
                 @endif
             </x-dashboard.nav-link>
+            <x-dashboard.nav-link href="{{ route('dashboard.contact-barcodes.edit') }}" :active="request()->routeIs('dashboard.contact-barcodes.*')">
+                <x-slot:icon>
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h2m4 0h-2m0-3v6" />
+                    </svg>
+                </x-slot:icon>
+                Barcode Kontak
+            </x-dashboard.nav-link>
         </x-dashboard.nav-group>
 
         <!-- Company Settings -->
