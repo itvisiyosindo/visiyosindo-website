@@ -103,6 +103,7 @@
     <div x-data="{ lbImg: null, lbCap: '' }" @keydown.escape.window="lbImg = null">
         {{-- Hero Section --}}
         <section class="vlx-hero">
+            <x-frontend.hero-banner-bg :image="asset('assets/images/hero-banners/hero-visi-academy.jpg')" tint="rgba(23, 37, 84, 0.68)" />
             <div class="vlx-wrap">
                 <span class="vlx-badge"><span class="notranslate" translate="no">Visi Academy</span> &bull; VISILAB</span>
                 <h1 class="vlx-title">{{ $page->hero_title ?? 'Lab X-Ray' }}</h1>
@@ -209,6 +210,9 @@
                     target="_blank" rel="noopener noreferrer" class="vlx-cta-btn">
                     Hubungi Admin VISILAB →
                 </a>
+                <div style="max-width: 26rem; margin: 2rem auto 0; text-align: left;">
+                    <x-frontend.contact-barcode-card slot-key="visilab_admin" />
+                </div>
             </div>
         </section>
 

@@ -1,6 +1,7 @@
 <x-layouts.frontend :title="__('Webinar Edukasi - Visi Academy')">
     {{-- Hero Section --}}
     <section class="relative pt-32 pb-20 bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 overflow-hidden">
+        <x-frontend.hero-banner-bg :image="asset('assets/images/hero-banners/hero-visi-academy.jpg')" tint="rgba(59, 7, 100, 0.66)" />
         <div class="absolute inset-0 opacity-30">
             <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
                 <defs>

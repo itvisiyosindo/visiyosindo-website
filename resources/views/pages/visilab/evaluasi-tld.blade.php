@@ -1,6 +1,7 @@
 <x-layouts.frontend :title="__('Evaluasi TLD') . ' - Visilab'">
     {{-- Hero Section --}}
     <section class="relative pt-32 pb-20 bg-gradient-to-br from-slate-900 via-cyan-950 to-slate-900 overflow-hidden">
+        <x-frontend.hero-banner-bg :image="asset('assets/images/hero-banners/hero-visilab.jpg')" tint="rgba(8, 51, 68, 0.68)" />
         <!-- Background Pattern -->
         <div class="absolute inset-0 opacity-20">
             <div class="absolute inset-0" style="background-image: url('data:image/svg+xml,%3Csvg width=&quot;60&quot; height=&quot;60&quot; viewBox=&quot;0 0 60 60&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;%3E%3Cg fill=&quot;none&quot; fill-rule=&quot;evenodd&quot;%3E%3Cg fill=&quot;%239C92AC&quot; fill-opacity=&quot;0.4&quot;%3E%3Cpath d=&quot;M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z&quot;/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');"></div>
@@ -404,6 +405,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>
                 </a>
+            </div>
+            <div style="max-width: 26rem; margin: 2rem auto 0; text-align: left;">
+                <x-frontend.contact-barcode-card slot-key="visilab_admin" />
             </div>
         </div>
     </section>

@@ -279,6 +279,7 @@
     <div x-data="{ lightboxSrc: null, lightboxCap: '' }" @keydown.escape.window="lightboxSrc = null">
         {{-- 1. Hero & Logo Visilab --}}
         <section class="vlt-hero">
+            <x-frontend.hero-banner-bg :image="asset('assets/images/hero-banners/hero-visilab.jpg')" tint="rgba(23, 37, 84, 0.68)" />
             <div class="vlt-hero-glow-1"></div>
             <div class="vlt-hero-glow-2"></div>
             <div class="vlt-wrap">

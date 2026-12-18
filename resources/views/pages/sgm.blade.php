@@ -11,6 +11,8 @@
             }
         }"
     >
+        <x-frontend.hero-banner-bg :image="asset('assets/images/hero-banners/hero-sgm.jpg')" tint="rgba(6, 78, 59, 0.68)" />
+
         <!-- Background Pattern - Dotted Grid -->
         <div class="absolute inset-0 opacity-40">
             <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -87,12 +89,11 @@
                 <!-- Logo Display -->
                 <div class="order-2 lg:order-1">
                     <div class="bg-white dark:bg-slate-800 rounded-2xl p-8 shadow-xl">
-                        <div class="bg-slate-50 dark:bg-slate-700/50 rounded-xl flex items-center justify-center p-12 mb-6">
+                        <div class="rounded-xl flex items-center justify-center p-6 mb-6" style="background:#ffffff;border:1px solid #e2e8f0;">
                             <img 
-                                src="{{ URL::asset('assets/logo/sgm.png') }}" 
+                                src="{{ asset('assets/logo/sgm-logo.jpg') }}" 
                                 alt="{{ $page->company_name }}" 
-                                class="max-h-24 w-auto object-contain"
-                                onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'text-slate-400 text-center\'><svg class=\'w-12 h-12 mx-auto mb-2\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'currentColor\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' stroke-width=\'1.5\' d=\'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4\'/></svg><p class=\'text-xs\'>{{ __('Logo Perusahaan') }}</p></div>';"
+                                style="max-height:5.5rem;width:auto;max-width:100%;object-fit:contain;display:block;"
                             >
                         </div>
                         
@@ -711,6 +712,9 @@
                     </svg>
                     WhatsApp SGM Manufacture
                 </a>
+            </div>
+            <div style="max-width: 26rem; margin: 2rem auto 0; text-align: left;">
+                <x-frontend.contact-barcode-card slot-key="office_sgm" />
             </div>
         </div>
     </section>

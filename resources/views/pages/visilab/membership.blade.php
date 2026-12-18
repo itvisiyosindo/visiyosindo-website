@@ -69,6 +69,7 @@
     </style>
 
     <section class="vmv-hero">
+        <x-frontend.hero-banner-bg :image="asset('assets/images/hero-banners/hero-visi-academy.jpg')" tint="rgba(23, 37, 84, 0.68)" />
         <div class="vmv-wrap">
             <span class="vmv-badge">VISILAB Program</span>
             <h1 class="vmv-title">{{ $page->hero_title ?? 'Membership Visilab' }}</h1>
@@ -107,6 +108,9 @@
                             target="_blank" rel="noopener noreferrer" class="vmv-btn-wa">
                             Tanya Admin VISILAB
                         </a>
+                    </div>
+                    <div style="margin-top: 1.25rem; max-width: 26rem;">
+                        <x-frontend.contact-barcode-card slot-key="visilab_admin" />
                     </div>
                 </div>
             </div>
