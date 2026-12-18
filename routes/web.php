@@ -218,6 +218,38 @@ Route::get('/assets/images/member-card/{filename}', function (string $filename) 
     abort(404);
 });
 
+// Static assets fallback for cPanel (serves git-tracked public/assets when public_html is separate)
+Route::get('/assets/{folder}/{filename}', function (string $folder, string $filename) {
+    $allowed = ['logo', 'images/hero-banners', 'images/sgm-products'];
+    $filename = basename($filename);
+    if (!in_array($folder, $allowed, true) || $filename === '') {
+        abort(404);
+    }
+
+    $paths = [
+        base_path("public/assets/{$folder}/{$filename}"),
+        public_path("assets/{$folder}/{$filename}"),
+    ];
+
+    foreach ($paths as $path) {
+        if (file_exists($path)) {
+            $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+            $mime = match ($ext) {
+                'png' => 'image/png',
+                'webp' => 'image/webp',
+                'svg' => 'image/svg+xml',
+                default => 'image/jpeg',
+            };
+            return response()->file($path, [
+                'Content-Type' => $mime,
+                'Cache-Control' => 'public, max-age=31536000',
+            ]);
+        }
+    }
+
+    abort(404);
+})->where('folder', 'logo|images/hero-banners|images/sgm-products');
+
 Route::get('/storage/flyers/{filename}', function (string $filename) {
     $filename = basename($filename);
     $paths = [

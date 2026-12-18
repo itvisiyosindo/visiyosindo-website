@@ -285,14 +285,7 @@
             <div class="vlt-wrap">
                 <div class="vlt-hero-inner">
                     <div class="vlt-logo-box">
-                        @if($logo !== '')
-                            <img src="{{ $logo }}" alt="Logo VISILAB" class="vlt-logo-img">
-                        @else
-                            <span class="vlt-logo-fallback">
-                                <span class="vlt-logo-mark">VL</span>
-                                <span>VISILAB</span>
-                            </span>
-                        @endif
+                        <img src="{{ $logo !== '' ? $logo : asset('assets/images/hero-banners/hero-visilab.jpg') }}" alt="Logo VISILAB" class="vlt-logo-img" style="max-height: 3.1rem;">
                     </div>
 
                     @php
