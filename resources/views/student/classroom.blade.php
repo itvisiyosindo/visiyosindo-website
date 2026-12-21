@@ -112,6 +112,106 @@
             </div>
         </div>
 
+        <!-- Attendance Section -->
+        @php
+            $todaySession = ($attendanceSessions ?? collect())->first(fn ($s) => $s->isToday());
+            $todayRecord = $todaySession ? ($myAttendances[$todaySession->id] ?? null) : null;
+            $attendedCount = ($myAttendances ?? collect())->count();
+            $totalSessions = ($attendanceSessions ?? collect())->count();
+        @endphp
+
+        <section id="absensi" class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">Absensi Kehadiran Kelas</h2>
+                        @if($totalSessions > 0)
+                            <span class="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-extrabold">
+                                {{ $attendedCount }}/{{ $totalSessions }} Hari Hadir
+                            </span>
+                        @endif
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Tombol absen otomatis aktif sesuai tanggal pelatihan hari ini (real-time WIB).
+                    </p>
+                </div>
+
+                @if($todaySession)
+                    @if($todayRecord)
+                        <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-black shrink-0">
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>Sudah Hadir Hari Ini ({{ $todayRecord->checked_in_at?->format('H:i') ?? '-' }} WIB)</span>
+                        </div>
+                    @else
+                        <form action="{{ route('student.classroom.attendance.checkin', [$enrollment->id, $todaySession->id]) }}" method="POST" class="shrink-0">
+                            @csrf
+                            <button type="submit"
+                                style="background-color: #059669; color: #ffffff;"
+                                class="st-btn-responsive px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-lg shadow-emerald-600/20 inline-flex items-center justify-center gap-2 transition-all cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                </svg>
+                                <span>Klik Hadir Sekarang ({{ $todaySession->session_date->format('d/m/Y') }})</span>
+                            </button>
+                        </form>
+                    @endif
+                @endif
+            </div>
+
+            @if($totalSessions > 0)
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                    @foreach($attendanceSessions as $idx => $session)
+                        @php
+                            $record = $myAttendances[$session->id] ?? null;
+                            $isToday = $session->isToday();
+                            $isPast = $session->isPast();
+                        @endphp
+                        <div class="p-3.5 rounded-2xl border transition-all {{ $record ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : ($isToday ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 ring-2 ring-blue-500/20' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800') }}">
+                            <div class="flex items-center justify-between gap-1 mb-1">
+                                <span class="text-[10px] font-black uppercase tracking-wider {{ $isToday ? 'text-blue-700 dark:text-blue-300' : 'text-slate-400' }}">
+                                    Hari {{ $idx + 1 }}
+                                </span>
+                                @if($isToday)
+                                    <span class="px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[9px] font-black uppercase">Hari Ini</span>
+                                @endif
+                            </div>
+                            <div class="text-sm font-black text-slate-900 dark:text-white">
+                                {{ $session->session_date->format('d/m/Y') }}
+                            </div>
+                            @if($session->label)
+                                <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5" title="{{ $session->label }}">
+                                    {{ $session->label }}
+                                </div>
+                            @endif
+
+                            <div class="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+                                @if($record)
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                                        <span>✓ Hadir</span>
+                                        @if($record->checked_in_at)
+                                            <span class="font-mono text-[10px] opacity-80">{{ $record->checked_in_at->format('H:i') }}</span>
+                                        @endif
+                                    </span>
+                                @elseif($isToday)
+                                    <span class="text-[11px] font-extrabold text-blue-700 dark:text-blue-300">Menunggu Absen</span>
+                                @elseif($isPast)
+                                    <span class="text-[11px] font-bold text-rose-500">Tidak Hadir</span>
+                                @else
+                                    <span class="text-[11px] font-semibold text-slate-400">Belum Dibuka</span>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-400">
+                    Jadwal tanggal absensi untuk kelas ini belum ditambahkan oleh admin.
+                </div>
+            @endif
+        </section>
+
         <!-- Certificate Banner if Completed -->
         @if($enrollment->status === 'completed' && $enrollment->certificate)
             <div class="bg-emerald-50 dark:bg-emerald-950/40 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4" style="border: 1px solid #a7f3d0;">

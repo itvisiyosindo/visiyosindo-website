@@ -38,6 +38,7 @@ use App\Http\Controllers\Dashboard\UserManagementController;
 use App\Http\Controllers\Student\StudentAuthController;
 use App\Http\Controllers\Student\StudentPortalController;
 use App\Http\Controllers\PublicCertificateController;
+use App\Http\Controllers\Admin\TrainingAttendanceController;
 use App\Http\Controllers\Admin\TrainingManagementController;
 use App\Http\Controllers\Frontend\CareerController as FrontendCareerController;
 use App\Http\Controllers\Frontend\NewsController;
@@ -376,6 +377,7 @@ Route::middleware(['auth'])->prefix('member')->name('student.')->group(function 
     Route::post('/enrollments/{id}/payment-proof', [StudentPortalController::class, 'uploadPaymentProof'])->name('enrollment.payment-proof');
     Route::get('/enrollments/{id}/payment-proof', [StudentPortalController::class, 'viewPaymentProof'])->name('enrollment.payment-proof.view');
     Route::get('/classroom/{id}', [StudentPortalController::class, 'classroom'])->name('classroom');
+    Route::post('/classroom/{enrollmentId}/attendance/{sessionId}', [StudentPortalController::class, 'checkInAttendance'])->name('classroom.attendance.checkin');
     Route::get('/classroom/{enrollmentId}/materials/{materialId}', [StudentPortalController::class, 'downloadMaterial'])->name('classroom.material');
     Route::post('/profile', [StudentPortalController::class, 'updateProfile'])->name('profile.update');
     Route::post('/password', [StudentPortalController::class, 'updatePassword'])->name('password.update');
@@ -1333,6 +1335,16 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/classes/{classId}/materials', [TrainingManagementController::class, 'materialsIndex'])->name('materials');
         Route::post('/classes/{classId}/materials', [TrainingManagementController::class, 'materialsStore'])->name('materials.store');
         Route::delete('/classes/{classId}/materials/{materialId}', [TrainingManagementController::class, 'materialsDestroy'])->name('materials.destroy');
+
+        // Attendance Management (Per Event + CSV Import/Export + Print)
+        Route::get('/attendances', [TrainingAttendanceController::class, 'index'])->name('attendances.index');
+        Route::post('/attendances/{classId}/sessions', [TrainingAttendanceController::class, 'storeSessions'])->name('attendances.sessions.store');
+        Route::delete('/attendances/{classId}/sessions/{sessionId}', [TrainingAttendanceController::class, 'destroySession'])->name('attendances.sessions.destroy');
+        Route::post('/attendances/{classId}/toggle', [TrainingAttendanceController::class, 'toggleAttendance'])->name('attendances.toggle');
+        Route::get('/attendances/{classId}/template', [TrainingAttendanceController::class, 'downloadTemplate'])->name('attendances.template');
+        Route::post('/attendances/{classId}/import', [TrainingAttendanceController::class, 'importCsv'])->name('attendances.import');
+        Route::get('/attendances/{classId}/export', [TrainingAttendanceController::class, 'exportCsv'])->name('attendances.export');
+        Route::get('/attendances/{classId}/print', [TrainingAttendanceController::class, 'printView'])->name('attendances.print');
 
         // Certificates List & PDF Upload
         Route::get('/certificates', [TrainingManagementController::class, 'certificatesIndex'])->name('certificates');

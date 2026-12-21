@@ -62,6 +62,18 @@ class TrainingClass extends Model
             ->orderBy('id');
     }
 
+    public function attendanceSessions(): HasMany
+    {
+        return $this->hasMany(TrainingAttendanceSession::class)
+            ->orderBy('session_date')
+            ->orderBy('id');
+    }
+
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(TrainingAttendance::class);
+    }
+
     public function activeEnrollmentsCount(): int
     {
         return $this->enrollments()

@@ -2024,6 +2024,18 @@
                                                 </a>
                                             </div>
                                         @elseif($enrollment->status === 'active')
+                                            @php
+                                                $hasTodayAttendance = $cls->relationLoaded('attendanceSessions')
+                                                    && $cls->attendanceSessions->contains(fn ($s) => $s->isToday());
+                                                $checkedInToday = in_array($cls->id, $todayAttendedClassIds ?? [], true);
+                                            @endphp
+                                            @if($hasTodayAttendance)
+                                                <a href="{{ route('student.classroom', $enrollment->id) }}#absensi"
+                                                    class="px-3 py-2 rounded-xl text-[11px] font-extrabold flex items-center justify-between gap-2 transition-colors {{ $checkedInToday ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800' }}">
+                                                    <span>{{ $checkedInToday ? '✓ Sudah absen hari ini' : 'Absensi hari ini dibuka — Klik untuk Hadir' }}</span>
+                                                    <span class="underline shrink-0">{{ $checkedInToday ? 'Lihat' : 'Absen' }}</span>
+                                                </a>
+                                            @endif
                                             <div class="flex flex-wrap items-center gap-2">
                                                 <a href="{{ route('student.classroom', $enrollment->id) }}"
                                                     style="background-color: #0c2a52; color: #ffffff;"

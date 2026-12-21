@@ -10,6 +10,8 @@ use App\Models\NewsPost;
 use App\Models\ProductContent;
 use App\Models\PromoBanner;
 use App\Models\StudentCertificate;
+use App\Models\TrainingAttendance;
+use App\Models\TrainingAttendanceSession;
 use App\Models\TrainingClass;
 use App\Models\TrainingEnrollment;
 use App\Models\TrainingMaterial;
@@ -48,6 +50,9 @@ class StudentPortalController extends Controller
         $withRelations = ['trainingClass', 'certificate'];
         if (Schema::hasTable('training_materials')) {
             $withRelations[] = 'trainingClass.materials';
+        }
+        if (Schema::hasTable('training_attendance_sessions')) {
+            $withRelations[] = 'trainingClass.attendanceSessions';
         }
         if (Schema::hasColumn('training_enrollments', 'affiliate_code_id')) {
             $withRelations[] = 'affiliateCode';
@@ -253,6 +258,26 @@ class StudentPortalController extends Controller
 
         $spotlightBanners = $this->buildSpotlightBanners($promoBanners, $availableClasses, $latestNews);
 
+        $todayAttendedClassIds = [];
+        if (Schema::hasTable('training_attendances') && Schema::hasTable('training_attendance_sessions')) {
+            $todayDate = now()->toDateString();
+            $todaySessionIds = $enrollments
+                ->filter(fn ($e) => $e->isPaid() && $e->trainingClass)
+                ->flatMap(fn ($e) => $e->trainingClass->attendanceSessions)
+                ->filter(fn ($s) => $s->session_date && $s->session_date->toDateString() === $todayDate)
+                ->pluck('id')
+                ->unique()
+                ->values();
+
+            if ($todaySessionIds->isNotEmpty()) {
+                $todayAttendedClassIds = TrainingAttendance::whereIn('training_attendance_session_id', $todaySessionIds)
+                    ->where('participant_key', TrainingAttendance::keyForUser($user->id))
+                    ->pluck('training_class_id')
+                    ->unique()
+                    ->all();
+            }
+        }
+
         return view('student.dashboard', compact(
             'user',
             'memberCardId',
@@ -272,7 +297,8 @@ class StudentPortalController extends Controller
             'withdrawals',
             'learningStats',
             'invoices',
-            'adminWhatsApp'
+            'adminWhatsApp',
+            'todayAttendedClassIds'
         ));
     }
 
@@ -824,9 +850,79 @@ class StudentPortalController extends Controller
             abort(403, 'Akses ruang kelas hanya tersedia setelah pembayaran diverifikasi.');
         }
 
+        $attendanceSessions = Schema::hasTable('training_attendance_sessions')
+            ? $enrollment->trainingClass->attendanceSessions()->get()
+            : collect();
+
+        $myAttendances = Schema::hasTable('training_attendances') && $attendanceSessions->isNotEmpty()
+            ? TrainingAttendance::where('training_class_id', $enrollment->training_class_id)
+                ->where('participant_key', TrainingAttendance::keyForUser((int) Auth::id()))
+                ->get()
+                ->keyBy('training_attendance_session_id')
+            : collect();
+
         $academySettings = AcademySetting::allSettings();
 
-        return view('student.classroom', compact('enrollment', 'academySettings'));
+        return view('student.classroom', compact(
+            'enrollment',
+            'academySettings',
+            'attendanceSessions',
+            'myAttendances'
+        ));
+    }
+
+    /**
+     * Record real-time student attendance for today's active session.
+     */
+    public function checkInAttendance(int $enrollmentId, int $sessionId): RedirectResponse
+    {
+        AcademySchemaEnsurer::ensure();
+
+        $user = Auth::user();
+
+        $enrollment = TrainingEnrollment::where('id', $enrollmentId)
+            ->where('user_id', $user->id)
+            ->firstOrFail();
+
+        if (!$enrollment->isPaid()) {
+            abort(403, 'Absensi hanya tersedia untuk peserta aktif.');
+        }
+
+        $session = TrainingAttendanceSession::where('id', $sessionId)
+            ->where('training_class_id', $enrollment->training_class_id)
+            ->firstOrFail();
+
+        if (!$session->isToday()) {
+            return redirect()->route('student.classroom', [$enrollment->id, '#absensi'])->with('toast', [
+                'type' => 'warning',
+                'message' => 'Absensi hanya dapat dilakukan pada tanggal sesi hari ini (' . $session->session_date->format('d/m/Y') . ').',
+            ]);
+        }
+
+        $attendance = TrainingAttendance::firstOrCreate(
+            [
+                'training_attendance_session_id' => $session->id,
+                'participant_key' => TrainingAttendance::keyForUser($user->id),
+            ],
+            [
+                'training_class_id' => $enrollment->training_class_id,
+                'user_id' => $user->id,
+                'training_enrollment_id' => $enrollment->id,
+                'participant_name' => $user->name,
+                'participant_institution' => $user->institution,
+                'status' => TrainingAttendance::STATUS_HADIR,
+                'checked_in_at' => now(),
+                'source' => TrainingAttendance::SOURCE_STUDENT,
+                'recorded_by' => $user->id,
+            ]
+        );
+
+        return redirect()->route('student.classroom', [$enrollment->id, '#absensi'])->with('toast', [
+            'type' => $attendance->wasRecentlyCreated ? 'success' : 'info',
+            'message' => $attendance->wasRecentlyCreated
+                ? 'Absensi kehadiran hari ini berhasil dicatat!'
+                : 'Anda sudah tercatat hadir pada sesi hari ini.',
+        ]);
     }
 
     /**
