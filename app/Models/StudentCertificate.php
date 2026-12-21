@@ -35,7 +35,7 @@ class StudentCertificate extends Model
 
     public function trainingClass(): BelongsTo
     {
-        return $this->belongsTo(TrainingClass::class);
+        return $this->belongsTo(TrainingClass::class)->withTrashed();
     }
 
     public function enrollment(): BelongsTo

@@ -1913,6 +1913,9 @@
                             @foreach($enrollments as $enrollment)
                                 @php
                                     $cls = $enrollment->trainingClass;
+                                @endphp
+                                @continue(!$cls)
+                                @php
                                     $cat = strtolower($cls->category ?? '');
                                     $isKalibrasi = str_contains($cat, 'kalibrasi');
                                     $isPPR = str_contains($cat, 'ppr');
