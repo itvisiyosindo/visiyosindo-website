@@ -1339,7 +1339,10 @@ Route::middleware(['auth'])->group(function () {
         // Attendance Management (Per Event + CSV Import/Export + Print)
         Route::get('/attendances', [TrainingAttendanceController::class, 'index'])->name('attendances.index');
         Route::post('/attendances/{classId}/sessions', [TrainingAttendanceController::class, 'storeSessions'])->name('attendances.sessions.store');
+        Route::put('/attendances/{classId}/sessions/{sessionId}', [TrainingAttendanceController::class, 'updateSession'])->name('attendances.sessions.update');
         Route::delete('/attendances/{classId}/sessions/{sessionId}', [TrainingAttendanceController::class, 'destroySession'])->name('attendances.sessions.destroy');
+        Route::put('/attendances/{classId}/participants', [TrainingAttendanceController::class, 'updateParticipant'])->name('attendances.participants.update');
+        Route::delete('/attendances/{classId}/participants', [TrainingAttendanceController::class, 'destroyParticipant'])->name('attendances.participants.destroy');
         Route::post('/attendances/{classId}/toggle', [TrainingAttendanceController::class, 'toggleAttendance'])->name('attendances.toggle');
         Route::get('/attendances/{classId}/template', [TrainingAttendanceController::class, 'downloadTemplate'])->name('attendances.template');
         Route::post('/attendances/{classId}/import', [TrainingAttendanceController::class, 'importCsv'])->name('attendances.import');

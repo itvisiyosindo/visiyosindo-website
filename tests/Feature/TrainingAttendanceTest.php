@@ -197,5 +197,52 @@ class TrainingAttendanceTest extends TestCase
         $this->actingAs($admin)
             ->get(route('dashboard.trainings.attendances.export', $class->id))
             ->assertOk();
+
+        // 4. Admin can edit a session date & label
+        $firstSession = TrainingAttendanceSession::where('training_class_id', $class->id)
+            ->orderBy('session_date')
+            ->firstOrFail();
+
+        $this->actingAs($admin)
+            ->put(route('dashboard.trainings.attendances.sessions.update', [$class->id, $firstSession->id]), [
+                'session_date' => '2025-10-15',
+                'label' => 'Hari 1 - Pembukaan',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('training_attendance_sessions', [
+            'id' => $firstSession->id,
+            'label' => 'Hari 1 - Pembukaan',
+        ]);
+
+        // 5. Admin can edit & delete an archive participant
+        $azzaKey = TrainingAttendance::keyForManual('Azza Azahra Ronald', 'Institut Teknologi Bandung');
+        $this->actingAs($admin)
+            ->put(route('dashboard.trainings.attendances.participants.update', $class->id), [
+                'participant_key' => $azzaKey,
+                'participant_name' => 'Azza A. Ronald',
+                'participant_institution' => 'ITB Bandung',
+            ])
+            ->assertRedirect();
+
+        $updatedKey = TrainingAttendance::keyForManual('Azza A. Ronald', 'ITB Bandung');
+        $this->assertDatabaseHas('training_attendances', [
+            'training_class_id' => $class->id,
+            'participant_key' => $updatedKey,
+            'participant_name' => 'Azza A. Ronald',
+            'participant_institution' => 'ITB Bandung',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('dashboard.trainings.attendances.participants.destroy', $class->id), [
+                'participant_key' => $updatedKey,
+                'participant_name' => 'Azza A. Ronald',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('training_attendances', [
+            'training_class_id' => $class->id,
+            'participant_key' => $updatedKey,
+        ]);
     }
 }

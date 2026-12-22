@@ -12,7 +12,30 @@
         'active' => 'attendances',
     ])
 
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{
+        editSessionOpen: false,
+        editSessionAction: '',
+        editSessionDate: '',
+        editSessionLabel: '',
+        editParticipantOpen: false,
+        editParticipantKey: '',
+        editParticipantUserId: '',
+        editParticipantName: '',
+        editParticipantInstitution: '',
+        openEditSession(action, date, label) {
+            this.editSessionAction = action;
+            this.editSessionDate = date;
+            this.editSessionLabel = label || '';
+            this.editSessionOpen = true;
+        },
+        openEditParticipant(key, userId, name, institution) {
+            this.editParticipantKey = key;
+            this.editParticipantUserId = userId || '';
+            this.editParticipantName = name;
+            this.editParticipantInstitution = institution || '';
+            this.editParticipantOpen = true;
+        }
+    }">
         <!-- Event Selector & Quick Stats -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-100 dark:border-slate-800">
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -182,18 +205,30 @@
                                                 @if($session->isToday())
                                                     <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[9px] font-black">HARI INI</span>
                                                 @endif
-                                                <form action="{{ route('dashboard.trainings.attendances.sessions.destroy', [$selectedClass->id, $session->id]) }}" method="POST"
-                                                    onsubmit="return confirm('Hapus tanggal {{ $session->session_date->format('d/m/Y') }} beserta data kehadiran di hari tersebut?')">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="text-[10px] font-bold text-rose-500 hover:text-rose-700 cursor-pointer" title="Hapus tanggal ini">
-                                                        hapus
+                                                @if($session->label)
+                                                    <span class="text-[10px] font-medium normal-case text-slate-400 max-w-[95px] truncate" title="{{ $session->label }}">{{ $session->label }}</span>
+                                                @endif
+                                                <div class="flex items-center gap-2 mt-0.5">
+                                                    <button type="button"
+                                                        @click="openEditSession(@js(route('dashboard.trainings.attendances.sessions.update', [$selectedClass->id, $session->id])), @js($session->session_date->format('Y-m-d')), @js($session->label ?? ''))"
+                                                        class="text-[10px] font-bold text-blue-600 hover:text-blue-800 cursor-pointer" title="Edit tanggal ini">
+                                                        edit
                                                     </button>
-                                                </form>
+                                                    <span class="text-slate-300">|</span>
+                                                    <form action="{{ route('dashboard.trainings.attendances.sessions.destroy', [$selectedClass->id, $session->id]) }}" method="POST"
+                                                        onsubmit="return confirm('Hapus tanggal {{ $session->session_date->format('d/m/Y') }} beserta data kehadiran di hari tersebut?')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="text-[10px] font-bold text-rose-500 hover:text-rose-700 cursor-pointer" title="Hapus tanggal ini">
+                                                            hapus
+                                                        </button>
+                                                    </form>
+                                                </div>
                                             </div>
                                         </th>
                                     @endforeach
                                     <th class="px-4 py-3.5 text-center min-w-[90px]">Total</th>
+                                    <th class="px-4 py-3.5 text-center min-w-[120px]">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="text-sm">
@@ -255,12 +290,96 @@
                                                 {{ $row['present_count'] }}/{{ $row['total_sessions'] }}
                                             </span>
                                         </td>
+                                        <td class="px-4 py-3 text-center">
+                                            <div class="inline-flex items-center justify-center gap-1.5">
+                                                <button type="button"
+                                                    @click="openEditParticipant(@js($row['participant_key']), @js($row['user_id'] ?? ''), @js($row['name']), @js($row['institution'] ?? ''))"
+                                                    class="px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 text-[11px] font-bold cursor-pointer">
+                                                    Edit
+                                                </button>
+                                                <form action="{{ route('dashboard.trainings.attendances.participants.destroy', $selectedClass->id) }}" method="POST"
+                                                    onsubmit="return confirm('{{ $row['is_registered'] ? 'Hapus semua catatan kehadiran ' . addslashes($row['name']) . ' pada event ini? (Pendaftaran kelas tidak dihapus)' : 'Hapus peserta arsip ' . addslashes($row['name']) . ' beserta semua data kehadirannya dari event ini?' }}')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <input type="hidden" name="participant_key" value="{{ $row['participant_key'] }}">
+                                                    <input type="hidden" name="participant_name" value="{{ $row['name'] }}">
+                                                    <button type="submit"
+                                                        class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 text-[11px] font-bold cursor-pointer">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
                 @endif
+            </div>
+
+            <!-- Modal Edit Tanggal Sesi -->
+            <div x-show="editSessionOpen" x-cloak
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+                @keydown.escape.window="editSessionOpen = false">
+                <div @click.away="editSessionOpen = false"
+                    class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-black text-slate-900 dark:text-white">Edit Tanggal Sesi</h3>
+                        <button type="button" @click="editSessionOpen = false" class="text-slate-400 hover:text-slate-600 font-bold cursor-pointer">&times;</button>
+                    </div>
+                    <form :action="editSessionAction" method="POST" class="space-y-4">
+                        @csrf
+                        @method('PUT')
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">Tanggal Sesi <span class="text-rose-500">*</span></label>
+                            <input type="date" name="session_date" x-model="editSessionDate" required
+                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">Catatan Sesi (Opsional)</label>
+                            <input type="text" name="label" x-model="editSessionLabel" placeholder="Contoh: Hari 1 - Teori"
+                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button type="button" @click="editSessionOpen = false" class="vb-btn-slate vb-action-btn cursor-pointer">Batal</button>
+                            <button type="submit" class="vb-navy-btn vb-action-btn cursor-pointer">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal Edit Data Peserta -->
+            <div x-show="editParticipantOpen" x-cloak
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+                @keydown.escape.window="editParticipantOpen = false">
+                <div @click.away="editParticipantOpen = false"
+                    class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-black text-slate-900 dark:text-white">Edit Data Peserta</h3>
+                        <button type="button" @click="editParticipantOpen = false" class="text-slate-400 hover:text-slate-600 font-bold cursor-pointer">&times;</button>
+                    </div>
+                    <form action="{{ route('dashboard.trainings.attendances.participants.update', $selectedClass->id) }}" method="POST" class="space-y-4">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="participant_key" x-model="editParticipantKey">
+                        <input type="hidden" name="user_id" x-model="editParticipantUserId">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">Nama Peserta <span class="text-rose-500">*</span></label>
+                            <input type="text" name="participant_name" x-model="editParticipantName" required
+                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">Instansi</label>
+                            <input type="text" name="participant_institution" x-model="editParticipantInstitution" placeholder="Contoh: RSUD Indrasari Rengat"
+                                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button type="button" @click="editParticipantOpen = false" class="vb-btn-slate vb-action-btn cursor-pointer">Batal</button>
+                            <button type="submit" class="vb-navy-btn vb-action-btn cursor-pointer">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         @else
             <div class="bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-slate-100 dark:border-slate-800 space-y-2">

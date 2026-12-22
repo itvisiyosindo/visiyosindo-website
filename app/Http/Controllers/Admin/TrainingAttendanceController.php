@@ -7,6 +7,7 @@ use App\Models\TrainingAttendance;
 use App\Models\TrainingAttendanceSession;
 use App\Models\TrainingClass;
 use App\Models\TrainingEnrollment;
+use App\Models\User;
 use App\Support\AcademySchemaEnsurer;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -123,6 +125,42 @@ class TrainingAttendanceController extends Controller
     }
 
     /**
+     * Update an existing attendance session's date or label.
+     */
+    public function updateSession(Request $request, int $classId, int $sessionId): RedirectResponse
+    {
+        $this->authorizeManager();
+
+        $session = TrainingAttendanceSession::where('id', $sessionId)
+            ->where('training_class_id', $classId)
+            ->firstOrFail();
+
+        $validated = $request->validate([
+            'session_date' => [
+                'required',
+                'date',
+                Rule::unique('training_attendance_sessions', 'session_date')
+                    ->where('training_class_id', $classId)
+                    ->ignore($session->id),
+            ],
+            'label' => ['nullable', 'string', 'max:120'],
+        ], [
+            'session_date.required' => 'Tanggal sesi wajib diisi.',
+            'session_date.unique' => 'Tanggal sesi tersebut sudah ada pada event ini.',
+        ]);
+
+        $session->update([
+            'session_date' => Carbon::parse($validated['session_date'])->toDateString(),
+            'label' => !empty($validated['label']) ? trim($validated['label']) : null,
+        ]);
+
+        return redirect()->route('dashboard.trainings.attendances.index', ['class_id' => $classId])->with('toast', [
+            'type' => 'success',
+            'message' => 'Tanggal sesi absensi berhasil diperbarui.',
+        ]);
+    }
+
+    /**
      * Delete an attendance session date (and its attendance records).
      */
     public function destroySession(int $classId, int $sessionId): RedirectResponse
@@ -139,6 +177,108 @@ class TrainingAttendanceController extends Controller
         return redirect()->route('dashboard.trainings.attendances.index', ['class_id' => $classId])->with('toast', [
             'type' => 'success',
             'message' => "Tanggal absensi {$dateLabel} berhasil dihapus.",
+        ]);
+    }
+
+    /**
+     * Edit participant name and institution across an event's attendance records.
+     */
+    public function updateParticipant(Request $request, int $classId): RedirectResponse
+    {
+        $this->authorizeManager();
+
+        $trainingClass = TrainingClass::findOrFail($classId);
+
+        $validated = $request->validate([
+            'participant_key' => ['required', 'string', 'max:191'],
+            'participant_name' => ['required', 'string', 'max:255'],
+            'participant_institution' => ['nullable', 'string', 'max:255'],
+            'user_id' => ['nullable', 'integer'],
+        ], [
+            'participant_name.required' => 'Nama peserta wajib diisi.',
+        ]);
+
+        $oldKey = $validated['participant_key'];
+        $newName = trim($validated['participant_name']);
+        $newInstitution = !empty($validated['participant_institution']) ? trim($validated['participant_institution']) : null;
+        $userId = !empty($validated['user_id']) ? (int) $validated['user_id'] : null;
+
+        DB::transaction(function () use ($trainingClass, $oldKey, $newName, $newInstitution, $userId) {
+            if ($userId) {
+                User::where('id', $userId)->update([
+                    'name' => $newName,
+                    'institution' => $newInstitution,
+                ]);
+
+                TrainingAttendance::where('training_class_id', $trainingClass->id)
+                    ->where('participant_key', $oldKey)
+                    ->update([
+                        'participant_name' => $newName,
+                        'participant_institution' => $newInstitution,
+                    ]);
+
+                return;
+            }
+
+            $newKey = TrainingAttendance::keyForManual($newName, $newInstitution);
+            $records = TrainingAttendance::where('training_class_id', $trainingClass->id)
+                ->where('participant_key', $oldKey)
+                ->get();
+
+            foreach ($records as $record) {
+                if ($newKey !== $oldKey) {
+                    $conflict = TrainingAttendance::where('training_attendance_session_id', $record->training_attendance_session_id)
+                        ->where('participant_key', $newKey)
+                        ->exists();
+
+                    if ($conflict) {
+                        $record->delete();
+                        continue;
+                    }
+                }
+
+                $record->update([
+                    'participant_key' => $newKey,
+                    'participant_name' => $newName,
+                    'participant_institution' => $newInstitution,
+                ]);
+            }
+        });
+
+        return redirect()->route('dashboard.trainings.attendances.index', ['class_id' => $trainingClass->id])->with('toast', [
+            'type' => 'success',
+            'message' => "Data peserta \"{$newName}\" berhasil diperbarui.",
+        ]);
+    }
+
+    /**
+     * Delete all attendance records for a participant in this event.
+     */
+    public function destroyParticipant(Request $request, int $classId): RedirectResponse
+    {
+        $this->authorizeManager();
+
+        $trainingClass = TrainingClass::findOrFail($classId);
+
+        $validated = $request->validate([
+            'participant_key' => ['required', 'string', 'max:191'],
+            'participant_name' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $deleted = TrainingAttendance::where('training_class_id', $trainingClass->id)
+            ->where('participant_key', $validated['participant_key'])
+            ->delete();
+
+        $name = trim((string) ($validated['participant_name'] ?? 'Peserta'));
+        $isRegistered = str_starts_with($validated['participant_key'], 'u:');
+
+        return redirect()->route('dashboard.trainings.attendances.index', ['class_id' => $trainingClass->id])->with('toast', [
+            'type' => $deleted > 0 ? 'success' : 'info',
+            'message' => $deleted > 0
+                ? ($isRegistered
+                    ? "Semua data kehadiran {$name} pada event ini ({$deleted} hari) berhasil dihapus."
+                    : "Peserta arsip {$name} beserta {$deleted} data kehadirannya berhasil dihapus.")
+                : "Tidak ada data kehadiran yang perlu dihapus untuk {$name}.",
         ]);
     }
 
