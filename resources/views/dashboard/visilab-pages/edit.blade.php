@@ -496,7 +496,7 @@
                 </div>
 
                 <!-- Store as JSON -->
-                <input type="hidden" name="additional_data" x-model="getJSON()">
+                <input type="hidden" name="additional_data" :value="getJSON()">
 
                 <div class="space-y-6">
                     @if($page->slug === 'membership-visilab')
@@ -699,6 +699,121 @@
                             class="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"
                         ></textarea>
                     </div>
+
+                    @if($page->slug === 'ppr')
+                    <!-- Jadwal PPR TK. 2 Tahun 2027 (Jakarta & Pekanbaru) -->
+                    <div class="p-5 border border-purple-200 dark:border-purple-800 rounded-xl bg-purple-50/40 dark:bg-purple-950/20 space-y-5">
+                        <div>
+                            <h3 class="font-semibold text-slate-900 dark:text-white text-base">Jadwal PPR TK. 2 Tahun 2027 (JKT &amp; PKU)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                Tabel jadwal ini tampil tepat sebelum bagian <strong>Informasi Lengkap</strong> pada halaman PPR. Tambahkan tanggal Pelatihan, Ujian SIB, dan link pendaftaran masing-masing jadwal.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Judul Bagian Jadwal</label>
+                                <input type="text" x-model="data.schedule_title"
+                                    placeholder="Jadwal Pelatihan PPR TK. 2 Medik Tahun 2027"
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Catatan Ketentuan Kuota</label>
+                                <input type="text" x-model="data.schedule_quota_note"
+                                    placeholder="Catatan: Apabila kuota peserta tidak terpenuhi, jadwal pelatihan akan digeser ke jadwal berikutnya."
+                                    class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                            <!-- Cabang Jakarta (JKT) -->
+                            <div class="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-semibold text-sm text-purple-700 dark:text-purple-300">Cabang Jakarta (JKT)</h4>
+                                    <button type="button" @click="addSchedule('jkt')"
+                                        class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-600 hover:bg-purple-700 text-white cursor-pointer">
+                                        + Tambah Jadwal JKT
+                                    </button>
+                                </div>
+
+                                <template x-if="data.schedules_jkt.length === 0">
+                                    <p class="text-xs text-slate-400 italic py-2">Belum ada jadwal Jakarta. Klik "+ Tambah Jadwal JKT".</p>
+                                </template>
+
+                                <div class="space-y-3">
+                                    <template x-for="(row, idx) in data.schedules_jkt" :key="'jkt-' + idx">
+                                        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs font-bold text-slate-500" x-text="'Jadwal JKT #' + (idx + 1)"></span>
+                                                <button type="button" @click="removeSchedule('jkt', idx)" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Hapus</button>
+                                            </div>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                <div>
+                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Tanggal Pelatihan</label>
+                                                    <input type="text" x-model="row.training_date" placeholder="Contoh: 12 - 16 Jan 2027"
+                                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Tanggal Ujian SIB</label>
+                                                    <input type="text" x-model="row.exam_date" placeholder="Contoh: 17 - 18 Jan 2027"
+                                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Link Pendaftaran (Opsional)</label>
+                                                <input type="url" x-model="row.register_url" placeholder="https://forms.gle/... atau link pendaftaran"
+                                                    class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <!-- Cabang Pekanbaru (PKU) -->
+                            <div class="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="font-semibold text-sm text-violet-700 dark:text-violet-300">Cabang Pekanbaru (PKU)</h4>
+                                    <button type="button" @click="addSchedule('pku')"
+                                        class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-600 hover:bg-violet-700 text-white cursor-pointer">
+                                        + Tambah Jadwal PKU
+                                    </button>
+                                </div>
+
+                                <template x-if="data.schedules_pku.length === 0">
+                                    <p class="text-xs text-slate-400 italic py-2">Belum ada jadwal Pekanbaru. Klik "+ Tambah Jadwal PKU".</p>
+                                </template>
+
+                                <div class="space-y-3">
+                                    <template x-for="(row, idx) in data.schedules_pku" :key="'pku-' + idx">
+                                        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs font-bold text-slate-500" x-text="'Jadwal PKU #' + (idx + 1)"></span>
+                                                <button type="button" @click="removeSchedule('pku', idx)" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Hapus</button>
+                                            </div>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                                <div>
+                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Tanggal Pelatihan</label>
+                                                    <input type="text" x-model="row.training_date" placeholder="Contoh: 19 - 23 Jan 2027"
+                                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Tanggal Ujian SIB</label>
+                                                    <input type="text" x-model="row.exam_date" placeholder="Contoh: 24 - 25 Jan 2027"
+                                                        class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Link Pendaftaran (Opsional)</label>
+                                                <input type="url" x-model="row.register_url" placeholder="https://forms.gle/... atau link pendaftaran"
+                                                    class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
 
                     <!-- Flyer Image Uploads (Jakarta & Pekanbaru) -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1119,7 +1234,11 @@ function pprDataManager(initialData) {
         materials: [],
         flyer_image: '',
         flyer_image_pku: '',
-        gallery_images: []
+        gallery_images: [],
+        schedule_title: 'Jadwal Pelatihan PPR TK. 2 Medik Tahun 2027',
+        schedule_quota_note: 'Catatan: Apabila kuota peserta tidak terpenuhi, jadwal pelatihan akan digeser ke jadwal berikutnya.',
+        schedules_jkt: [],
+        schedules_pku: []
     };
     
     // Merge initialData with defaultData, ensuring nested objects are properly merged
@@ -1129,7 +1248,9 @@ function pprDataManager(initialData) {
         pricing: {
             ...defaultData.pricing,
             ...(initialData.pricing || {})
-        }
+        },
+        schedules_jkt: Array.isArray(initialData.schedules_jkt) ? initialData.schedules_jkt : [],
+        schedules_pku: Array.isArray(initialData.schedules_pku) ? initialData.schedules_pku : []
     };
     
     return {
@@ -1138,6 +1259,20 @@ function pprDataManager(initialData) {
         requirementsText: (mergedData.requirements || []).join('\n'),
         participantsText: (mergedData.target_participants || []).join('\n'),
         materialsText: (mergedData.materials || []).join('\n'),
+
+        addSchedule(branch) {
+            const key = branch === 'pku' ? 'schedules_pku' : 'schedules_jkt';
+            this.data[key].push({
+                training_date: '',
+                exam_date: '',
+                register_url: ''
+            });
+        },
+
+        removeSchedule(branch, idx) {
+            const key = branch === 'pku' ? 'schedules_pku' : 'schedules_jkt';
+            this.data[key].splice(idx, 1);
+        },
         
         getJSON() {
             return JSON.stringify(this.data);

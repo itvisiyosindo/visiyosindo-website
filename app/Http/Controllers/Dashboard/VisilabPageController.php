@@ -258,6 +258,53 @@ class VisilabPageController extends Controller
                 $additionalData['gallery_images'] = array_values($galleryImages);
             }
 
+            // Handle Visi Academy PPR 2027 Schedules (JKT & PKU)
+            if ($slug === 'ppr') {
+                $sanitizeScheduleRows = function (mixed $rows): array {
+                    if (!is_array($rows)) {
+                        return [];
+                    }
+
+                    $clean = [];
+                    foreach ($rows as $row) {
+                        if (!is_array($row)) {
+                            continue;
+                        }
+                        $trainingDate = trim((string) ($row['training_date'] ?? ''));
+                        $examDate = trim((string) ($row['exam_date'] ?? ''));
+                        $registerUrl = trim((string) ($row['register_url'] ?? ''));
+
+                        if ($trainingDate === '' && $examDate === '' && $registerUrl === '') {
+                            continue;
+                        }
+
+                        if ($registerUrl !== '') {
+                            if (!preg_match('~^https?://~i', $registerUrl)) {
+                                $registerUrl = 'https://' . ltrim($registerUrl, '/');
+                            }
+                            if (!filter_var($registerUrl, FILTER_VALIDATE_URL)) {
+                                $registerUrl = '';
+                            }
+                        }
+
+                        $clean[] = [
+                            'training_date' => $trainingDate,
+                            'exam_date' => $examDate,
+                            'register_url' => $registerUrl,
+                        ];
+                    }
+
+                    return $clean;
+                };
+
+                $additionalData['schedule_title'] = trim((string) ($additionalData['schedule_title'] ?? ''))
+                    ?: 'Jadwal Pelatihan PPR TK. 2 Medik Tahun 2027';
+                $additionalData['schedule_quota_note'] = trim((string) ($additionalData['schedule_quota_note'] ?? ''))
+                    ?: 'Catatan: Apabila kuota peserta tidak terpenuhi, jadwal pelatihan akan digeser ke jadwal berikutnya.';
+                $additionalData['schedules_jkt'] = $sanitizeScheduleRows($additionalData['schedules_jkt'] ?? []);
+                $additionalData['schedules_pku'] = $sanitizeScheduleRows($additionalData['schedules_pku'] ?? []);
+            }
+
             // Don't json_encode - let the model's cast handle it
             $validated['additional_data'] = $additionalData;
         }

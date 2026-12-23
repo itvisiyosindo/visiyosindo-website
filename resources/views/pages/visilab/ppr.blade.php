@@ -186,6 +186,107 @@
         </div>
     </section>
 
+    {{-- Jadwal Pelatihan PPR TK. 2 Tahun 2027 (Jakarta & Pekanbaru) --}}
+    @php
+        $scheduleTitle = $page->additional_data['schedule_title'] ?? 'Jadwal Pelatihan PPR TK. 2 Medik Tahun 2027';
+        $scheduleQuotaNote = $page->additional_data['schedule_quota_note'] ?? 'Catatan: Apabila kuota peserta tidak terpenuhi, jadwal pelatihan akan digeser ke jadwal berikutnya.';
+        $schedulesJkt = array_values($page->additional_data['schedules_jkt'] ?? []);
+        $schedulesPku = array_values($page->additional_data['schedules_pku'] ?? []);
+    @endphp
+    <section id="jadwal-ppr-2027" class="py-16 lg:py-24 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 relative overflow-hidden">
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10" data-gsap="fade-up">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-sm font-semibold mb-4">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    <span>Coming Soon &bull; Jadwal 2027</span>
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-3">
+                    {{ $scheduleTitle }}
+                </h2>
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400">
+                    Pilih tanggal pelaksanaan cabang Jakarta (JKT) atau Pekanbaru (PKU) dan klik tombol daftar pada jadwal yang diinginkan.
+                </p>
+            </div>
+
+            <!-- Ketentuan Kuota -->
+            <div class="max-w-4xl mx-auto mb-10 rounded-2xl p-4 sm:p-5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3" data-gsap="fade-up">
+                <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <p class="text-sm font-medium text-amber-900 dark:text-amber-200 leading-relaxed">
+                    {{ $scheduleQuotaNote }}
+                </p>
+            </div>
+
+            <!-- 2-Column Schedule Tables: JKT & PKU -->
+            <div class="va-schedule-grid" data-gsap="fade-up">
+                @foreach([
+                    ['code' => 'JKT', 'label' => 'Jakarta (JKT)', 'accent' => 'from-purple-600 to-indigo-600', 'rows' => $schedulesJkt],
+                    ['code' => 'PKU', 'label' => 'Pekanbaru (PKU)', 'accent' => 'from-violet-600 to-fuchsia-600', 'rows' => $schedulesPku],
+                ] as $branch)
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-lg overflow-hidden flex flex-col">
+                        <div class="px-6 py-4 bg-gradient-to-r {{ $branch['accent'] }} text-white flex items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-white/80 block">Cabang Pelaksanaan</span>
+                                <h3 class="text-lg sm:text-xl font-bold text-white">{{ $branch['label'] }}</h3>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-white">
+                                {{ count($branch['rows']) }} Jadwal
+                            </span>
+                        </div>
+
+                        <div class="overflow-x-auto flex-1">
+                            <table class="va-schedule-table w-full text-left">
+                                <thead>
+                                    <tr class="bg-slate-100/90 dark:bg-slate-900/70 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
+                                        <th class="px-4 py-3">Pelatihan</th>
+                                        <th class="px-4 py-3">Ujian SIB</th>
+                                        <th class="px-4 py-3 text-right">Pendaftaran</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200/80 dark:divide-slate-700/70 text-sm">
+                                    @forelse($branch['rows'] as $row)
+                                        <tr class="bg-white/80 dark:bg-slate-900/40 hover:bg-purple-50/60 dark:hover:bg-purple-900/20 transition-colors">
+                                            <td class="px-4 py-3.5 font-semibold text-slate-900 dark:text-white">
+                                                {{ $row['training_date'] ?: '-' }}
+                                            </td>
+                                            <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                                                {{ $row['exam_date'] ?: '-' }}
+                                            </td>
+                                            <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                                                @if(!empty($row['register_url']))
+                                                    <a href="{{ $row['register_url'] }}" target="_blank" rel="noopener noreferrer"
+                                                        class="va-register-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white transition-all">
+                                                        <span>Daftar</span>
+                                                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                                        </svg>
+                                                    </a>
+                                                @else
+                                                    <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                        Segera Dibuka
+                                                    </span>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="3" class="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                                                Jadwal cabang {{ $branch['label'] }} tahun 2027 segera diumumkan.
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
     {{-- Details Section - Rincian --}}
     <section class="py-20 lg:py-28 bg-slate-50 dark:bg-slate-800/50 relative overflow-hidden">
         <div class="absolute inset-0 opacity-50">
@@ -806,6 +907,23 @@
             display: grid;
             grid-template-columns: 1fr;
             gap: 2rem;
+        }
+        .va-schedule-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        @media (min-width: 1024px) {
+            .va-schedule-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 2rem;
+            }
+        }
+        .va-register-btn {
+            background: linear-gradient(90deg, #7c3aed, #6d28d9);
+        }
+        .va-register-btn:hover {
+            background: linear-gradient(90deg, #6d28d9, #5b21b6);
         }
         @media (min-width: 768px) {
             .va-details-grid {
