@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\VisilabPage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -12,15 +13,44 @@ use Illuminate\Http\JsonResponse;
 
 class VisilabPageController extends Controller
 {
+    private function authorizeAccess(string $permission, ?string $slug = null): void
+    {
+        $user = Auth::user();
+        if (!$user) {
+            abort(403, 'Akses ditolak.');
+        }
+
+        if ($user->isAdmin() || $user->hasAllPermissions([$permission])) {
+            return;
+        }
+
+        if ($user->isAcademyAdmin() || $user->isDirector()) {
+            if ($slug === null || VisilabPage::isAcademyPage($slug)) {
+                return;
+            }
+        }
+
+        abort(403, 'Anda tidak memiliki izin untuk mengakses halaman ini.');
+    }
+
     /**
      * Display a listing of Visilab pages
      */
     public function index(): View
     {
+        $this->authorizeAccess('view-visilab-pages');
+
         VisilabPage::ensureQualityAssuranceRename();
         VisilabPage::ensureEvaluasiTldExists();
         VisilabPage::ensureVisiAcademyPagesExist();
-        $pages = VisilabPage::orderBy('name')->get();
+
+        $user = Auth::user();
+        $query = VisilabPage::orderBy('name');
+        if ($user && !$user->isAdmin() && !$user->hasAllPermissions(['view-visilab-pages']) && $user->isAcademyAdmin()) {
+            $query->whereIn('slug', ['ppr', 'penyegaran-ppr', 'webinar-edukasi', 'membership-visilab', 'lab-xray']);
+        }
+
+        $pages = $query->get();
         
         return view('dashboard.visilab-pages.index', compact('pages'));
     }
@@ -30,6 +60,8 @@ class VisilabPageController extends Controller
      */
     public function edit(string $slug): View
     {
+        $this->authorizeAccess('edit-visilab-pages', $slug);
+
         if ($slug === 'uji-kesesuaian') {
             VisilabPage::ensureQualityAssuranceRename();
         } elseif ($slug === 'evaluasi-tld') {
@@ -59,27 +91,33 @@ class VisilabPageController extends Controller
      */
     public function update(Request $request, string $slug): RedirectResponse
     {
+        $this->authorizeAccess('edit-visilab-pages', $slug);
+
         $page = VisilabPage::where('slug', $slug)->firstOrFail();
+
+        $isAcademyPage = VisilabPage::isAcademyPage($slug);
+        $titleRule = $isAcademyPage ? 'nullable|string|max:255' : 'required|string|max:255';
+        $descRule = $isAcademyPage ? 'nullable|string' : 'required|string';
 
         $rules = [
             'hero_title' => 'required|string|max:255',
             'hero_description' => 'required|string',
-            'services_title' => 'required|string|max:255',
+            'services_title' => $titleRule,
             'services_content' => 'nullable|array',
             'services_content.*.title' => 'required|string|max:255',
             'services_content.*.description' => 'required|string',
             'services_content.*.icon' => 'nullable|string|max:100',
             'services_content.*.features' => 'nullable|array',
             'services_content.*.color' => 'nullable|string|max:50',
-            'process_title' => 'required|string|max:255',
+            'process_title' => $titleRule,
             'process_steps' => 'nullable|array',
             'process_steps.*.id' => 'required|integer',
             'process_steps.*.title' => 'required|string|max:255',
             'process_steps.*.description' => 'required|string',
             'process_steps.*.detail' => 'nullable|string',
             'process_steps.*.color' => 'nullable|string|max:50',
-            'cta_title' => 'required|string|max:255',
-            'cta_description' => 'required|string',
+            'cta_title' => $titleRule,
+            'cta_description' => $descRule,
             'additional_data' => 'nullable|json',
             'is_active' => 'boolean',
             // Visi Academy file uploads (PPR, Penyegaran PPR, Webinar Edukasi, Lab X-Ray)
@@ -95,7 +133,6 @@ class VisilabPageController extends Controller
         ];
 
         $introImageLimit = VisilabPage::introImageLimit($slug);
-        $isAcademyPage = VisilabPage::isAcademyPage($slug);
 
         if (!$isAcademyPage) {
             $rules = array_merge($rules, [
@@ -309,11 +346,22 @@ class VisilabPageController extends Controller
             $validated['additional_data'] = $additionalData;
         }
 
+        if ($isAcademyPage) {
+            $validated['services_title'] = $validated['services_title'] ?: ($page->services_title ?: 'Informasi Lengkap');
+            $validated['process_title'] = $validated['process_title'] ?: ($page->process_title ?: 'Alur Program');
+            $validated['cta_title'] = $validated['cta_title'] ?: ($page->cta_title ?: 'Hubungi Kami');
+            $validated['cta_description'] = $validated['cta_description'] ?: ($page->cta_description ?: 'Hubungi tim Visi Academy untuk informasi lebih lanjut.');
+        }
+
         $page->update($validated);
 
         return redirect()
-            ->route('dashboard.visilab-pages.index')
-            ->with('success', "Halaman {$page->name} berhasil diperbarui!");
+            ->route('dashboard.visilab-pages.edit', $page->slug)
+            ->with('success', "Halaman {$page->name} berhasil diperbarui!")
+            ->with('toast', [
+                'type' => 'success',
+                'message' => "Perubahan halaman {$page->name} berhasil disimpan!",
+            ]);
     }
 
     /**
@@ -321,6 +369,8 @@ class VisilabPageController extends Controller
      */
     public function toggleStatus(string $slug): JsonResponse
     {
+        $this->authorizeAccess('edit-visilab-pages', $slug);
+
         $page = VisilabPage::where('slug', $slug)->firstOrFail();
         
         $page->is_active = !$page->is_active;

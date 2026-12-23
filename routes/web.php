@@ -1082,12 +1082,12 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/{encryptedId}', [TestimonialController::class, 'destroy'])->name('destroy')->middleware('permission:delete-testimonials');
     });
 
-    // Visilab Pages Management
+    // Visilab Pages Management (Admin/Permissioned users + Academy Admin for Visi Academy pages)
     Route::prefix('dashboard/visilab-pages')->name('dashboard.visilab-pages.')->group(function () {
-        Route::get('/', [VisilabPageController::class, 'index'])->name('index')->middleware('permission:view-visilab-pages');
-        Route::get('/{slug}/edit', [VisilabPageController::class, 'edit'])->name('edit')->middleware('permission:edit-visilab-pages');
-        Route::put('/{slug}', [VisilabPageController::class, 'update'])->name('update')->middleware('permission:edit-visilab-pages');
-        Route::post('/{slug}/toggle-status', [VisilabPageController::class, 'toggleStatus'])->name('toggle-status')->middleware('permission:edit-visilab-pages');
+        Route::get('/', [VisilabPageController::class, 'index'])->name('index');
+        Route::get('/{slug}/edit', [VisilabPageController::class, 'edit'])->name('edit');
+        Route::put('/{slug}', [VisilabPageController::class, 'update'])->name('update');
+        Route::post('/{slug}/toggle-status', [VisilabPageController::class, 'toggleStatus'])->name('toggle-status');
     });
 
     // Team Visilab Management

@@ -193,88 +193,89 @@
         $schedulesJkt = array_values($page->additional_data['schedules_jkt'] ?? []);
         $schedulesPku = array_values($page->additional_data['schedules_pku'] ?? []);
     @endphp
-    <section id="jadwal-ppr-2027" class="py-16 lg:py-24 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 relative overflow-hidden">
+    <section id="jadwal-ppr-2027" class="va-schedule-section">
+        <div class="va-schedule-glow" aria-hidden="true"></div>
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-10" data-gsap="fade-up">
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 text-sm font-semibold mb-4">
+                <span class="va-schedule-pill">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                     <span>Coming Soon &bull; Jadwal 2027</span>
                 </span>
-                <h2 class="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mb-3">
-                    {{ $scheduleTitle }}
+                <h2 class="va-schedule-heading">
+                    {!! preg_replace('/(202\d)/', '<span class="va-schedule-accent">$1</span>', e($scheduleTitle)) !!}
                 </h2>
-                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400">
-                    Pilih tanggal pelaksanaan cabang Jakarta (JKT) atau Pekanbaru (PKU) dan klik tombol daftar pada jadwal yang diinginkan.
+                <p class="va-schedule-subtitle">
+                    Pilih jadwal pelaksanaan cabang Jakarta (JKT) atau Pekanbaru (PKU) dan daftar langsung pada tanggal pilihan Anda.
                 </p>
             </div>
 
             <!-- Ketentuan Kuota -->
-            <div class="max-w-4xl mx-auto mb-10 rounded-2xl p-4 sm:p-5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3" data-gsap="fade-up">
-                <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <p class="text-sm font-medium text-amber-900 dark:text-amber-200 leading-relaxed">
-                    {{ $scheduleQuotaNote }}
-                </p>
+            <div class="va-quota-notice" data-gsap="fade-up">
+                <div class="va-quota-icon" aria-hidden="true">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <p class="va-quota-text">{{ $scheduleQuotaNote }}</p>
             </div>
 
-            <!-- 2-Column Schedule Tables: JKT & PKU -->
+            <!-- 2-Column Schedule Cards: JKT & PKU -->
             <div class="va-schedule-grid" data-gsap="fade-up">
                 @foreach([
-                    ['code' => 'JKT', 'label' => 'Jakarta (JKT)', 'accent' => 'from-purple-600 to-indigo-600', 'rows' => $schedulesJkt],
-                    ['code' => 'PKU', 'label' => 'Pekanbaru (PKU)', 'accent' => 'from-violet-600 to-fuchsia-600', 'rows' => $schedulesPku],
+                    ['code' => 'JKT', 'label' => 'Jakarta', 'headClass' => 'is-jkt', 'rows' => $schedulesJkt],
+                    ['code' => 'PKU', 'label' => 'Pekanbaru', 'headClass' => 'is-pku', 'rows' => $schedulesPku],
                 ] as $branch)
-                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-lg overflow-hidden flex flex-col">
-                        <div class="px-6 py-4 bg-gradient-to-r {{ $branch['accent'] }} text-white flex items-center justify-between gap-3">
-                            <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-white/80 block">Cabang Pelaksanaan</span>
-                                <h3 class="text-lg sm:text-xl font-bold text-white">{{ $branch['label'] }}</h3>
+                    <div class="va-schedule-card">
+                        <div class="va-schedule-card-head {{ $branch['headClass'] }}">
+                            <div class="va-branch-title-wrap">
+                                <span class="va-branch-code">{{ $branch['code'] }}</span>
+                                <div>
+                                    <span class="va-branch-kicker">Cabang Pelaksanaan</span>
+                                    <h3 class="va-branch-title">{{ $branch['label'] }} ({{ $branch['code'] }})</h3>
+                                </div>
                             </div>
-                            <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold text-white">
-                                {{ count($branch['rows']) }} Jadwal
+                            <span class="va-branch-count">
+                                {{ count($branch['rows']) > 0 ? count($branch['rows']) . ' Jadwal' : 'Coming Soon' }}
                             </span>
                         </div>
 
-                        <div class="overflow-x-auto flex-1">
-                            <table class="va-schedule-table w-full text-left">
+                        <div class="va-schedule-table-wrap">
+                            <table class="va-schedule-table">
                                 <thead>
-                                    <tr class="bg-slate-100/90 dark:bg-slate-900/70 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-700">
-                                        <th class="px-4 py-3">Pelatihan</th>
-                                        <th class="px-4 py-3">Ujian SIB</th>
-                                        <th class="px-4 py-3 text-right">Pendaftaran</th>
+                                    <tr>
+                                        <th class="col-no">No</th>
+                                        <th>Pelatihan</th>
+                                        <th>Ujian SIB</th>
+                                        <th class="col-action">Daftar</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-slate-200/80 dark:divide-slate-700/70 text-sm">
-                                    @forelse($branch['rows'] as $row)
-                                        <tr class="bg-white/80 dark:bg-slate-900/40 hover:bg-purple-50/60 dark:hover:bg-purple-900/20 transition-colors">
-                                            <td class="px-4 py-3.5 font-semibold text-slate-900 dark:text-white">
-                                                {{ $row['training_date'] ?: '-' }}
+                                <tbody>
+                                    @forelse($branch['rows'] as $rowIdx => $row)
+                                        <tr>
+                                            <td class="col-no">
+                                                <span class="va-row-num">{{ str_pad((string) ($rowIdx + 1), 2, '0', STR_PAD_LEFT) }}</span>
                                             </td>
-                                            <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300">
-                                                {{ $row['exam_date'] ?: '-' }}
-                                            </td>
-                                            <td class="px-4 py-3.5 text-right whitespace-nowrap">
+                                            <td class="col-train">{{ $row['training_date'] ?: '-' }}</td>
+                                            <td class="col-exam">{{ $row['exam_date'] ?: '-' }}</td>
+                                            <td class="col-action">
                                                 @if(!empty($row['register_url']))
-                                                    <a href="{{ $row['register_url'] }}" target="_blank" rel="noopener noreferrer"
-                                                        class="va-register-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold text-white transition-all">
+                                                    <a href="{{ $row['register_url'] }}" target="_blank" rel="noopener noreferrer" class="va-register-btn">
                                                         <span>Daftar</span>
                                                         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                                                         </svg>
                                                     </a>
                                                 @else
-                                                    <span class="inline-block px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                                                        Segera Dibuka
-                                                    </span>
+                                                    <span class="va-soon-chip">Segera Dibuka</span>
                                                 @endif
                                             </td>
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="3" class="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                                                Jadwal cabang {{ $branch['label'] }} tahun 2027 segera diumumkan.
+                                            <td colspan="4" class="va-empty-cell">
+                                                Jadwal cabang {{ $branch['label'] }} ({{ $branch['code'] }}) tahun 2027 segera diumumkan.
                                             </td>
                                         </tr>
                                     @endforelse
@@ -908,10 +909,120 @@
             grid-template-columns: 1fr;
             gap: 2rem;
         }
+        .va-schedule-section {
+            position: relative;
+            overflow: hidden;
+            padding: 4.5rem 0 5.5rem;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border-top: 1px solid #e2e8f0;
+        }
+        .dark .va-schedule-section {
+            background: linear-gradient(180deg, #0f172a 0%, #141c30 100%);
+            border-top-color: rgba(148, 163, 184, 0.14);
+        }
+        .va-schedule-glow {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.14), transparent 60%);
+        }
+        .va-schedule-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.45rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            background: rgba(124, 58, 237, 0.1);
+            color: #6d28d9;
+            border: 1px solid rgba(124, 58, 237, 0.22);
+        }
+        .dark .va-schedule-pill {
+            background: rgba(139, 92, 246, 0.18);
+            color: #c4b5fd;
+            border-color: rgba(167, 139, 250, 0.3);
+        }
+        .va-schedule-heading {
+            font-size: clamp(1.875rem, 3.2vw, 2.75rem);
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            color: #0f172a;
+            margin: 0 0 0.75rem;
+        }
+        .dark .va-schedule-heading {
+            color: #ffffff;
+        }
+        .va-schedule-accent {
+            background: linear-gradient(90deg, #9333ea, #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .dark .va-schedule-accent {
+            background: linear-gradient(90deg, #c084fc, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .va-schedule-subtitle {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #475569;
+            margin: 0;
+        }
+        .dark .va-schedule-subtitle {
+            color: #94a3b8;
+        }
+        .va-quota-notice {
+            max-width: 56rem;
+            margin: 0 auto 2.25rem;
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.08);
+        }
+        .dark .va-quota-notice {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(251, 191, 36, 0.28);
+            box-shadow: none;
+        }
+        .va-quota-icon {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 0.75rem;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(245, 158, 11, 0.16);
+            color: #d97706;
+        }
+        .dark .va-quota-icon {
+            background: rgba(251, 191, 36, 0.16);
+            color: #fbbf24;
+        }
+        .va-quota-text {
+            margin: 0;
+            font-size: 0.875rem;
+            font-weight: 600;
+            line-height: 1.55;
+            color: #92400e;
+        }
+        .dark .va-quota-text {
+            color: #fde68a;
+        }
         .va-schedule-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 1.5rem;
+            gap: 1.75rem;
+            align-items: stretch;
         }
         @media (min-width: 1024px) {
             .va-schedule-grid {
@@ -919,11 +1030,200 @@
                 gap: 2rem;
             }
         }
+        .va-schedule-card {
+            display: flex;
+            flex-direction: column;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.16);
+        }
+        .dark .va-schedule-card {
+            background: rgba(15, 23, 42, 0.78);
+            border-color: rgba(148, 163, 184, 0.18);
+            box-shadow: 0 20px 45px -24px rgba(0, 0, 0, 0.65);
+        }
+        .va-schedule-card-head {
+            padding: 1.15rem 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            color: #ffffff;
+        }
+        .va-schedule-card-head.is-jkt {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+        .va-schedule-card-head.is-pku {
+            background: linear-gradient(135deg, #6d28d9 0%, #9333ea 100%);
+        }
+        .va-branch-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+        .va-branch-code {
+            width: 2.65rem;
+            height: 2.65rem;
+            border-radius: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+        .va-branch-kicker {
+            display: block;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .va-branch-title {
+            margin: 0.1rem 0 0;
+            font-size: 1.125rem;
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+        .va-branch-count {
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .va-schedule-table-wrap {
+            overflow-x: auto;
+            flex: 1;
+        }
+        .va-schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .va-schedule-table thead th {
+            padding: 0.85rem 1rem;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+        }
+        .dark .va-schedule-table thead th {
+            color: #94a3b8;
+            background: rgba(30, 41, 59, 0.65);
+            border-bottom-color: rgba(148, 163, 184, 0.15);
+        }
+        .va-schedule-table tbody td {
+            padding: 0.95rem 1rem;
+            font-size: 0.875rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .dark .va-schedule-table tbody td {
+            border-bottom-color: rgba(148, 163, 184, 0.1);
+        }
+        .va-schedule-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .va-schedule-table tbody tr:hover td {
+            background: rgba(124, 58, 237, 0.04);
+        }
+        .dark .va-schedule-table tbody tr:hover td {
+            background: rgba(139, 92, 246, 0.09);
+        }
+        .va-schedule-table .col-no {
+            width: 3.25rem;
+            text-align: center;
+        }
+        .va-row-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .dark .va-row-num {
+            background: rgba(148, 163, 184, 0.14);
+            color: #cbd5e1;
+        }
+        .va-schedule-table .col-train {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .dark .va-schedule-table .col-train {
+            color: #f8fafc;
+        }
+        .va-schedule-table .col-exam {
+            font-weight: 500;
+            color: #475569;
+        }
+        .dark .va-schedule-table .col-exam {
+            color: #cbd5e1;
+        }
+        .va-schedule-table .col-action {
+            text-align: right;
+            white-space: nowrap;
+        }
         .va-register-btn {
-            background: linear-gradient(90deg, #7c3aed, #6d28d9);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.45rem 0.9rem;
+            border-radius: 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-decoration: none;
+            background: linear-gradient(90deg, #7c3aed, #6366f1);
+            box-shadow: 0 6px 14px -4px rgba(124, 58, 237, 0.45);
+            transition: transform 0.15s ease, opacity 0.15s ease;
         }
         .va-register-btn:hover {
-            background: linear-gradient(90deg, #6d28d9, #5b21b6);
+            opacity: 0.94;
+            transform: translateY(-1px);
+            color: #ffffff;
+        }
+        .va-soon-chip {
+            display: inline-block;
+            padding: 0.35rem 0.7rem;
+            border-radius: 0.55rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        .dark .va-soon-chip {
+            background: rgba(148, 163, 184, 0.14);
+            color: #94a3b8;
+        }
+        .va-empty-cell {
+            padding: 2.5rem 1.25rem !important;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+        .dark .va-empty-cell {
+            color: #94a3b8;
         }
         @media (min-width: 768px) {
             .va-details-grid {

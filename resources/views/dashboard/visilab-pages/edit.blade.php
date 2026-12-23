@@ -7,18 +7,88 @@
     :title="'Edit ' . $page->name"
 >
     <x-slot:pageHeader>
-        <div class="flex items-center gap-4">
-            <a href="{{ route('dashboard.visilab-pages.index') }}" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
-                <svg class="w-5 h-5 text-slate-600 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-            </a>
-            <div>
-                <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">Edit {{ $page->name }}</h1>
-                <p class="text-slate-600 dark:text-slate-400 mt-1">Kelola konten halaman <code class="text-xs bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded">{{ $page->slug }}</code></p>
+        <div class="flex flex-wrap items-center justify-between gap-4 w-full">
+            <div class="flex items-center gap-4">
+                <a href="{{ route('dashboard.visilab-pages.index') }}" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+                    <svg class="w-5 h-5 text-slate-600 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">Edit {{ $page->name }}</h1>
+                    <p class="text-slate-600 dark:text-slate-400 mt-1">Kelola konten halaman <code class="text-xs bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded">{{ $page->slug }}</code></p>
+                </div>
             </div>
+            @if($page->slug === 'ppr')
+                <a href="{{ url('/visilab/ppr') }}" target="_blank" rel="noopener noreferrer"
+                    style="background-color: #7c3aed; color: #ffffff;"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold hover:opacity-90 transition-opacity">
+                    <span>Lihat Halaman Publik</span>
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                </a>
+            @endif
         </div>
     </x-slot:pageHeader>
+
+    @if(session('success'))
+        <div class="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-sm font-medium text-emerald-800 dark:text-emerald-200">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-sm text-red-700 dark:text-red-300 space-y-1">
+            <p class="font-semibold">Gagal menyimpan perubahan. Mohon periksa isian berikut:</p>
+            @foreach($errors->all() as $err)
+                <p>&bull; {{ $err }}</p>
+            @endforeach
+        </div>
+    @endif
+
+    <style>
+        .va-admin-sched-box {
+            padding: 1.25rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(147, 51, 234, 0.28);
+            background: rgba(147, 51, 234, 0.04);
+        }
+        .dark .va-admin-sched-box {
+            border-color: rgba(168, 85, 247, 0.3);
+            background: rgba(88, 28, 135, 0.14);
+        }
+        .va-admin-sched-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+        @media (min-width: 1024px) {
+            .va-admin-sched-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .va-admin-branch-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.875rem;
+            padding: 1rem;
+        }
+        .dark .va-admin-branch-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        .va-admin-row-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+        }
+        .dark .va-admin-row-card {
+            background: rgba(15, 23, 42, 0.65);
+            border-color: #334155;
+        }
+    </style>
 
     <form action="{{ route('dashboard.visilab-pages.update', $page->slug) }}" method="POST" enctype="multipart/form-data">
         @csrf
@@ -485,7 +555,13 @@
 
             <!-- Visi Academy Additional Data (PPR, Penyegaran PPR, Webinar Edukasi) -->
             @if(\App\Models\VisilabPage::isAcademyPage($page->slug))
-            <x-dashboard.card x-data="pprDataManager({{ json_encode($page->additional_data ?? []) }})">
+            @php
+                $initialAdditionalData = json_decode((string) old('additional_data', ''), true);
+                if (!is_array($initialAdditionalData)) {
+                    $initialAdditionalData = $page->additional_data ?? [];
+                }
+            @endphp
+            <x-dashboard.card x-data="pprDataManager({{ json_encode($initialAdditionalData) }})">
                 <div class="border-b border-slate-200 dark:border-slate-700 pb-4 mb-6">
                     <h2 class="text-lg font-semibold text-slate-900 dark:text-white">
                         {{ $page->slug === 'webinar-edukasi' ? 'Galeri & Agenda Webinar Edukasi' : 'Informasi ' . $page->name }}
@@ -702,11 +778,11 @@
 
                     @if($page->slug === 'ppr')
                     <!-- Jadwal PPR TK. 2 Tahun 2027 (Jakarta & Pekanbaru) -->
-                    <div class="p-5 border border-purple-200 dark:border-purple-800 rounded-xl bg-purple-50/40 dark:bg-purple-950/20 space-y-5">
+                    <div class="va-admin-sched-box space-y-5">
                         <div>
                             <h3 class="font-semibold text-slate-900 dark:text-white text-base">Jadwal PPR TK. 2 Tahun 2027 (JKT &amp; PKU)</h3>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                Tabel jadwal ini tampil tepat sebelum bagian <strong>Informasi Lengkap</strong> pada halaman PPR. Tambahkan tanggal Pelatihan, Ujian SIB, dan link pendaftaran masing-masing jadwal.
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                                Tabel jadwal ini tampil tepat sebelum bagian <strong>Informasi Lengkap</strong> pada halaman <code class="text-[11px]">/visilab/ppr</code>. Admin dapat menambah, mengubah, mengurutkan, atau menghapus jadwal kapan saja.
                             </p>
                         </div>
 
@@ -725,43 +801,51 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                        <div class="va-admin-sched-grid">
                             <!-- Cabang Jakarta (JKT) -->
-                            <div class="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <h4 class="font-semibold text-sm text-purple-700 dark:text-purple-300">Cabang Jakarta (JKT)</h4>
+                            <div class="va-admin-branch-card space-y-3">
+                                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 block">Cabang 1</span>
+                                        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Jakarta (JKT)</h4>
+                                    </div>
                                     <button type="button" @click="addSchedule('jkt')"
-                                        class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-600 hover:bg-purple-700 text-white cursor-pointer">
+                                        style="background-color: #7c3aed; color: #ffffff;"
+                                        class="px-3 py-1.5 text-xs font-semibold rounded-lg hover:opacity-90 transition-opacity cursor-pointer">
                                         + Tambah Jadwal JKT
                                     </button>
                                 </div>
 
                                 <template x-if="data.schedules_jkt.length === 0">
-                                    <p class="text-xs text-slate-400 italic py-2">Belum ada jadwal Jakarta. Klik "+ Tambah Jadwal JKT".</p>
+                                    <p class="text-xs text-slate-400 italic py-4 text-center">Belum ada jadwal Jakarta. Klik "+ Tambah Jadwal JKT".</p>
                                 </template>
 
                                 <div class="space-y-3">
                                     <template x-for="(row, idx) in data.schedules_jkt" :key="'jkt-' + idx">
-                                        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-2">
-                                            <div class="flex items-center justify-between">
-                                                <span class="text-xs font-bold text-slate-500" x-text="'Jadwal JKT #' + (idx + 1)"></span>
-                                                <button type="button" @click="removeSchedule('jkt', idx)" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Hapus</button>
+                                        <div class="va-admin-row-card space-y-2.5">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-xs font-bold text-purple-600 dark:text-purple-300" x-text="'Jadwal JKT #' + (idx + 1)"></span>
+                                                <div class="flex items-center gap-2">
+                                                    <button type="button" x-show="idx > 0" @click="moveSchedule('jkt', idx, -1)" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer" title="Geser ke atas">&uarr;</button>
+                                                    <button type="button" x-show="idx < data.schedules_jkt.length - 1" @click="moveSchedule('jkt', idx, 1)" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer" title="Geser ke bawah">&darr;</button>
+                                                    <button type="button" @click="removeSchedule('jkt', idx)" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Hapus</button>
+                                                </div>
                                             </div>
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                                 <div>
-                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Tanggal Pelatihan</label>
+                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Tanggal Pelatihan</label>
                                                     <input type="text" x-model="row.training_date" placeholder="Contoh: 12 - 16 Jan 2027"
                                                         class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                                                 </div>
                                                 <div>
-                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Tanggal Ujian SIB</label>
+                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Tanggal Ujian SIB</label>
                                                     <input type="text" x-model="row.exam_date" placeholder="Contoh: 17 - 18 Jan 2027"
                                                         class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                                                 </div>
                                             </div>
                                             <div>
-                                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Link Pendaftaran (Opsional)</label>
-                                                <input type="url" x-model="row.register_url" placeholder="https://forms.gle/... atau link pendaftaran"
+                                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Link Pendaftaran (Opsional)</label>
+                                                <input type="text" x-model="row.register_url" placeholder="https://forms.gle/... atau link pendaftaran"
                                                     class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                                             </div>
                                         </div>
@@ -770,41 +854,49 @@
                             </div>
 
                             <!-- Cabang Pekanbaru (PKU) -->
-                            <div class="p-4 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <h4 class="font-semibold text-sm text-violet-700 dark:text-violet-300">Cabang Pekanbaru (PKU)</h4>
+                            <div class="va-admin-branch-card space-y-3">
+                                <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-700">
+                                    <div>
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400 block">Cabang 2</span>
+                                        <h4 class="font-bold text-sm text-slate-900 dark:text-white">Pekanbaru (PKU)</h4>
+                                    </div>
                                     <button type="button" @click="addSchedule('pku')"
-                                        class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-violet-600 hover:bg-violet-700 text-white cursor-pointer">
+                                        style="background-color: #6d28d9; color: #ffffff;"
+                                        class="px-3 py-1.5 text-xs font-semibold rounded-lg hover:opacity-90 transition-opacity cursor-pointer">
                                         + Tambah Jadwal PKU
                                     </button>
                                 </div>
 
                                 <template x-if="data.schedules_pku.length === 0">
-                                    <p class="text-xs text-slate-400 italic py-2">Belum ada jadwal Pekanbaru. Klik "+ Tambah Jadwal PKU".</p>
+                                    <p class="text-xs text-slate-400 italic py-4 text-center">Belum ada jadwal Pekanbaru. Klik "+ Tambah Jadwal PKU".</p>
                                 </template>
 
                                 <div class="space-y-3">
                                     <template x-for="(row, idx) in data.schedules_pku" :key="'pku-' + idx">
-                                        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-2">
-                                            <div class="flex items-center justify-between">
-                                                <span class="text-xs font-bold text-slate-500" x-text="'Jadwal PKU #' + (idx + 1)"></span>
-                                                <button type="button" @click="removeSchedule('pku', idx)" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Hapus</button>
+                                        <div class="va-admin-row-card space-y-2.5">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="text-xs font-bold text-violet-600 dark:text-violet-300" x-text="'Jadwal PKU #' + (idx + 1)"></span>
+                                                <div class="flex items-center gap-2">
+                                                    <button type="button" x-show="idx > 0" @click="moveSchedule('pku', idx, -1)" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer" title="Geser ke atas">&uarr;</button>
+                                                    <button type="button" x-show="idx < data.schedules_pku.length - 1" @click="moveSchedule('pku', idx, 1)" class="text-xs font-bold text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer" title="Geser ke bawah">&darr;</button>
+                                                    <button type="button" @click="removeSchedule('pku', idx)" class="text-xs font-semibold text-red-600 hover:underline cursor-pointer">Hapus</button>
+                                                </div>
                                             </div>
-                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                                 <div>
-                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Tanggal Pelatihan</label>
+                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Tanggal Pelatihan</label>
                                                     <input type="text" x-model="row.training_date" placeholder="Contoh: 19 - 23 Jan 2027"
                                                         class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                                                 </div>
                                                 <div>
-                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Tanggal Ujian SIB</label>
+                                                    <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Tanggal Ujian SIB</label>
                                                     <input type="text" x-model="row.exam_date" placeholder="Contoh: 24 - 25 Jan 2027"
                                                         class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                                                 </div>
                                             </div>
                                             <div>
-                                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-0.5">Link Pendaftaran (Opsional)</label>
-                                                <input type="url" x-model="row.register_url" placeholder="https://forms.gle/... atau link pendaftaran"
+                                                <label class="block text-[11px] font-medium text-slate-600 dark:text-slate-400 mb-1">Link Pendaftaran (Opsional)</label>
+                                                <input type="text" x-model="row.register_url" placeholder="https://forms.gle/... atau link pendaftaran"
                                                     class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                                             </div>
                                         </div>
@@ -1272,6 +1364,14 @@ function pprDataManager(initialData) {
         removeSchedule(branch, idx) {
             const key = branch === 'pku' ? 'schedules_pku' : 'schedules_jkt';
             this.data[key].splice(idx, 1);
+        },
+
+        moveSchedule(branch, idx, delta) {
+            const key = branch === 'pku' ? 'schedules_pku' : 'schedules_jkt';
+            const target = idx + delta;
+            if (target < 0 || target >= this.data[key].length) return;
+            const list = this.data[key];
+            [list[idx], list[target]] = [list[target], list[idx]];
         },
         
         getJSON() {
