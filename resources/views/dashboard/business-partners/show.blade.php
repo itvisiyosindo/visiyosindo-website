@@ -52,6 +52,15 @@
                     <div><span class="text-xs text-slate-500 block">Rekening</span><strong class="text-slate-900 dark:text-white">{{ $application->bank_name }} - {{ $application->bank_account_number }} (a.n. {{ $application->bank_account_name }})</strong></div>
                     <div class="sm:col-span-2"><span class="text-xs text-slate-500 block">Alamat Lengkap</span><strong class="text-slate-900 dark:text-white">{{ $application->address }}</strong></div>
                     <div class="sm:col-span-2">
+                        <span class="text-xs text-slate-500 block">Deklarasi Conflict of Interest &amp; Kode Etik</span>
+                        <strong class="{{ $application->conflict_of_interest_declared ? 'text-emerald-600' : 'text-amber-600' }}">
+                            {{ $application->conflict_of_interest_declared ? 'Sudah Dideklarasikan' : 'Belum Tercatat (Data Lama)' }}
+                        </strong>
+                        @if($application->conflict_of_interest_notes)
+                            <span class="block text-xs text-slate-600 dark:text-slate-300 mt-0.5">Catatan: {{ $application->conflict_of_interest_notes }}</span>
+                        @endif
+                    </div>
+                    <div class="sm:col-span-2">
                         <span class="text-xs text-slate-500 block">Digital Statement &amp; E-Signature</span>
                         <strong class="text-emerald-600">Disetujui (14 Poin)</strong> — TTD: <strong>{{ $application->digital_signature }}</strong> ({{ $application->agreed_at?->format('d M Y H:i') }})
                     </div>
@@ -88,6 +97,45 @@
                     @endforeach
                 </div>
             </x-dashboard.card>
+
+            @if($application->status === 'approved' && $application->partner_id)
+                <x-dashboard.card>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Business Digital Membership Card (Diterbitkan)</h2>
+                            <p class="text-xs text-slate-500">Aktif sejak {{ $application->approved_at?->format('d M Y') ?? '-' }} &bull; Berlaku hingga {{ $application->expires_at?->format('d M Y') ?? '-' }}</p>
+                        </div>
+                        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                            Cetak Kartu
+                        </button>
+                    </div>
+                    <div style="position: relative; width: 100%; max-width: 26rem; aspect-ratio: 1.586 / 1; border-radius: 1.15rem; overflow: hidden; color: #ffffff; padding: 1.25rem 1.4rem; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #0b1220 0%, #1d4ed8 55%, #0891b2 100%); box-shadow: 0 20px 38px -18px rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.2);">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;">
+                            <div>
+                                <div style="font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #bae6fd;">PT VISI YOSINDO MEDIKAL</div>
+                                <div style="font-size: 0.98rem; font-weight: 900; letter-spacing: 0.03em;">VISILAB ACADEMY</div>
+                            </div>
+                            <span style="padding: 0.22rem 0.65rem; border-radius: 999px; background: rgba(255,255,255,0.2); font-size: 0.65rem; font-weight: 800; text-transform: uppercase;">
+                                {{ $application->category_label }}
+                            </span>
+                        </div>
+                        <div>
+                            <div style="font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.08em; color: #cbd5e1;">Partner ID</div>
+                            <div style="font-size: 1.18rem; font-weight: 900; letter-spacing: 0.08em; color: #38bdf8;">{{ $application->partner_id }}</div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 0.75rem;">
+                            <div>
+                                <div style="font-size: 0.95rem; font-weight: 800; line-height: 1.2;">{{ $application->full_name }}</div>
+                                <div style="font-size: 0.72rem; color: #e2e8f0;">{{ $application->company_name ?: $application->job_status }}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 0.6rem; text-transform: uppercase; color: #cbd5e1;">Valid Thru</div>
+                                <div style="font-size: 0.78rem; font-weight: 800;">{{ $application->expires_at?->format('m/Y') ?? '-' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </x-dashboard.card>
+            @endif
         </div>
 
         {{-- Right col: Aksi Verifikasi --}}
@@ -116,6 +164,11 @@
                 <p class="text-xs text-slate-500 mb-3">
                     Menyetujui pendaftaran akan otomatis menerbitkan <strong>Partner ID</strong>, mengaktifkan <strong>Digital Membership Card (1 tahun)</strong>, dan membuatkan akun login Portal Partner untuk pendaftar.
                 </p>
+                @if($application->payment_status !== 'verified')
+                    <div class="mb-3 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-xs">
+                        <strong>Perhatian:</strong> Pembayaran berstatus <strong>{{ $application->payment_status_label }}</strong>. Pastikan dana Rp100.000 sudah diterima sebelum menyetujui.
+                    </div>
+                @endif
                 <form action="{{ route('dashboard.business-partners.approve', $application->id) }}" method="POST" class="space-y-3">
                     @csrf
                     <textarea name="admin_notes" rows="2" placeholder="Catatan persetujuan (opsional)"

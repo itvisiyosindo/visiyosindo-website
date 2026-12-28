@@ -66,6 +66,9 @@
         @php
             $isAcademyOnly = auth()->check() && auth()->user()->isAcademyAdmin() && !auth()->user()->isAdmin();
             $pendingTrainingCount = \App\Models\TrainingEnrollment::where('status', \App\Models\TrainingEnrollment::STATUS_PENDING)->count();
+            $pendingPartnerCount = \Illuminate\Support\Facades\Schema::hasTable('business_partner_applications')
+                ? \App\Models\BusinessPartnerApplication::whereIn('status', ['pending', 'payment_review'])->count()
+                : 0;
         @endphp
 
         @if(!$isAcademyOnly)
@@ -193,6 +196,9 @@
                     </svg>
                 </x-slot:icon>
                 Business Partner
+                @if($pendingPartnerCount > 0)
+                    <x-slot:badge>{{ $pendingPartnerCount }}</x-slot:badge>
+                @endif
             </x-dashboard.nav-link>
             <x-dashboard.nav-link href="{{ route('dashboard.sgm-page.edit') }}" :active="request()->routeIs('dashboard.sgm-page.*')">
                 <x-slot:icon>
@@ -334,6 +340,20 @@
                 </x-slot:icon>
                 Halaman PPR & Jadwal
             </x-dashboard.nav-link>
+
+            @if($isAcademyOnly)
+            <x-dashboard.nav-link href="{{ route('dashboard.business-partners.index') }}" :active="request()->routeIs('dashboard.business-partners.*')">
+                <x-slot:icon>
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </x-slot:icon>
+                Business Partner
+                @if($pendingPartnerCount > 0)
+                    <x-slot:badge>{{ $pendingPartnerCount }}</x-slot:badge>
+                @endif
+            </x-dashboard.nav-link>
+            @endif
         </x-dashboard.nav-group>
 
         @if(!$isAcademyOnly)

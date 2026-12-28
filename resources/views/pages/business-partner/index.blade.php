@@ -145,6 +145,19 @@
         html.dark .bp-statement { background: #111c32; border-color: rgba(255, 255, 255, 0.08); }
         .bp-statement ol { margin: 0; padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.88rem; line-height: 1.6; color: #334155; }
         html.dark .bp-statement ol { color: #cbd5e1; }
+
+        /* Quick Section Nav */
+        .bp-subnav {
+            background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 0.85rem 0;
+        }
+        html.dark .bp-subnav { background: #0f172a; border-color: rgba(255, 255, 255, 0.08); }
+        .bp-subnav-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
+        .bp-subnav-link {
+            padding: 0.45rem 1rem; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+            color: #334155; background: #f1f5f9; text-decoration: none; transition: all 0.2s ease;
+        }
+        html.dark .bp-subnav-link { color: #cbd5e1; background: #1e293b; }
+        .bp-subnav-link:hover { background: #2563eb; color: #ffffff; }
     </style>
 
     {{-- 1. Hero & Profil Program --}}
@@ -188,8 +201,21 @@
         </div>
     </section>
 
+    {{-- Quick Info Menu --}}
+    <div class="bp-subnav">
+        <div class="bp-wrap">
+            <div class="bp-subnav-links">
+                <a href="#manfaat" class="bp-subnav-link">Profil &amp; Manfaat</a>
+                <a href="#kategori" class="bp-subnav-link">Reseller vs Sales Partner</a>
+                <a href="#persyaratan" class="bp-subnav-link">Persyaratan &amp; Tata Cara</a>
+                <a href="{{ route('business-partner.register') }}" class="bp-subnav-link">Formulir Registrasi</a>
+                <a href="{{ route('business-partner.status') }}" class="bp-subnav-link">Cek Status &amp; Bukti Bayar</a>
+            </div>
+        </div>
+    </div>
+
     {{-- 2. Tujuan & 8 Benefit Program --}}
-    <section class="bp-sec-light">
+    <section id="manfaat" class="bp-sec-light">
         <div class="bp-wrap">
             <div class="bp-head">
                 <span class="bp-eyebrow">Tujuan &amp; Manfaat Bergabung</span>
@@ -297,6 +323,7 @@
                         <tr><td>Alamat Usaha / Domisili &amp; Informasi Rekening</td><td><strong>Wajib</strong></td><td><strong>Wajib</strong></td></tr>
                         <tr><td>Persetujuan Digital Statement &amp; Kode Etik</td><td><strong>Wajib</strong></td><td><strong>Wajib</strong></td></tr>
                         <tr><td>Biaya Pendaftaran Membership</td><td><strong>Rp 100.000 / tahun</strong></td><td><strong>Rp 100.000 / tahun</strong></td></tr>
+                        <tr><td>Rekening Pembayaran Resmi</td><td colspan="2"><strong>{{ $bankInfo['bank'] }}</strong> No. Rek <strong>{{ $bankInfo['account_number'] }}</strong> a.n. <strong>{{ $bankInfo['account_name'] }}</strong></td></tr>
                     </tbody>
                 </table>
             </div>

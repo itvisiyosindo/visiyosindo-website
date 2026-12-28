@@ -6,10 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\BusinessPartnerApplication;
 use App\Models\BusinessPartnerProject;
 use App\Models\BusinessPartnerResource;
+use App\Models\ProductContent;
+use App\Models\TrainingClass;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class BusinessPartnerPortalController extends Controller
 {
@@ -48,6 +53,32 @@ class BusinessPartnerPortalController extends Controller
         $knowledgeItems = $allResources->where('type', BusinessPartnerResource::TYPE_PRODUCT_KNOWLEDGE)->values();
         $trainingItems = $allResources->where('type', BusinessPartnerResource::TYPE_TRAINING_WEBINAR)->values();
 
+        // Integrated Visi Academy classes & webinars from shared database
+        $academyPrograms = collect();
+        try {
+            if (Schema::hasTable('training_classes')) {
+                $academyPrograms = TrainingClass::where('is_active', true)
+                    ->orderByDesc('created_at')
+                    ->limit(12)
+                    ->get();
+            }
+        } catch (\Throwable $e) {
+            $academyPrograms = collect();
+        }
+
+        // Integrated active VYM product catalog reference from shared database
+        $companyProducts = collect();
+        try {
+            if (Schema::hasTable('product_contents')) {
+                $companyProducts = ProductContent::with('category')
+                    ->orderBy('name')
+                    ->limit(24)
+                    ->get();
+            }
+        } catch (\Throwable $e) {
+            $companyProducts = collect();
+        }
+
         $projects = BusinessPartnerProject::where('partner_application_id', $application->id)
             ->orderByDesc('created_at')
             ->get();
@@ -65,11 +96,65 @@ class BusinessPartnerPortalController extends Controller
             'promoItems',
             'knowledgeItems',
             'trainingItems',
+            'academyPrograms',
+            'companyProducts',
             'projects',
             'totalCredit',
             'availableCredit',
             'statementPoints'
         ));
+    }
+
+    public function downloadResource(int $id): BinaryFileResponse
+    {
+        BusinessPartnerApplication::ensureTableExists();
+        BusinessPartnerResource::ensureTableExists();
+
+        $user = Auth::user();
+        $resource = BusinessPartnerResource::where('is_active', true)->findOrFail($id);
+
+        $isManager = $user->isAdmin() || $user->isAcademyAdmin() || $user->isDirector();
+        if (! $isManager) {
+            $application = $this->findUserApplication($user->id, $user->email);
+            if (! $application || ! $application->isApprovedAndActive()) {
+                abort(403, 'Akses khusus Business Partner aktif.');
+            }
+            if ($resource->for_category !== 'all' && $resource->for_category !== $application->category) {
+                abort(403, 'Materi ini tidak tersedia untuk kategori keanggotaan Anda.');
+            }
+        }
+
+        $fullPath = $resource->resolveLocalFilePath();
+        if (! $fullPath) {
+            abort(404, 'File materi tidak ditemukan.');
+        }
+
+        return response()->file($fullPath);
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'current_password.required' => 'Password saat ini wajib diisi.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.min' => 'Password baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+        ]);
+
+        if (! Hash::check($validated['current_password'], $user->password)) {
+            return redirect()->route('partner.portal', ['tab' => 'card'])
+                ->withErrors(['current_password' => 'Password saat ini tidak sesuai.']);
+        }
+
+        $user->update(['password' => Hash::make($validated['password'])]);
+
+        return redirect()->route('partner.portal', ['tab' => 'card'])
+            ->with('success', 'Password akun berhasil diperbarui.');
     }
 
     public function storeProject(Request $request): RedirectResponse
@@ -124,9 +209,18 @@ class BusinessPartnerPortalController extends Controller
 
     public function requestNegotiation(Request $request, int $id): RedirectResponse
     {
+        BusinessPartnerApplication::ensureTableExists();
         BusinessPartnerProject::ensureTableExists();
+
         $user = Auth::user();
-        $project = BusinessPartnerProject::where('id', $id)->where('user_id', $user->id)->firstOrFail();
+        $application = $this->findUserApplication($user->id, $user->email);
+        if (! $application || ! $application->isApprovedAndActive()) {
+            abort(403, 'Akses khusus Business Partner aktif.');
+        }
+
+        $project = BusinessPartnerProject::where('id', $id)
+            ->where('partner_application_id', $application->id)
+            ->firstOrFail();
 
         $validated = $request->validate([
             'negotiation_notes' => 'required|string|max:1000',
@@ -144,9 +238,18 @@ class BusinessPartnerPortalController extends Controller
 
     public function requestWithdraw(int $id): RedirectResponse
     {
+        BusinessPartnerApplication::ensureTableExists();
         BusinessPartnerProject::ensureTableExists();
+
         $user = Auth::user();
-        $project = BusinessPartnerProject::where('id', $id)->where('user_id', $user->id)->firstOrFail();
+        $application = $this->findUserApplication($user->id, $user->email);
+        if (! $application || ! $application->isApprovedAndActive()) {
+            abort(403, 'Akses khusus Business Partner aktif.');
+        }
+
+        $project = BusinessPartnerProject::where('id', $id)
+            ->where('partner_application_id', $application->id)
+            ->firstOrFail();
 
         if ($project->status !== 'won' || $project->total_credit <= 0) {
             return back()->withErrors(['withdraw' => 'Withdraw hanya dapat diajukan untuk proyek Closing yang sudah memiliki saldo komisi.']);

@@ -36,6 +36,16 @@
         .bps-meta-lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #64748b; }
         .bps-meta-val { font-size: 0.92rem; font-weight: 700; color: #0f172a; margin-top: 0.2rem; }
         html.dark .bps-meta-val { color: #ffffff; }
+        .bps-tracker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-top: 1.25rem; }
+        @media (min-width: 640px) { .bps-tracker { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .bps-track-step { padding: 0.7rem 0.85rem; border-radius: 0.85rem; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 0.78rem; color: #64748b; }
+        html.dark .bps-track-step { background: #0f172a; border-color: #334155; color: #94a3b8; }
+        .bps-track-step.is-done { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; font-weight: 700; }
+        html.dark .bps-track-step.is-done { background: rgba(16, 185, 129, 0.14); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+        .bps-track-step.is-current { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 700; }
+        html.dark .bps-track-step.is-current { background: rgba(37, 99, 235, 0.16); border-color: rgba(96, 165, 250, 0.4); color: #93c5fd; }
+        .bps-doc-pills { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1rem; }
+        .bps-doc-pill { padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
     </style>
 
     <section class="bps-hero">
@@ -113,6 +123,38 @@
                         </div>
                     </div>
 
+                    @php
+                        $step2Done = in_array($application->payment_status, ['uploaded', 'verified'], true);
+                        $step3Done = $application->payment_status === 'verified' || $application->status === 'approved';
+                        $step4Done = $application->status === 'approved';
+                        $isRejectedOrSuspended = in_array($application->status, ['rejected', 'suspended'], true);
+                        $docSummary = [
+                            ['label' => 'KTP', 'ok' => ! empty($application->ktp_path)],
+                            ['label' => 'NPWP', 'ok' => ! empty($application->npwp_path)],
+                        ];
+                        if ($application->entity_type === 'badan_usaha') {
+                            $docSummary[] = ['label' => 'Company Profile', 'ok' => ! empty($application->company_profile_path)];
+                            $docSummary[] = ['label' => 'Akta Perusahaan', 'ok' => ! empty($application->akta_path)];
+                        }
+                        $docSummary[] = ['label' => 'Digital Statement', 'ok' => (bool) $application->agreed_statement];
+                        $docSummary[] = ['label' => 'Bukti Bayar', 'ok' => ! empty($application->payment_proof_path)];
+                    @endphp
+
+                    <div class="bps-tracker">
+                        <div class="bps-track-step is-done">1. Data &amp; Dokumen Diterima</div>
+                        <div class="bps-track-step {{ $step2Done ? 'is-done' : (! $isRejectedOrSuspended ? 'is-current' : '') }}">2. Upload Bukti Bayar</div>
+                        <div class="bps-track-step {{ $step3Done ? 'is-done' : ($step2Done && ! $isRejectedOrSuspended ? 'is-current' : '') }}">3. Verifikasi Admin</div>
+                        <div class="bps-track-step {{ $step4Done ? 'is-done' : '' }}">4. Aktif &amp; Partner ID</div>
+                    </div>
+
+                    <div class="bps-doc-pills">
+                        @foreach($docSummary as $ds)
+                            <span class="bps-doc-pill" style="{{ $ds['ok'] ? 'background:#dcfce7;color:#166534;' : 'background:#f1f5f9;color:#64748b;' }}">
+                                {{ $ds['ok'] ? '✓' : '○' }} {{ $ds['label'] }}
+                            </span>
+                        @endforeach
+                    </div>
+
                     @if($application->admin_notes)
                         <div style="margin-top: 1.25rem; padding: 1rem 1.15rem; border-radius: 0.9rem; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 0.88rem;">
                             <strong>Catatan Admin:</strong> {{ $application->admin_notes }}
@@ -136,13 +178,13 @@
                 </div>
 
                 {{-- Upload / Re-upload Bukti Pembayaran --}}
-                @if($application->status !== 'approved' && $application->payment_status !== 'verified')
+                @if(! in_array($application->status, ['approved', 'rejected', 'suspended'], true) && $application->payment_status !== 'verified')
                     <div class="bps-card">
                         <h3 style="margin: 0 0 0.4rem; font-size: 1.1rem; font-weight: 800;" class="text-slate-900 dark:text-white">
                             Upload Bukti Pembayaran ({{ $bankInfo['fee_formatted'] }})
                         </h3>
                         <p style="margin: 0 0 1rem; font-size: 0.86rem;" class="text-slate-600 dark:text-slate-400">
-                            Transfer ke <strong>{{ $bankInfo['bank'] }}</strong> a.n. <strong>{{ $bankInfo['account_name'] }}</strong>.
+                            Transfer ke <strong>{{ $bankInfo['bank'] }}</strong> No. Rek <strong>{{ $bankInfo['account_number'] }}</strong> a.n. <strong>{{ $bankInfo['account_name'] }}</strong>.
                             {{ $bankInfo['note'] }}
                             <a href="https://wa.me/{{ $bankInfo['whatsapp'] }}?text={{ urlencode('Halo Admin VISILAB, saya ingin konfirmasi rekening pembayaran Business Partner untuk kode ' . $application->registration_code) }}" target="_blank" style="color: #2563eb; font-weight: 700;">Chat WA Admin →</a>
                         </p>
@@ -162,6 +204,24 @@
                                 <button type="submit" class="bps-btn">Unggah Bukti Pembayaran →</button>
                             </div>
                         </form>
+                    </div>
+                @elseif(in_array($application->status, ['rejected', 'suspended'], true))
+                    <div class="bps-card">
+                        <h3 style="margin: 0 0 0.4rem; font-size: 1.05rem; font-weight: 800; color: #b91c1c;">
+                            {{ $application->status === 'suspended' ? 'Keanggotaan Sedang Ditangguhkan' : 'Pendaftaran Belum Dapat Disetujui' }}
+                        </h3>
+                        <p style="margin: 0 0 1rem; font-size: 0.86rem;" class="text-slate-600 dark:text-slate-400">
+                            Silakan hubungi Admin VISILAB untuk klarifikasi lebih lanjut
+                            @if($application->status === 'rejected')
+                                atau ajukan pendaftaran ulang setelah melengkapi persyaratan yang diminta.
+                            @endif
+                        </p>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+                            <a href="https://wa.me/{{ $bankInfo['whatsapp'] }}?text={{ urlencode('Halo Admin VISILAB, saya ingin menanyakan status pendaftaran Business Partner kode ' . $application->registration_code) }}" target="_blank" class="bps-btn" style="background: #16a34a;">Hubungi Admin WA →</a>
+                            @if($application->status === 'rejected')
+                                <a href="{{ route('business-partner.register') }}" class="bps-btn">Daftar Ulang →</a>
+                            @endif
+                        </div>
                     </div>
                 @endif
             @endif

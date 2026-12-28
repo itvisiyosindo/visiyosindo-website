@@ -49,6 +49,8 @@ class BusinessPartnerApplication extends Model
         'nib_path',
         'portfolio_path',
         'supporting_doc_path',
+        'conflict_of_interest_declared',
+        'conflict_of_interest_notes',
         'agreed_statement',
         'digital_signature',
         'agreed_at',
@@ -65,6 +67,7 @@ class BusinessPartnerApplication extends Model
     ];
 
     protected $casts = [
+        'conflict_of_interest_declared' => 'boolean',
         'agreed_statement' => 'boolean',
         'agreed_at' => 'datetime',
         'payment_uploaded_at' => 'datetime',
@@ -77,6 +80,14 @@ class BusinessPartnerApplication extends Model
     public static function ensureTableExists(): void
     {
         if (Schema::hasTable('business_partner_applications')) {
+            // Backfill COI columns on deployments created before the migration existed
+            if (! Schema::hasColumn('business_partner_applications', 'conflict_of_interest_declared')) {
+                Schema::table('business_partner_applications', function (Blueprint $table) {
+                    $table->boolean('conflict_of_interest_declared')->default(false)->after('supporting_doc_path');
+                    $table->text('conflict_of_interest_notes')->nullable()->after('conflict_of_interest_declared');
+                });
+            }
+
             return;
         }
 
@@ -104,6 +115,8 @@ class BusinessPartnerApplication extends Model
             $table->string('nib_path')->nullable();
             $table->string('portfolio_path')->nullable();
             $table->string('supporting_doc_path')->nullable();
+            $table->boolean('conflict_of_interest_declared')->default(false);
+            $table->text('conflict_of_interest_notes')->nullable();
             $table->boolean('agreed_statement')->default(false);
             $table->string('digital_signature')->nullable();
             $table->timestamp('agreed_at')->nullable();
@@ -228,13 +241,20 @@ class BusinessPartnerApplication extends Model
 
     public static function bankTransferInfo(): array
     {
+        $settings = AcademySetting::allSettings();
+        $wa = preg_replace('/[^0-9]/', '', (string) ($settings['admin_whatsapp'] ?? '6289507240145')) ?: '6289507240145';
+        $waDisplay = str_starts_with($wa, '62') && strlen($wa) >= 11
+            ? '+62 ' . substr($wa, 2, 3) . '-' . substr($wa, 5, 4) . '-' . substr($wa, 9)
+            : '+' . $wa;
+
         return [
-            'bank' => 'Bank Mandiri / Rekening Resmi PT Visi Yosindo Medikal',
-            'account_name' => 'PT Visi Yosindo Medikal',
+            'bank' => $settings['bank_name'] ?? 'Bank Mandiri',
+            'account_number' => $settings['bank_account_number'] ?? '137-00-1888-2929',
+            'account_name' => $settings['bank_account_holder'] ?? 'PT Visi Yosindo Medikal',
             'fee_formatted' => 'Rp 100.000 / tahun',
-            'whatsapp' => '6289507240145',
-            'whatsapp_display' => '+62 895-0724-0145',
-            'note' => 'Konfirmasi nomor rekening tujuan terbaru melalui WhatsApp Admin VISILAB apabila belum tertera pada invoice pendaftaran Anda.',
+            'whatsapp' => $wa,
+            'whatsapp_display' => $waDisplay,
+            'note' => 'Cantumkan Kode Registrasi Anda pada berita transfer, lalu unggah bukti transfer melalui formulir pendaftaran atau halaman Cek Status.',
         ];
     }
 }

@@ -78,7 +78,34 @@ class BusinessPartnerResource extends Model
             return $this->file_path;
         }
 
-        return Storage::url($this->file_path);
+        // Serve partner files via authenticated portal route so confidential pricelists stay private and work on cPanel without storage symlink
+        return route('partner.resources.file', $this->id);
+    }
+
+    public function getAdminFileUrlAttribute(): ?string
+    {
+        if (! $this->file_path) {
+            return null;
+        }
+        if (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://') || str_starts_with($this->file_path, '/')) {
+            return $this->file_path;
+        }
+
+        return route('dashboard.business-partners.resources.file', $this->id);
+    }
+
+    public function resolveLocalFilePath(): ?string
+    {
+        if (! $this->file_path) {
+            return null;
+        }
+        foreach (['local', 'public'] as $disk) {
+            if (Storage::disk($disk)->exists($this->file_path)) {
+                return Storage::disk($disk)->path($this->file_path);
+            }
+        }
+
+        return null;
     }
 
     public function getTypeLabelAttribute(): string

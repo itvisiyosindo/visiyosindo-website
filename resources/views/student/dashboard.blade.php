@@ -1154,6 +1154,32 @@
                     <span class="flex-1 text-left truncate font-semibold">Rekomendasi & Kemitraan</span>
                 </button>
 
+                @php
+                    $bpApp = \Illuminate\Support\Facades\Schema::hasTable('business_partner_applications')
+                        ? \App\Models\BusinessPartnerApplication::where('user_id', $user->id)
+                            ->orWhere('email', strtolower($user->email))
+                            ->orderByRaw("CASE WHEN status = 'approved' THEN 0 ELSE 1 END")
+                            ->latest()
+                            ->first()
+                        : null;
+                    $bpHref = $bpApp
+                        ? ($bpApp->isApprovedAndActive() ? route('partner.portal') : route('business-partner.status', ['code' => $bpApp->registration_code]))
+                        : route('business-partner.index');
+                    $bpLabel = $bpApp
+                        ? ($bpApp->isApprovedAndActive() ? 'Portal Business Partner' : 'Status Business Partner')
+                        : 'Business Partner VYM';
+                @endphp
+                <a href="{{ $bpHref }}"
+                    class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50/80 dark:text-emerald-400 dark:hover:text-emerald-200 dark:hover:bg-slate-800 font-semibold"
+                    style="display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;">
+                    <span class="shrink-0 w-5 h-5 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                    </span>
+                    <span class="flex-1 text-left truncate font-semibold">{{ $bpLabel }}</span>
+                </a>
+
                 <!-- 8. Profil dan Akun -->
                 <button type="button" data-tour="nav-profile" @click="setTab('profile')"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 cursor-pointer"

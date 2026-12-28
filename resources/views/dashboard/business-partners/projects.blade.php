@@ -10,7 +10,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">Project Funnel, Negosiasi &amp; Credit Withdraw</h1>
-                <p class="text-slate-600 dark:text-slate-400 mt-1">Validasi anti double-funnel (GM/Sales), persetujuan negosiasi harga, penetapan komisi &amp; pencairan withdraw (Accounting)</p>
+                <p class="text-slate-600 dark:text-slate-400 mt-1">Validasi anti double-funnel (GM/Sales), persetujuan negosiasi harga, penetapan komisi (Information Lead 0,5% • Active Sales Collaboration maks. 15% • Timely Payment Bonus +0,5% dari komisi dasar) &amp; pencairan withdraw (Accounting)</p>
             </div>
             <a href="{{ route('dashboard.business-partners.index') }}"
                 class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-medium">
@@ -75,8 +75,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">Komisi (%)</label>
-                        <input type="number" step="0.1" min="0" max="20" name="commission_rate" value="{{ $prj->commission_rate }}"
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Komisi (%, maks 15)</label>
+                        <input type="number" step="0.1" min="0" max="15" name="commission_rate" value="{{ $prj->commission_rate }}"
                             class="w-full px-2.5 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                     </div>
                     <div>

@@ -20,8 +20,17 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class BusinessPartnerAdminController extends Controller
 {
+    private function authorizeManager(): void
+    {
+        $user = Auth::user();
+        if (! $user || (! $user->isAdmin() && ! $user->isAcademyAdmin() && ! $user->isDirector())) {
+            abort(403, 'Akses terbatas untuk Administrator Business Partner.');
+        }
+    }
+
     public function index(Request $request): View
     {
+        $this->authorizeManager();
         BusinessPartnerApplication::ensureTableExists();
 
         $query = BusinessPartnerApplication::query();
@@ -58,6 +67,7 @@ class BusinessPartnerAdminController extends Controller
 
     public function show(int $id): View
     {
+        $this->authorizeManager();
         BusinessPartnerApplication::ensureTableExists();
         $application = BusinessPartnerApplication::with(['user', 'reviewer'])->findOrFail($id);
 
@@ -66,6 +76,7 @@ class BusinessPartnerAdminController extends Controller
 
     public function viewDocument(int $id, string $docType): BinaryFileResponse
     {
+        $this->authorizeManager();
         BusinessPartnerApplication::ensureTableExists();
         $application = BusinessPartnerApplication::findOrFail($id);
 
@@ -90,6 +101,7 @@ class BusinessPartnerAdminController extends Controller
 
     public function verifyPayment(Request $request, int $id): RedirectResponse
     {
+        $this->authorizeManager();
         BusinessPartnerApplication::ensureTableExists();
         $application = BusinessPartnerApplication::findOrFail($id);
 
@@ -98,31 +110,67 @@ class BusinessPartnerAdminController extends Controller
             'admin_notes' => 'nullable|string|max:1000',
         ]);
 
+        $newPaymentStatus = $validated['payment_status'];
+        $notes = filled($validated['admin_notes'] ?? null)
+            ? trim((string) $validated['admin_notes'])
+            : $application->admin_notes;
+
+        $nextStatus = $application->status;
+        if ($application->status !== BusinessPartnerApplication::STATUS_APPROVED) {
+            $nextStatus = $newPaymentStatus === 'rejected'
+                ? BusinessPartnerApplication::STATUS_PENDING
+                : BusinessPartnerApplication::STATUS_PAYMENT_REVIEW;
+        }
+
         $application->update([
-            'payment_status' => $validated['payment_status'],
-            'payment_verified_at' => $validated['payment_status'] === 'verified' ? now() : null,
-            'admin_notes' => trim((string) ($validated['admin_notes'] ?? $application->admin_notes)),
+            'payment_status' => $newPaymentStatus,
+            'payment_verified_at' => $newPaymentStatus === 'verified' ? now() : null,
+            'status' => $nextStatus,
+            'admin_notes' => $notes,
             'reviewed_by' => Auth::id(),
         ]);
+
+        try {
+            $statusMsg = $newPaymentStatus === 'verified'
+                ? 'Pembayaran biaya membership Rp100.000 Anda telah TERVERIFIKASI. Tim Admin sedang menyelesaikan tahap persetujuan dan penerbitan Partner ID.'
+                : 'Bukti pembayaran Anda belum dapat diverifikasi dan memerlukan unggah ulang.';
+            $noteLine = $notes ? "\nCatatan Admin: {$notes}\n" : '';
+
+            $body = "Halo {$application->full_name},\n\n"
+                . "Pembaruan status pembayaran pendaftaran Business Partner ({$application->registration_code}):\n"
+                . "{$statusMsg}\n{$noteLine}\n"
+                . "Cek status pendaftaran Anda di:\n"
+                . route('business-partner.status', ['code' => $application->registration_code]) . "\n\n"
+                . "Salam,\nPT Visi Yosindo Medikal";
+
+            Mail::raw($body, function ($message) use ($application, $newPaymentStatus) {
+                $label = $newPaymentStatus === 'verified' ? 'Pembayaran Terverifikasi' : 'Perlu Upload Ulang Bukti Bayar';
+                $message->to($application->email, $application->full_name)
+                    ->subject("{$label} ({$application->registration_code}) - PT Visi Yosindo Medikal");
+            });
+        } catch (\Throwable $e) {
+            Log::info('Business partner payment status email skipped: ' . $e->getMessage());
+        }
 
         return back()->with('success', 'Status pembayaran berhasil diperbarui.');
     }
 
     public function approve(Request $request, int $id): RedirectResponse
     {
+        $this->authorizeManager();
         BusinessPartnerApplication::ensureTableExists();
         $application = BusinessPartnerApplication::findOrFail($id);
 
         $partnerId = $application->partner_id ?: BusinessPartnerApplication::generatePartnerId($application->category);
         $tempPassword = null;
 
-        // Link existing user by email or create new member account
-        $user = User::where('email', $application->email)->first();
+        // Link existing user by email (case-insensitive) or create new member account
+        $user = User::whereRaw('LOWER(email) = ?', [strtolower($application->email)])->first();
         if (! $user) {
             $tempPassword = 'VYM-' . strtoupper(Str::random(6)) . rand(10, 99);
             $user = User::create([
                 'name' => $application->full_name,
-                'email' => $application->email,
+                'email' => strtolower($application->email),
                 'password' => Hash::make($tempPassword),
                 'role' => User::ROLE_STUDENT,
                 'is_active' => true,
@@ -135,15 +183,25 @@ class BusinessPartnerAdminController extends Controller
             $user->update(['is_active' => true]);
         }
 
+        $isAlreadyActive = $application->status === BusinessPartnerApplication::STATUS_APPROVED
+            && $application->expires_at
+            && $application->expires_at->isFuture();
+
+        $approvedAt = $isAlreadyActive ? $application->approved_at : now();
+        $expiresAt = $isAlreadyActive ? $application->expires_at : now()->addYear();
+        $notes = filled($request->input('admin_notes'))
+            ? trim((string) $request->input('admin_notes'))
+            : $application->admin_notes;
+
         $application->update([
             'partner_id' => $partnerId,
             'user_id' => $user->id,
             'status' => BusinessPartnerApplication::STATUS_APPROVED,
             'payment_status' => 'verified',
             'payment_verified_at' => $application->payment_verified_at ?: now(),
-            'approved_at' => now(),
-            'expires_at' => now()->addYear(),
-            'admin_notes' => trim((string) ($request->input('admin_notes') ?: $application->admin_notes)),
+            'approved_at' => $approvedAt,
+            'expires_at' => $expiresAt,
+            'admin_notes' => $notes,
             'reviewed_by' => Auth::id(),
         ]);
 
@@ -168,7 +226,7 @@ class BusinessPartnerAdminController extends Controller
             Log::info('Business partner approval email skipped: ' . $e->getMessage());
         }
 
-        $msg = "Pendaftaran disetujui! Partner ID {$partnerId} diterbitkan (berlaku 1 tahun).";
+        $msg = "Pendaftaran disetujui! Partner ID {$partnerId} diterbitkan (berlaku hingga " . $application->expires_at->format('d M Y') . ').';
         if ($tempPassword) {
             $msg .= " Akun baru dibuat — Email: {$user->email} | Password Sementara: {$tempPassword}";
         }
@@ -178,6 +236,7 @@ class BusinessPartnerAdminController extends Controller
 
     public function reject(Request $request, int $id): RedirectResponse
     {
+        $this->authorizeManager();
         BusinessPartnerApplication::ensureTableExists();
         $application = BusinessPartnerApplication::findOrFail($id);
 
@@ -192,11 +251,29 @@ class BusinessPartnerAdminController extends Controller
             'reviewed_by' => Auth::id(),
         ]);
 
+        try {
+            $statusLabel = $validated['status'] === 'suspended' ? 'DITANGGUHKAN' : 'DITOLAK';
+            $body = "Halo {$application->full_name},\n\n"
+                . "Status pendaftaran VISILAB ACADEMY – Business Partner Membership ({$application->registration_code}) saat ini: {$statusLabel}.\n"
+                . "Catatan Admin: {$application->admin_notes}\n\n"
+                . "Untuk informasi lebih lanjut, silakan hubungi Admin VISILAB melalui halaman:\n"
+                . route('business-partner.status', ['code' => $application->registration_code]) . "\n\n"
+                . "Salam,\nPT Visi Yosindo Medikal";
+
+            Mail::raw($body, function ($message) use ($application, $statusLabel) {
+                $message->to($application->email, $application->full_name)
+                    ->subject("Status Pendaftaran Business Partner: {$statusLabel} ({$application->registration_code})");
+            });
+        } catch (\Throwable $e) {
+            Log::info('Business partner rejection email skipped: ' . $e->getMessage());
+        }
+
         return back()->with('success', 'Status pendaftaran berhasil diperbarui.');
     }
 
     public function resources(): View
     {
+        $this->authorizeManager();
         BusinessPartnerResource::ensureTableExists();
         $resources = BusinessPartnerResource::orderBy('type')->orderBy('display_order')->orderByDesc('created_at')->get();
         $types = BusinessPartnerResource::TYPES;
@@ -206,6 +283,7 @@ class BusinessPartnerAdminController extends Controller
 
     public function storeResource(Request $request): RedirectResponse
     {
+        $this->authorizeManager();
         BusinessPartnerResource::ensureTableExists();
 
         $validated = $request->validate([
@@ -221,9 +299,10 @@ class BusinessPartnerAdminController extends Controller
             'file' => 'nullable|file|mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx,ppt,pptx|max:10240',
         ]);
 
+        // Store on private local disk so confidential partner pricelists/materials are never publicly exposed
         $filePath = null;
         if ($request->hasFile('file')) {
-            $filePath = $request->file('file')->store('business-partners/resources', 'public');
+            $filePath = $request->file('file')->store('business-partners/resources', 'local');
         }
 
         BusinessPartnerResource::create([
@@ -243,13 +322,32 @@ class BusinessPartnerAdminController extends Controller
         return back()->with('success', 'Materi / Katalog Partner berhasil ditambahkan.');
     }
 
-    public function destroyResource(int $id): RedirectResponse
+    public function downloadResource(int $id): BinaryFileResponse
     {
+        $this->authorizeManager();
         BusinessPartnerResource::ensureTableExists();
         $resource = BusinessPartnerResource::findOrFail($id);
 
-        if ($resource->file_path && Storage::disk('public')->exists($resource->file_path)) {
-            Storage::disk('public')->delete($resource->file_path);
+        $fullPath = $resource->resolveLocalFilePath();
+        if (! $fullPath) {
+            abort(404, 'File materi tidak ditemukan.');
+        }
+
+        return response()->file($fullPath);
+    }
+
+    public function destroyResource(int $id): RedirectResponse
+    {
+        $this->authorizeManager();
+        BusinessPartnerResource::ensureTableExists();
+        $resource = BusinessPartnerResource::findOrFail($id);
+
+        if ($resource->file_path) {
+            foreach (['local', 'public'] as $disk) {
+                if (Storage::disk($disk)->exists($resource->file_path)) {
+                    Storage::disk($disk)->delete($resource->file_path);
+                }
+            }
         }
 
         $resource->delete();
@@ -259,6 +357,7 @@ class BusinessPartnerAdminController extends Controller
 
     public function projects(): View
     {
+        $this->authorizeManager();
         BusinessPartnerProject::ensureTableExists();
         BusinessPartnerApplication::ensureTableExists();
 
@@ -271,13 +370,14 @@ class BusinessPartnerAdminController extends Controller
 
     public function updateProject(Request $request, int $id): RedirectResponse
     {
+        $this->authorizeManager();
         BusinessPartnerProject::ensureTableExists();
         $project = BusinessPartnerProject::findOrFail($id);
 
         $validated = $request->validate([
             'status' => 'required|in:submitted,verified,duplicate_rejected,in_progress,won,lost',
             'negotiation_status' => 'required|in:none,pending,approved,rejected',
-            'commission_rate' => 'nullable|numeric|min:0|max:20',
+            'commission_rate' => 'nullable|numeric|min:0|max:15',
             'commission_amount' => 'nullable|integer|min:0',
             'timely_payment_bonus' => 'nullable|integer|min:0',
             'withdraw_status' => 'required|in:none,requested,paid',

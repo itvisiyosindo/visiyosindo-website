@@ -121,7 +121,7 @@
                                     <div class="text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($res->description, 90) }}</div>
                                 @endif
                                 <div class="flex gap-3 mt-1 text-xs">
-                                    @if($res->file_url)<a href="{{ $res->file_url }}" target="_blank" class="text-blue-600 hover:underline">Lihat File</a>@endif
+                                    @if($res->admin_file_url)<a href="{{ $res->admin_file_url }}" target="_blank" class="text-blue-600 hover:underline">Lihat File</a>@endif
                                     @if($res->external_url)<a href="{{ $res->external_url }}" target="_blank" class="text-emerald-600 hover:underline">Buka Link</a>@endif
                                 </div>
                             </td>

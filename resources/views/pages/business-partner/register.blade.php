@@ -202,7 +202,7 @@
                     <h2 class="bpr-card-title">4. Bukti Pembayaran Membership ({{ $bankInfo['fee_formatted'] }})</h2>
                     <p class="bpr-card-sub">
                         Anda dapat langsung mengunggah bukti transfer sekarang atau menyusul melalui halaman <strong>Cek Status Pendaftaran</strong> menggunakan Kode Registrasi Anda.
-                        Info rekening resmi: <strong>{{ $bankInfo['bank'] }}</strong> a.n. <strong>{{ $bankInfo['account_name'] }}</strong>
+                        Info rekening resmi: <strong>{{ $bankInfo['bank'] }}</strong> No. Rek <strong>{{ $bankInfo['account_number'] }}</strong> a.n. <strong>{{ $bankInfo['account_name'] }}</strong>
                         (<a href="https://wa.me/{{ $bankInfo['whatsapp'] }}" target="_blank" style="color: #2563eb; font-weight: 600;">Konfirmasi WA {{ $bankInfo['whatsapp_display'] }}</a>).
                     </p>
                     <input type="file" name="payment_proof_file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="bpr-file">
@@ -219,6 +219,16 @@
                                 <li>{{ $point }}</li>
                             @endforeach
                         </ol>
+                    </div>
+
+                    <label style="display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; margin-bottom: 0.85rem; font-size: 0.88rem; font-weight: 600;" class="text-slate-800 dark:text-slate-200">
+                        <input type="checkbox" name="conflict_of_interest_declared" value="1" required {{ old('conflict_of_interest_declared') ? 'checked' : '' }} style="margin-top: 0.2rem; width: 1.1rem; height: 1.1rem;">
+                        <span><strong>Deklarasi Conflict of Interest &amp; Kode Etik:</strong> Saya menyatakan bersedia mematuhi Kode Etik Kemitraan dan mendeklarasikan secara jujur apabila terdapat potensi benturan kepentingan (Conflict of Interest) dengan instansi/pelanggan atau pihak terkait.</span>
+                    </label>
+
+                    <div style="margin-bottom: 1rem;">
+                        <label class="bpr-label">Catatan Deklarasi Conflict of Interest (Opsional — isi jika ada potensi benturan kepentingan)</label>
+                        <textarea name="conflict_of_interest_notes" rows="2" placeholder="Kosongkan atau tulis 'Tidak ada' apabila tidak terdapat potensi benturan kepentingan." class="bpr-textarea">{{ old('conflict_of_interest_notes') }}</textarea>
                     </div>
 
                     <label style="display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600;" class="text-slate-800 dark:text-slate-200">

@@ -909,12 +909,14 @@ Route::prefix('business-partner')->name('business-partner.')->group(function () 
     Route::get('/', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'index'])->name('index');
     Route::get('/register', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'registerForm'])->name('register');
     Route::post('/register', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'registerSubmit'])->name('register.submit')->middleware('throttle:10,1');
-    Route::get('/status', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'status'])->name('status');
+    Route::get('/status', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'status'])->name('status')->middleware('throttle:30,1');
     Route::post('/payment-proof', [\App\Http\Controllers\Frontend\BusinessPartnerController::class, 'uploadPaymentProof'])->name('payment-proof')->middleware('throttle:10,1');
 });
 
 Route::middleware(['auth'])->prefix('business-partner/portal')->name('partner.')->group(function () {
     Route::get('/', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'index'])->name('portal');
+    Route::get('/resources/{id}/file', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'downloadResource'])->name('resources.file');
+    Route::post('/password', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'updatePassword'])->name('password.update');
     Route::post('/projects', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'storeProject'])->name('projects.store');
     Route::post('/projects/{id}/negotiation', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'requestNegotiation'])->name('projects.negotiation');
     Route::post('/projects/{id}/withdraw', [\App\Http\Controllers\Frontend\BusinessPartnerPortalController::class, 'requestWithdraw'])->name('projects.withdraw');
@@ -1096,11 +1098,12 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/update', [\App\Http\Controllers\Dashboard\VisilabTeamController::class, 'update'])->name('update');
     });
 
-    // Business Partner Membership Management
-    Route::prefix('dashboard/business-partners')->name('dashboard.business-partners.')->group(function () {
+    // Business Partner Membership Management (Admin / Academy Admin / Director)
+    Route::middleware('role:admin,academy_admin,director')->prefix('dashboard/business-partners')->name('dashboard.business-partners.')->group(function () {
         Route::get('/', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'index'])->name('index');
         Route::get('/resources', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'resources'])->name('resources');
         Route::post('/resources', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'storeResource'])->name('resources.store');
+        Route::get('/resources/{id}/file', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'downloadResource'])->name('resources.file');
         Route::delete('/resources/{id}', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'destroyResource'])->name('resources.destroy');
         Route::get('/projects', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'projects'])->name('projects');
         Route::put('/projects/{id}', [\App\Http\Controllers\Dashboard\BusinessPartnerAdminController::class, 'updateProject'])->name('projects.update');

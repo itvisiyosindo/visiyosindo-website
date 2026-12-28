@@ -93,11 +93,17 @@
                 <a href="{{ route('products') }}" class="bpp-btn" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);">
                     Katalog Publik VYM
                 </a>
+                <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                    @csrf
+                    <button type="submit" class="bpp-btn" style="background: rgba(239,68,68,0.22); border: 1px solid rgba(252,165,165,0.4);">
+                        Keluar
+                    </button>
+                </form>
             </div>
         </div>
     </section>
 
-    <section class="bpp-body" x-data="{ tab: @js($initialTab) }">
+    <section class="bpp-body" x-data="{ tab: @js($initialTab), catalogSearch: '' }">
         <div class="bpp-wrap">
             @if(session('success'))
                 <div class="no-print" style="margin-bottom: 1.25rem; padding: 0.95rem 1.2rem; border-radius: 0.95rem; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 0.88rem; font-weight: 600;">
@@ -170,21 +176,37 @@
                             <div><strong>Masa Berlaku:</strong> {{ $application->expires_at?->format('d M Y') ?? '-' }}</div>
                             <div><strong>Saldo Credit Komisi Tersedia:</strong> <strong style="color: #2563eb;">Rp {{ number_format($availableCredit, 0, ',', '.') }}</strong></div>
                         </div>
+
+                        <hr style="margin: 1.25rem 0; border: 0; border-top: 1px solid rgba(148,163,184,0.25);">
+                        <h3 style="margin: 0 0 0.65rem; font-size: 0.95rem; font-weight: 800;" class="text-slate-900 dark:text-white">Ganti Password Akun</h3>
+                        <form action="{{ route('partner.password.update') }}" method="POST" style="display: grid; gap: 0.6rem;">
+                            @csrf
+                            <input type="password" name="current_password" required placeholder="Password saat ini" class="bpp-input">
+                            <input type="password" name="password" required minlength="8" placeholder="Password baru (min. 8 karakter)" class="bpp-input">
+                            <input type="password" name="password_confirmation" required minlength="8" placeholder="Konfirmasi password baru" class="bpp-input">
+                            <div>
+                                <button type="submit" class="bpp-btn" style="background: #334155;">Simpan Password Baru</button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </div>
 
             {{-- TAB 2: Katalog & Harga Produk --}}
             <div x-show="tab === 'catalog'" x-cloak>
-                <div class="bpp-card" style="margin-bottom: 1.25rem;">
-                    <h2 style="margin: 0 0 0.35rem; font-size: 1.15rem; font-weight: 800;" class="text-slate-900 dark:text-white">Katalog &amp; Harga Produk Khusus Partner</h2>
-                    <p style="margin: 0; font-size: 0.86rem;" class="text-slate-600 dark:text-slate-400">Daftar harga mitra, pricelist, dan spesifikasi resmi PT Visi Yosindo Medikal. Untuk kebutuhan negosiasi harga proyek, ajukan melalui tab <strong>Project Funnel &amp; Credit</strong>.</p>
+                <div class="bpp-card" style="margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+                    <div>
+                        <h2 style="margin: 0 0 0.35rem; font-size: 1.15rem; font-weight: 800;" class="text-slate-900 dark:text-white">Katalog &amp; Harga Produk Khusus Partner</h2>
+                        <p style="margin: 0; font-size: 0.86rem;" class="text-slate-600 dark:text-slate-400">Daftar harga mitra, pricelist, dan spesifikasi resmi PT Visi Yosindo Medikal. Untuk kebutuhan negosiasi harga proyek, ajukan melalui tab <strong>Project Funnel &amp; Credit</strong>.</p>
+                    </div>
+                    <input type="text" x-model="catalogSearch" placeholder="Cari produk atau kategori..." class="bpp-input" style="max-width: 18rem;">
                 </div>
 
                 @if($catalogItems->count() > 0)
-                    <div class="bpp-grid-3">
+                    <div class="bpp-grid-3" style="margin-bottom: 2rem;">
                         @foreach($catalogItems as $item)
-                            <div class="bpp-res-card">
+                            @php $searchHay = strtolower($item->title . ' ' . $item->category_label . ' ' . $item->description); @endphp
+                            <div class="bpp-res-card" x-show="!catalogSearch || @js($searchHay).includes(catalogSearch.toLowerCase())">
                                 <div>
                                     @if($item->category_label)
                                         <span style="display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: #eff6ff; color: #2563eb; margin-bottom: 0.5rem;">{{ $item->category_label }}</span>
@@ -212,9 +234,38 @@
                         @endforeach
                     </div>
                 @else
-                    <div class="bpp-card" style="text-align: center; padding: 2.5rem;">
-                        <p style="margin: 0 0 0.75rem; font-weight: 700;" class="text-slate-700 dark:text-slate-300">Katalog harga khusus partner sedang diperbarui oleh tim Product/Accounting.</p>
+                    <div class="bpp-card" style="text-align: center; padding: 2rem; margin-bottom: 1.75rem;">
+                        <p style="margin: 0 0 0.75rem; font-weight: 700;" class="text-slate-700 dark:text-slate-300">Pricelist khusus partner sedang diperbarui oleh tim Product/Accounting.</p>
                         <a href="{{ route('products') }}" class="bpp-btn">Lihat Katalog Produk VYM →</a>
+                    </div>
+                @endif
+
+                @if(isset($companyProducts) && $companyProducts->count() > 0)
+                    <h3 style="margin: 0 0 0.9rem; font-size: 1.05rem; font-weight: 800;" class="text-slate-900 dark:text-white">Referensi Katalog Produk PT Visi Yosindo Medikal</h3>
+                    <div class="bpp-grid-3">
+                        @foreach($companyProducts as $prod)
+                            @php $prodHay = strtolower($prod->name . ' ' . $prod->brand . ' ' . ($prod->category?->name ?? '')); @endphp
+                            <div class="bpp-res-card" x-show="!catalogSearch || @js($prodHay).includes(catalogSearch.toLowerCase())">
+                                <div>
+                                    @if($prod->category?->name)
+                                        <span style="display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: #ecfeff; color: #0891b2; margin-bottom: 0.5rem;">{{ $prod->category->name }}</span>
+                                    @endif
+                                    <h4 style="margin: 0 0 0.35rem; font-size: 0.96rem; font-weight: 800;" class="text-slate-900 dark:text-white">{{ $prod->name }}</h4>
+                                    @if($prod->brand || $prod->sku)
+                                        <div style="font-size: 0.76rem; color: #64748b; margin-bottom: 0.45rem;">{{ $prod->brand }}{{ $prod->sku ? ' • SKU: ' . $prod->sku : '' }}</div>
+                                    @endif
+                                    @if($prod->short_description)
+                                        <p style="margin: 0; font-size: 0.82rem;" class="text-slate-600 dark:text-slate-400">{{ \Illuminate\Support\Str::limit(strip_tags($prod->short_description), 120) }}</p>
+                                    @endif
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                    <a href="{{ route('product.detail', $prod->slug) }}" target="_blank" class="bpp-btn">Spesifikasi Produk →</a>
+                                    @if($prod->brochure_link)
+                                        <a href="{{ $prod->brochure_link }}" target="_blank" class="bpp-btn" style="background: #334155;">Brosur</a>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 @endif
             </div>
@@ -253,7 +304,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <div class="bpp-card" style="padding: 1.25rem; font-size: 0.86rem;" class="text-slate-500">Belum ada materi {{ strtolower($group['title']) }} yang diunggah admin.</div>
+                            <div class="bpp-card text-slate-500" style="padding: 1.25rem; font-size: 0.86rem;">Belum ada materi {{ strtolower($group['title']) }} yang diunggah admin.</div>
                         @endif
                     </div>
                 @endforeach
@@ -273,7 +324,8 @@
                 </div>
 
                 @if($trainingItems->count() > 0)
-                    <div class="bpp-grid-3">
+                    <h3 style="margin: 0 0 0.85rem; font-size: 1.05rem; font-weight: 800;" class="text-slate-900 dark:text-white">Sesi Khusus Business Partner</h3>
+                    <div class="bpp-grid-3" style="margin-bottom: 1.75rem;">
                         @foreach($trainingItems as $item)
                             <div class="bpp-res-card">
                                 <div>
@@ -295,6 +347,33 @@
                                 </div>
                             </div>
                         @endforeach
+                    </div>
+                @endif
+
+                @if(isset($academyPrograms) && $academyPrograms->count() > 0)
+                    <h3 style="margin: 0 0 0.85rem; font-size: 1.05rem; font-weight: 800;" class="text-slate-900 dark:text-white">Jadwal Pelatihan &amp; Webinar Visi Academy</h3>
+                    <div class="bpp-grid-3">
+                        @foreach($academyPrograms as $prog)
+                            <div class="bpp-res-card">
+                                <div>
+                                    <span style="display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; background: {{ $prog->is_webinar ? '#ecfdf5; color: #059669;' : '#eff6ff; color: #2563eb;' }} margin-bottom: 0.5rem;">
+                                        {{ $prog->program_type_label }} &bull; {{ $prog->display_schedule }}
+                                    </span>
+                                    <h4 style="margin: 0 0 0.35rem; font-size: 0.96rem; font-weight: 800;" class="text-slate-900 dark:text-white">{{ $prog->title }}</h4>
+                                    @if($prog->description)
+                                        <p style="margin: 0 0 0.5rem; font-size: 0.82rem;" class="text-slate-600 dark:text-slate-400">{{ \Illuminate\Support\Str::limit(strip_tags($prog->description), 115) }}</p>
+                                    @endif
+                                    <div style="font-size: 0.8rem; font-weight: 700; color: #2563eb;">{{ $prog->formatted_price }}</div>
+                                </div>
+                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                    <a href="{{ route('student.classes.show', $prog->slug) }}" class="bpp-btn">Detail &amp; Daftar →</a>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @elseif($trainingItems->count() === 0)
+                    <div class="bpp-card text-slate-500" style="text-align: center; padding: 2rem; font-size: 0.86rem;">
+                        Jadwal training &amp; webinar terbaru akan segera diumumkan.
                     </div>
                 @endif
             </div>
@@ -358,6 +437,9 @@
                                 @if($prj->estimated_value > 0)
                                     <span>Estimasi: <strong>Rp {{ number_format($prj->estimated_value, 0, ',', '.') }}</strong></span>
                                 @endif
+                                @if($prj->commission_rate > 0)
+                                    <span>Rate Komisi: <strong>{{ rtrim(rtrim(number_format($prj->commission_rate, 2, ',', '.'), '0'), ',') }}%</strong></span>
+                                @endif
                                 @if($prj->total_credit > 0)
                                     <span style="color: #059669;">Credit Komisi: <strong>Rp {{ number_format($prj->total_credit, 0, ',', '.') }}</strong> (Withdraw: {{ strtoupper($prj->withdraw_status) }})</span>
                                 @endif
@@ -393,7 +475,7 @@
                             </div>
                         </div>
                     @empty
-                        <div class="bpp-card" style="text-align: center; padding: 2rem; font-size: 0.88rem;" class="text-slate-500">
+                        <div class="bpp-card text-slate-500" style="text-align: center; padding: 2rem; font-size: 0.88rem;">
                             Belum ada proyek yang didaftarkan. Gunakan formulir di atas untuk mendaftarkan peluang proyek baru.
                         </div>
                     @endforelse

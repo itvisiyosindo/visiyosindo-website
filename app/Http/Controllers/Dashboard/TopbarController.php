@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Constants\Permission as PermissionConstants;
 use App\Http\Controllers\Controller;
+use App\Models\BusinessPartnerApplication;
 use App\Models\ContactSubmission;
 use App\Models\ProductContent;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 class TopbarController extends Controller
 {
@@ -114,6 +116,28 @@ class TopbarController extends Controller
                 }));
             }
 
+            if (($user->isAdmin() || $user->isAcademyAdmin() || $user->isDirector()) && Schema::hasTable('business_partner_applications')) {
+                $partners = BusinessPartnerApplication::query()
+                    ->where(function ($queryBuilder) use ($query): void {
+                        $queryBuilder->where('full_name', 'like', "%{$query}%")
+                            ->orWhere('email', 'like', "%{$query}%")
+                            ->orWhere('registration_code', 'like', "%{$query}%")
+                            ->orWhere('partner_id', 'like', "%{$query}%");
+                    })
+                    ->latest()
+                    ->limit(3)
+                    ->get();
+
+                $dynamicResults = $dynamicResults->merge($partners->map(function (BusinessPartnerApplication $app): array {
+                    return [
+                        'type' => 'business_partner',
+                        'title' => $app->full_name,
+                        'subtitle' => 'Business Partner - ' . ($app->partner_id ?: $app->registration_code) . ' (' . $app->status_label . ')',
+                        'url' => route('dashboard.business-partners.show', $app->id),
+                    ];
+                }));
+            }
+
             $results = $results->merge($dynamicResults)->take(10)->values();
         }
 
@@ -196,6 +220,10 @@ class TopbarController extends Controller
             return true;
         }
 
+        if ($permission === 'business_partner_manager') {
+            return $user->isAdmin() || $user->isAcademyAdmin() || $user->isDirector();
+        }
+
         return $user->isAdmin() || $user->hasPermission($permission);
     }
 
@@ -225,6 +253,7 @@ class TopbarController extends Controller
             ['title' => 'Clients', 'subtitle' => 'Kelola client perusahaan', 'route' => 'dashboard.clients.index', 'permission' => PermissionConstants::PARTNER_VIEW],
             ['title' => 'Halaman SGM', 'subtitle' => 'Konten halaman subsidiary SGM', 'route' => 'dashboard.sgm-page.edit', 'permission' => PermissionConstants::SGM_PAGE_VIEW],
             ['title' => 'Halaman Visilab', 'subtitle' => 'Konten layanan visilab', 'route' => 'dashboard.visilab-pages.index', 'permission' => PermissionConstants::VISILAB_PAGE_VIEW],
+            ['title' => 'Business Partner', 'subtitle' => 'Kelola pendaftaran Reseller & Sales Partner', 'route' => 'dashboard.business-partners.index', 'permission' => 'business_partner_manager'],
             ['title' => 'Map Markers', 'subtitle' => 'Kelola titik peta kantor', 'route' => 'dashboard.map-markers.index', 'permission' => PermissionConstants::MAP_MARKER_VIEW],
             ['title' => 'My Profile', 'subtitle' => 'Kelola data akun pribadi', 'route' => 'dashboard.account.profile', 'permission' => null],
             ['title' => 'Settings', 'subtitle' => 'Atur preferensi dashboard', 'route' => 'dashboard.account.settings', 'permission' => null],
