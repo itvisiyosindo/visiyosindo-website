@@ -12,8 +12,12 @@
                 <h1 class="text-xl md:text-2xl font-bold text-slate-900 dark:text-white">{{ $application->full_name }}</h1>
                 <p class="text-slate-600 dark:text-slate-400 mt-1">
                     Kode: <strong>{{ $application->registration_code }}</strong>
+                    &bull; Status: <strong class="{{ $application->status === 'approved' ? 'text-emerald-600' : ($application->status === 'rejected' || $application->status === 'suspended' ? 'text-red-600' : 'text-amber-600') }}">{{ $application->status_label }}</strong>
                     @if($application->partner_id)
                         &bull; Partner ID: <strong class="text-emerald-600">{{ $application->partner_id }}</strong>
+                    @endif
+                    @if($application->user)
+                        &bull; Akun Login: <strong>{{ $application->user->email }}</strong>
                     @endif
                 </p>
             </div>

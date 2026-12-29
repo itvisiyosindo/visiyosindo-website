@@ -188,11 +188,8 @@ class LoginController extends Controller
     {
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('business_partner_applications')) {
-                $hasActivePartner = \App\Models\BusinessPartnerApplication::where(function ($q) use ($user) {
-                    $q->where('user_id', $user->id)->orWhere('email', strtolower($user->email));
-                })->where('status', \App\Models\BusinessPartnerApplication::STATUS_APPROVED)->exists();
-
-                if ($hasActivePartner) {
+                $app = \App\Models\BusinessPartnerApplication::findForUser($user);
+                if ($app && $app->isApprovedAndActive()) {
                     return route('partner.portal');
                 }
             }

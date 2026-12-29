@@ -162,6 +162,13 @@
                     @endif
 
                     @if($application->status === 'approved')
+                        @php
+                            $isOwner = Auth::check() && (
+                                (int) Auth::id() === (int) $application->user_id
+                                || strtolower((string) Auth::user()->email) === strtolower((string) $application->email)
+                            );
+                            $loginEmail = $application->user?->email ?: $application->email;
+                        @endphp
                         <div style="margin-top: 1.5rem; padding: 1.25rem; border-radius: 1rem; background: #ecfdf5; border: 1px solid #a7f3d0;">
                             <div style="font-weight: 800; color: #065f46; font-size: 1rem; margin-bottom: 0.35rem;">Selamat! Keanggotaan Business Partner Anda Aktif</div>
                             <p style="margin: 0 0 1rem; font-size: 0.86rem; color: #047857;">
@@ -170,9 +177,28 @@
                                     &bull; Berlaku hingga <strong>{{ $application->expires_at->format('d M Y') }}</strong>
                                 @endif
                             </p>
-                            <a href="{{ Auth::check() ? route('partner.portal') : route('login') }}" class="bps-btn">
-                                {{ Auth::check() ? 'Buka Portal Partner & Digital Card →' : 'Login ke Portal Partner →' }}
-                            </a>
+                            @if($isOwner)
+                                <a href="{{ route('partner.portal') }}" class="bps-btn">
+                                    Buka Portal Partner &amp; Digital Card →
+                                </a>
+                            @elseif(Auth::check())
+                                <p style="margin: 0 0 0.85rem; font-size: 0.83rem; color: #92400e; background: #fffbeb; padding: 0.65rem 0.9rem; border-radius: 0.7rem; border: 1px solid #fde68a;">
+                                    Anda saat ini sedang login sebagai <strong>{{ Auth::user()->email }}</strong>. Silakan logout lalu login menggunakan akun partner <strong>{{ $loginEmail }}</strong> untuk mengakses Portal Partner.
+                                </p>
+                                <form action="{{ route('logout') }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    <button type="submit" class="bps-btn">Logout &amp; Login Akun Partner →</button>
+                                </form>
+                            @else
+                                <a href="{{ route('login') }}" class="bps-btn">
+                                    Login ke Portal Partner ({{ $loginEmail }}) →
+                                </a>
+                            @endif
+                        </div>
+                    @elseif(! in_array($application->status, ['rejected', 'suspended'], true))
+                        <div style="margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                            <span style="font-size: 0.82rem; color: #64748b;">Sudah disetujui admin? Klik tombol di samping untuk memuat ulang status terbaru.</span>
+                            <a href="{{ route('business-partner.status', ['code' => $application->registration_code]) }}" class="bps-btn" style="padding: 0.5rem 1rem; font-size: 0.82rem;">↻ Muat Ulang Status</a>
                         </div>
                     @endif
                 </div>

@@ -170,8 +170,14 @@ class BusinessPartnerAdminController extends Controller
         $partnerId = $application->partner_id ?: BusinessPartnerApplication::generatePartnerId($application->category);
         $tempPassword = null;
 
-        // Link existing user by email (case-insensitive) or create new member account
-        $user = User::whereRaw('LOWER(email) = ?', [strtolower($application->email)])->first();
+        // Preserve already-linked member account if they registered while logged in; otherwise match/create by email
+        $user = $application->user_id ? User::find($application->user_id) : null;
+        if ($user && ! $user->isStudent()) {
+            $user = null;
+        }
+        if (! $user) {
+            $user = User::whereRaw('LOWER(email) = ?', [strtolower($application->email)])->first();
+        }
         if (! $user) {
             $tempPassword = 'VYM-' . strtoupper(Str::random(6)) . rand(10, 99);
             $user = User::create([

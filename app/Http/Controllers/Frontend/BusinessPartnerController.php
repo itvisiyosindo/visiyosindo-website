@@ -226,11 +226,7 @@ class BusinessPartnerController extends Controller
             $application = BusinessPartnerApplication::where('registration_code', $code)->first();
             $notFound = $application === null;
         } elseif (Auth::check()) {
-            $email = strtolower((string) Auth::user()->email);
-            $application = BusinessPartnerApplication::where('user_id', Auth::id())
-                ->orWhere('email', $email)
-                ->latest()
-                ->first();
+            $application = BusinessPartnerApplication::findForUser(Auth::user());
         }
 
         $bankInfo = BusinessPartnerApplication::bankTransferInfo();

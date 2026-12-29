@@ -203,6 +203,23 @@ class BusinessPartnerApplication extends Model
         return true;
     }
 
+    /**
+     * Single source of truth for finding a logged-in user's partner application
+     * (always prefers an approved record and matches email case-insensitively).
+     */
+    public static function findForUser(User $user): ?self
+    {
+        $email = strtolower(trim((string) $user->email));
+
+        return static::where(function ($q) use ($user, $email) {
+            $q->where('user_id', $user->id)
+                ->orWhereRaw('LOWER(email) = ?', [$email]);
+        })
+            ->orderByRaw("CASE WHEN status = 'approved' THEN 0 ELSE 1 END")
+            ->latest()
+            ->first();
+    }
+
     public static function generateRegistrationCode(): string
     {
         $prefix = 'VYM-REG-' . date('Y') . '-';

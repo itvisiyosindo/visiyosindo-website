@@ -265,8 +265,13 @@ class BusinessPartnerPortalController extends Controller
 
     private function findUserApplication(int $userId, string $email): ?BusinessPartnerApplication
     {
+        $user = Auth::user();
+        if ($user && $user->id === $userId) {
+            return BusinessPartnerApplication::findForUser($user);
+        }
+
         return BusinessPartnerApplication::where('user_id', $userId)
-            ->orWhere('email', strtolower($email))
+            ->orWhereRaw('LOWER(email) = ?', [strtolower(trim($email))])
             ->orderByRaw("CASE WHEN status = 'approved' THEN 0 ELSE 1 END")
             ->latest()
             ->first();

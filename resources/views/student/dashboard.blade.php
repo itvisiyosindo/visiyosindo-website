@@ -1160,11 +1160,7 @@
 
                 @php
                     $bpApp = \Illuminate\Support\Facades\Schema::hasTable('business_partner_applications')
-                        ? \App\Models\BusinessPartnerApplication::where('user_id', $user->id)
-                            ->orWhere('email', strtolower($user->email))
-                            ->orderByRaw("CASE WHEN status = 'approved' THEN 0 ELSE 1 END")
-                            ->latest()
-                            ->first()
+                        ? \App\Models\BusinessPartnerApplication::findForUser($user)
                         : null;
                     $bpHref = $bpApp
                         ? ($bpApp->isApprovedAndActive() ? route('partner.portal') : route('business-partner.status', ['code' => $bpApp->registration_code]))

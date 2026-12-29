@@ -163,6 +163,11 @@
     {{-- 1. Hero & Profil Program --}}
     <section class="bp-hero">
         <div class="bp-wrap">
+            @if(session('info'))
+                <div style="max-width: 48rem; margin: 0 auto 1.5rem; padding: 0.9rem 1.25rem; border-radius: 1rem; background: rgba(254, 243, 199, 0.95); color: #92400e; font-size: 0.88rem; font-weight: 700; text-align: center;">
+                    {{ session('info') }}
+                </div>
+            @endif
             <div class="bp-hero-inner">
                 <span class="bp-pill">VISILAB ACADEMY &bull; PT Visi Yosindo Medikal</span>
                 <h1 class="bp-hero-title">
