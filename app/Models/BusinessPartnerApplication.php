@@ -77,17 +77,28 @@ class BusinessPartnerApplication extends Model
         'membership_fee' => 'integer',
     ];
 
+    private static bool $tableEnsured = false;
+
     public static function ensureTableExists(): void
     {
+        if (self::$tableEnsured) {
+            return;
+        }
+
         if (Schema::hasTable('business_partner_applications')) {
             // Backfill COI columns on deployments created before the migration existed
-            if (! Schema::hasColumn('business_partner_applications', 'conflict_of_interest_declared')) {
-                Schema::table('business_partner_applications', function (Blueprint $table) {
-                    $table->boolean('conflict_of_interest_declared')->default(false)->after('supporting_doc_path');
-                    $table->text('conflict_of_interest_notes')->nullable()->after('conflict_of_interest_declared');
-                });
+            try {
+                if (! Schema::hasColumn('business_partner_applications', 'conflict_of_interest_declared')) {
+                    Schema::table('business_partner_applications', function (Blueprint $table) {
+                        $table->boolean('conflict_of_interest_declared')->default(false)->after('supporting_doc_path');
+                        $table->text('conflict_of_interest_notes')->nullable()->after('conflict_of_interest_declared');
+                    });
+                }
+            } catch (\Throwable $e) {
+                // Ignore race condition if another request already added the columns
             }
 
+            self::$tableEnsured = true;
             return;
         }
 

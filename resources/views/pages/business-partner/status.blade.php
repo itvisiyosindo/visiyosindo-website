@@ -189,7 +189,7 @@
                             <a href="https://wa.me/{{ $bankInfo['whatsapp'] }}?text={{ urlencode('Halo Admin VISILAB, saya ingin konfirmasi rekening pembayaran Business Partner untuk kode ' . $application->registration_code) }}" target="_blank" style="color: #2563eb; font-weight: 700;">Chat WA Admin →</a>
                         </p>
 
-                        <form action="{{ route('business-partner.payment-proof') }}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 0.85rem;">
+                        <form id="bpPaymentForm" action="{{ route('business-partner.payment-proof') }}" method="POST" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 0.85rem;">
                             @csrf
                             <input type="hidden" name="registration_code" value="{{ $application->registration_code }}">
                             <div>
@@ -201,7 +201,7 @@
                                 <input type="file" name="payment_proof_file" required accept=".jpg,.jpeg,.png,.webp,.pdf" class="bps-input">
                             </div>
                             <div>
-                                <button type="submit" class="bps-btn">Unggah Bukti Pembayaran →</button>
+                                <button id="bpPaymentSubmitBtn" type="submit" class="bps-btn">Unggah Bukti Pembayaran →</button>
                             </div>
                         </form>
                     </div>
@@ -227,4 +227,52 @@
             @endif
         </div>
     </section>
+
+    <script>
+        (function () {
+            const form = document.getElementById('bpPaymentForm');
+            const submitBtn = document.getElementById('bpPaymentSubmitBtn');
+            if (!form) return;
+
+            form.addEventListener('change', (e) => {
+                const input = e.target;
+                if (!input || input.type !== 'file' || !input.files || !input.files[0]) return;
+                const file = input.files[0];
+                if (!file.type || !file.type.startsWith('image/') || file.size <= 300 * 1024 || typeof DataTransfer === 'undefined') return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const maxDim = 1500;
+                        let { width, height } = img;
+                        if (width > maxDim || height > maxDim) {
+                            const ratio = Math.min(maxDim / width, maxDim / height);
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                        canvas.toBlob((blob) => {
+                            if (!blob || blob.size >= file.size) return;
+                            const dt = new DataTransfer();
+                            dt.items.add(new File([blob], file.name.replace(/\.[^/.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+                            input.files = dt.files;
+                        }, 'image/jpeg', 0.8);
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+
+            form.addEventListener('submit', () => {
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.75';
+                    submitBtn.textContent = 'Mengunggah Bukti Pembayaran...';
+                }
+            });
+        })();
+    </script>
 </x-layouts.frontend>

@@ -147,45 +147,67 @@ class BusinessPartnerController extends Controller
         $this->notifyManagers($application, 'registered');
 
         $bankInfo = BusinessPartnerApplication::bankTransferInfo();
+        $statusUrl = route('business-partner.status', ['code' => $application->registration_code]);
+        $adminShowUrl = route('dashboard.business-partners.show', $application->id);
+        $applicantEmail = $application->email;
+        $applicantName = $application->full_name;
+        $regCode = $application->registration_code;
+        $catLabel = $application->category_label;
+        $entityLabel = $application->entity_type_label;
+        $statusLabel = $application->status_label;
+        $paymentLabel = $application->payment_status_label;
+        $phone = $application->phone;
 
-        // Best-effort email notification to applicant & admin
-        try {
-            $body = "Halo {$application->full_name},\n\n"
-                . "Terima kasih telah mendaftar VISILAB ACADEMY – Business Partner Membership PT Visi Yosindo Medikal.\n"
-                . "Kode Registrasi Anda: {$application->registration_code}\n"
-                . "Kategori: {$application->category_label} ({$application->entity_type_label})\n"
-                . "Status: {$application->status_label}\n"
-                . "Pembayaran: {$bankInfo['fee_formatted']} ke {$bankInfo['bank']} No. Rek {$bankInfo['account_number']} a.n. {$bankInfo['account_name']}\n\n"
-                . "Cek status verifikasi & upload bukti pembayaran di:\n"
-                . route('business-partner.status', ['code' => $application->registration_code]) . "\n\n"
-                . "Salam,\nPT Visi Yosindo Medikal";
+        // Send best-effort emails after HTTP response is flushed so slow SMTP never triggers 503 on shared hosting
+        dispatch(function () use (
+            $applicantEmail,
+            $applicantName,
+            $regCode,
+            $catLabel,
+            $entityLabel,
+            $statusLabel,
+            $paymentLabel,
+            $phone,
+            $bankInfo,
+            $statusUrl,
+            $adminShowUrl
+        ) {
+            try {
+                $body = "Halo {$applicantName},\n\n"
+                    . "Terima kasih telah mendaftar VISILAB ACADEMY – Business Partner Membership PT Visi Yosindo Medikal.\n"
+                    . "Kode Registrasi Anda: {$regCode}\n"
+                    . "Kategori: {$catLabel} ({$entityLabel})\n"
+                    . "Status: {$statusLabel}\n"
+                    . "Pembayaran: {$bankInfo['fee_formatted']} ke {$bankInfo['bank']} No. Rek {$bankInfo['account_number']} a.n. {$bankInfo['account_name']}\n\n"
+                    . "Cek status verifikasi & upload bukti pembayaran di:\n{$statusUrl}\n\n"
+                    . "Salam,\nPT Visi Yosindo Medikal";
 
-            Mail::raw($body, function ($message) use ($application) {
-                $message->to($application->email, $application->full_name)
-                    ->subject("Konfirmasi Pendaftaran Business Partner ({$application->registration_code}) - PT Visi Yosindo Medikal");
-            });
-        } catch (\Throwable $e) {
-            Log::info('Business partner confirmation email skipped: ' . $e->getMessage());
-        }
+                Mail::raw($body, function ($message) use ($applicantEmail, $applicantName, $regCode) {
+                    $message->to($applicantEmail, $applicantName)
+                        ->subject("Konfirmasi Pendaftaran Business Partner ({$regCode}) - PT Visi Yosindo Medikal");
+                });
+            } catch (\Throwable $e) {
+                Log::info('Business partner confirmation email skipped: ' . $e->getMessage());
+            }
 
-        try {
-            $adminEmail = config('mail.admin_email', 'admin@visiyosindo.com');
-            $adminBody = "Pendaftaran Business Partner baru masuk:\n"
-                . "Kode: {$application->registration_code}\n"
-                . "Nama: {$application->full_name}\n"
-                . "Email: {$application->email} | WA: {$application->phone}\n"
-                . "Kategori: {$application->category_label} ({$application->entity_type_label})\n"
-                . "Pembayaran: {$application->payment_status_label}\n\n"
-                . "Periksa & verifikasi di Admin Dashboard:\n"
-                . route('dashboard.business-partners.show', $application->id);
+            try {
+                $adminEmail = config('mail.admin_email', 'admin@visiyosindo.com');
+                $adminBody = "Pendaftaran Business Partner baru masuk:\n"
+                    . "Kode: {$regCode}\n"
+                    . "Nama: {$applicantName}\n"
+                    . "Email: {$applicantEmail} | WA: {$phone}\n"
+                    . "Kategori: {$catLabel} ({$entityLabel})\n"
+                    . "Pembayaran: {$paymentLabel}\n\n"
+                    . "Periksa & verifikasi di Admin Dashboard:\n{$adminShowUrl}";
 
-            Mail::raw($adminBody, function ($message) use ($adminEmail, $application) {
-                $message->to($adminEmail)
-                    ->subject("Pendaftar Business Partner Baru ({$application->registration_code}) - {$application->full_name}");
-            });
-        } catch (\Throwable $e) {
-            Log::info('Business partner admin email skipped: ' . $e->getMessage());
-        }
+                Mail::raw($adminBody, function ($message) use ($adminEmail, $regCode, $applicantName) {
+                    $message->to($adminEmail)
+                        ->subject("Pendaftar Business Partner Baru ({$regCode}) - {$applicantName}");
+                });
+            } catch (\Throwable $e) {
+                Log::info('Business partner admin email skipped: ' . $e->getMessage());
+            }
+        })->afterResponse();
 
         return redirect()
             ->route('business-partner.status', ['code' => $application->registration_code])
@@ -265,21 +287,27 @@ class BusinessPartnerController extends Controller
 
         $this->notifyManagers($application, 'payment_uploaded');
 
-        try {
-            $body = "Halo {$application->full_name},\n\n"
-                . "Bukti pembayaran untuk pendaftaran Business Partner ({$application->registration_code}) telah kami terima.\n"
-                . "Tim Admin PT Visi Yosindo Medikal akan segera memverifikasi pembayaran dan kelengkapan dokumen Anda.\n\n"
-                . "Pantau status verifikasi di:\n"
-                . route('business-partner.status', ['code' => $application->registration_code]) . "\n\n"
-                . "Salam,\nPT Visi Yosindo Medikal";
+        $applicantEmail = $application->email;
+        $applicantName = $application->full_name;
+        $regCode = $application->registration_code;
+        $statusUrl = route('business-partner.status', ['code' => $regCode]);
 
-            Mail::raw($body, function ($message) use ($application) {
-                $message->to($application->email, $application->full_name)
-                    ->subject("Bukti Pembayaran Diterima ({$application->registration_code}) - PT Visi Yosindo Medikal");
-            });
-        } catch (\Throwable $e) {
-            Log::info('Business partner payment receipt email skipped: ' . $e->getMessage());
-        }
+        dispatch(function () use ($applicantEmail, $applicantName, $regCode, $statusUrl) {
+            try {
+                $body = "Halo {$applicantName},\n\n"
+                    . "Bukti pembayaran untuk pendaftaran Business Partner ({$regCode}) telah kami terima.\n"
+                    . "Tim Admin PT Visi Yosindo Medikal akan segera memverifikasi pembayaran dan kelengkapan dokumen Anda.\n\n"
+                    . "Pantau status verifikasi di:\n{$statusUrl}\n\n"
+                    . "Salam,\nPT Visi Yosindo Medikal";
+
+                Mail::raw($body, function ($message) use ($applicantEmail, $applicantName, $regCode) {
+                    $message->to($applicantEmail, $applicantName)
+                        ->subject("Bukti Pembayaran Diterima ({$regCode}) - PT Visi Yosindo Medikal");
+                });
+            } catch (\Throwable $e) {
+                Log::info('Business partner payment receipt email skipped: ' . $e->getMessage());
+            }
+        })->afterResponse();
 
         return redirect()
             ->route('business-partner.status', ['code' => $application->registration_code])
@@ -289,10 +317,15 @@ class BusinessPartnerController extends Controller
     private function notifyManagers(BusinessPartnerApplication $application, string $event): void
     {
         try {
+            // Query managers directly in SQL (avoids loading all student rows & N+1 role queries on shared hosting)
+            $managerRoles = [User::ROLE_ADMIN, User::ROLE_ACADEMY_ADMIN, User::ROLE_DIRECTOR, 'academy-admin'];
             $recipients = User::query()
                 ->where('is_active', true)
-                ->get()
-                ->filter(fn (User $u) => $u->isAdmin() || $u->isAcademyAdmin() || $u->isDirector());
+                ->where(function ($q) use ($managerRoles) {
+                    $q->whereIn('role', $managerRoles)
+                        ->orWhereHas('roles', fn ($rq) => $rq->whereIn('slug', $managerRoles));
+                })
+                ->get();
 
             if ($recipients->isNotEmpty()) {
                 Notification::send($recipients, new BusinessPartnerNotification($application, $event));

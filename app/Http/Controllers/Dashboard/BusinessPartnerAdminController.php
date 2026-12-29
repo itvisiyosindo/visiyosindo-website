@@ -130,27 +130,33 @@ class BusinessPartnerAdminController extends Controller
             'reviewed_by' => Auth::id(),
         ]);
 
-        try {
-            $statusMsg = $newPaymentStatus === 'verified'
-                ? 'Pembayaran biaya membership Rp100.000 Anda telah TERVERIFIKASI. Tim Admin sedang menyelesaikan tahap persetujuan dan penerbitan Partner ID.'
-                : 'Bukti pembayaran Anda belum dapat diverifikasi dan memerlukan unggah ulang.';
-            $noteLine = $notes ? "\nCatatan Admin: {$notes}\n" : '';
+        $applicantEmail = $application->email;
+        $applicantName = $application->full_name;
+        $regCode = $application->registration_code;
+        $statusUrl = route('business-partner.status', ['code' => $regCode]);
 
-            $body = "Halo {$application->full_name},\n\n"
-                . "Pembaruan status pembayaran pendaftaran Business Partner ({$application->registration_code}):\n"
-                . "{$statusMsg}\n{$noteLine}\n"
-                . "Cek status pendaftaran Anda di:\n"
-                . route('business-partner.status', ['code' => $application->registration_code]) . "\n\n"
-                . "Salam,\nPT Visi Yosindo Medikal";
+        dispatch(function () use ($applicantEmail, $applicantName, $regCode, $newPaymentStatus, $notes, $statusUrl) {
+            try {
+                $statusMsg = $newPaymentStatus === 'verified'
+                    ? 'Pembayaran biaya membership Rp100.000 Anda telah TERVERIFIKASI. Tim Admin sedang menyelesaikan tahap persetujuan dan penerbitan Partner ID.'
+                    : 'Bukti pembayaran Anda belum dapat diverifikasi dan memerlukan unggah ulang.';
+                $noteLine = $notes ? "\nCatatan Admin: {$notes}\n" : '';
 
-            Mail::raw($body, function ($message) use ($application, $newPaymentStatus) {
-                $label = $newPaymentStatus === 'verified' ? 'Pembayaran Terverifikasi' : 'Perlu Upload Ulang Bukti Bayar';
-                $message->to($application->email, $application->full_name)
-                    ->subject("{$label} ({$application->registration_code}) - PT Visi Yosindo Medikal");
-            });
-        } catch (\Throwable $e) {
-            Log::info('Business partner payment status email skipped: ' . $e->getMessage());
-        }
+                $body = "Halo {$applicantName},\n\n"
+                    . "Pembaruan status pembayaran pendaftaran Business Partner ({$regCode}):\n"
+                    . "{$statusMsg}\n{$noteLine}\n"
+                    . "Cek status pendaftaran Anda di:\n{$statusUrl}\n\n"
+                    . "Salam,\nPT Visi Yosindo Medikal";
+
+                Mail::raw($body, function ($message) use ($applicantEmail, $applicantName, $regCode, $newPaymentStatus) {
+                    $label = $newPaymentStatus === 'verified' ? 'Pembayaran Terverifikasi' : 'Perlu Upload Ulang Bukti Bayar';
+                    $message->to($applicantEmail, $applicantName)
+                        ->subject("{$label} ({$regCode}) - PT Visi Yosindo Medikal");
+                });
+            } catch (\Throwable $e) {
+                Log::info('Business partner payment status email skipped: ' . $e->getMessage());
+            }
+        })->afterResponse();
 
         return back()->with('success', 'Status pembayaran berhasil diperbarui.');
     }
@@ -205,26 +211,35 @@ class BusinessPartnerAdminController extends Controller
             'reviewed_by' => Auth::id(),
         ]);
 
-        // Best-effort approval email
-        try {
-            $loginInfo = $tempPassword
-                ? "Email Login: {$user->email}\nPassword Sementara: {$tempPassword}\n(Silakan segera ganti password setelah login)"
-                : "Email Login: {$user->email}\n(Gunakan password akun Anda yang sudah terdaftar)";
+        // Best-effort approval email after response
+        $applicantEmail = $application->email;
+        $applicantName = $application->full_name;
+        $catLabel = $application->category_label;
+        $userEmail = $user->email;
+        $expiresFormatted = $application->expires_at->format('d M Y');
+        $loginUrl = route('login');
 
-            $body = "Selamat {$application->full_name}!\n\n"
-                . "Pendaftaran VISILAB ACADEMY – Business Partner Membership ({$application->category_label}) Anda telah DISETUJUI.\n"
-                . "Partner ID: {$partnerId}\n"
-                . "Berlaku Hingga: " . $application->expires_at->format('d M Y') . "\n\n"
-                . "Akses Portal Business Partner & Digital Card Anda di:\n" . route('login') . "\n\n"
-                . $loginInfo . "\n\nSalam,\nPT Visi Yosindo Medikal";
+        dispatch(function () use ($applicantEmail, $applicantName, $catLabel, $partnerId, $userEmail, $tempPassword, $expiresFormatted, $loginUrl) {
+            try {
+                $loginInfo = $tempPassword
+                    ? "Email Login: {$userEmail}\nPassword Sementara: {$tempPassword}\n(Silakan segera ganti password setelah login)"
+                    : "Email Login: {$userEmail}\n(Gunakan password akun Anda yang sudah terdaftar)";
 
-            Mail::raw($body, function ($message) use ($application, $partnerId) {
-                $message->to($application->email, $application->full_name)
-                    ->subject("Keanggotaan Business Partner Disetujui ({$partnerId}) - PT Visi Yosindo Medikal");
-            });
-        } catch (\Throwable $e) {
-            Log::info('Business partner approval email skipped: ' . $e->getMessage());
-        }
+                $body = "Selamat {$applicantName}!\n\n"
+                    . "Pendaftaran VISILAB ACADEMY – Business Partner Membership ({$catLabel}) Anda telah DISETUJUI.\n"
+                    . "Partner ID: {$partnerId}\n"
+                    . "Berlaku Hingga: {$expiresFormatted}\n\n"
+                    . "Akses Portal Business Partner & Digital Card Anda di:\n{$loginUrl}\n\n"
+                    . $loginInfo . "\n\nSalam,\nPT Visi Yosindo Medikal";
+
+                Mail::raw($body, function ($message) use ($applicantEmail, $applicantName, $partnerId) {
+                    $message->to($applicantEmail, $applicantName)
+                        ->subject("Keanggotaan Business Partner Disetujui ({$partnerId}) - PT Visi Yosindo Medikal");
+                });
+            } catch (\Throwable $e) {
+                Log::info('Business partner approval email skipped: ' . $e->getMessage());
+            }
+        })->afterResponse();
 
         $msg = "Pendaftaran disetujui! Partner ID {$partnerId} diterbitkan (berlaku hingga " . $application->expires_at->format('d M Y') . ').';
         if ($tempPassword) {
@@ -251,22 +266,29 @@ class BusinessPartnerAdminController extends Controller
             'reviewed_by' => Auth::id(),
         ]);
 
-        try {
-            $statusLabel = $validated['status'] === 'suspended' ? 'DITANGGUHKAN' : 'DITOLAK';
-            $body = "Halo {$application->full_name},\n\n"
-                . "Status pendaftaran VISILAB ACADEMY – Business Partner Membership ({$application->registration_code}) saat ini: {$statusLabel}.\n"
-                . "Catatan Admin: {$application->admin_notes}\n\n"
-                . "Untuk informasi lebih lanjut, silakan hubungi Admin VISILAB melalui halaman:\n"
-                . route('business-partner.status', ['code' => $application->registration_code]) . "\n\n"
-                . "Salam,\nPT Visi Yosindo Medikal";
+        $applicantEmail = $application->email;
+        $applicantName = $application->full_name;
+        $regCode = $application->registration_code;
+        $adminNotes = $application->admin_notes;
+        $statusLabel = $validated['status'] === 'suspended' ? 'DITANGGUHKAN' : 'DITOLAK';
+        $statusUrl = route('business-partner.status', ['code' => $regCode]);
 
-            Mail::raw($body, function ($message) use ($application, $statusLabel) {
-                $message->to($application->email, $application->full_name)
-                    ->subject("Status Pendaftaran Business Partner: {$statusLabel} ({$application->registration_code})");
-            });
-        } catch (\Throwable $e) {
-            Log::info('Business partner rejection email skipped: ' . $e->getMessage());
-        }
+        dispatch(function () use ($applicantEmail, $applicantName, $regCode, $adminNotes, $statusLabel, $statusUrl) {
+            try {
+                $body = "Halo {$applicantName},\n\n"
+                    . "Status pendaftaran VISILAB ACADEMY – Business Partner Membership ({$regCode}) saat ini: {$statusLabel}.\n"
+                    . "Catatan Admin: {$adminNotes}\n\n"
+                    . "Untuk informasi lebih lanjut, silakan hubungi Admin VISILAB melalui halaman:\n{$statusUrl}\n\n"
+                    . "Salam,\nPT Visi Yosindo Medikal";
+
+                Mail::raw($body, function ($message) use ($applicantEmail, $applicantName, $regCode, $statusLabel) {
+                    $message->to($applicantEmail, $applicantName)
+                        ->subject("Status Pendaftaran Business Partner: {$statusLabel} ({$regCode})");
+                });
+            } catch (\Throwable $e) {
+                Log::info('Business partner rejection email skipped: ' . $e->getMessage());
+            }
+        })->afterResponse();
 
         return back()->with('success', 'Status pendaftaran berhasil diperbarui.');
     }

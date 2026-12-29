@@ -71,7 +71,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('business-partner.register.submit') }}" method="POST" enctype="multipart/form-data">
+            <form id="bpRegisterForm" action="{{ route('business-partner.register.submit') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 {{-- 1. Kategori & Tipe Pendaftar --}}
@@ -242,10 +242,91 @@
                     </div>
                 </div>
 
-                <button type="submit" class="bpr-submit">
+                <button id="bpSubmitBtn" type="submit" class="bpr-submit">
                     Kirim Pendaftaran Business Partner →
                 </button>
             </form>
         </div>
     </section>
+
+    <script>
+        (function () {
+            const form = document.getElementById('bpRegisterForm');
+            const submitBtn = document.getElementById('bpSubmitBtn');
+            if (!form) return;
+
+            // Compress large images client-side before upload so multi-file POST stays well below shared-hosting limits (503)
+            function compressImage(file, maxDim = 1500, quality = 0.8) {
+                return new Promise((resolve) => {
+                    if (!file || file.size <= 300 * 1024 || !file.type || !file.type.startsWith('image/')) {
+                        return resolve(file);
+                    }
+                    const reader = new FileReader();
+                    reader.onerror = () => resolve(file);
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onerror = () => resolve(file);
+                        img.onload = () => {
+                            let { width, height } = img;
+                            if (width > maxDim || height > maxDim) {
+                                const ratio = Math.min(maxDim / width, maxDim / height);
+                                width = Math.round(width * ratio);
+                                height = Math.round(height * ratio);
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = height;
+                            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+                            canvas.toBlob((blob) => {
+                                if (!blob || blob.size >= file.size) return resolve(file);
+                                const base = file.name.replace(/\.[^/.]+$/, '');
+                                resolve(new File([blob], base + '.jpg', { type: 'image/jpeg', lastModified: Date.now() }));
+                            }, 'image/jpeg', quality);
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            let pendingCompresses = 0;
+
+            form.addEventListener('change', async (e) => {
+                const input = e.target;
+                if (!input || input.type !== 'file' || !input.files || !input.files[0]) return;
+                const original = input.files[0];
+                if (original.size > 5 * 1024 * 1024 && !original.type.startsWith('image/')) {
+                    alert('Ukuran file PDF melebihi 5MB. Mohon kompres PDF terlebih dahulu sebelum mengunggah.');
+                    input.value = '';
+                    return;
+                }
+                if (!original.type.startsWith('image/') || typeof DataTransfer === 'undefined') return;
+
+                pendingCompresses++;
+                try {
+                    const compressed = await compressImage(original);
+                    if (compressed !== original) {
+                        const dt = new DataTransfer();
+                        dt.items.add(compressed);
+                        input.files = dt.files;
+                    }
+                } finally {
+                    pendingCompresses = Math.max(0, pendingCompresses - 1);
+                }
+            });
+
+            form.addEventListener('submit', (e) => {
+                if (pendingCompresses > 0) {
+                    e.preventDefault();
+                    alert('Mohon tunggu sebentar, sistem sedang mengompresi gambar dokumen Anda lalu klik kirim kembali.');
+                    return;
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.75';
+                    submitBtn.textContent = 'Mengunggah Dokumen & Mengirim Pendaftaran...';
+                }
+            });
+        })();
+    </script>
 </x-layouts.frontend>
