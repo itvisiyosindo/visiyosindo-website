@@ -66,7 +66,7 @@
                 <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
                 <option value="suspended" {{ request('status') === 'suspended' ? 'selected' : '' }}>Ditangguhkan</option>
             </select>
-            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg cursor-pointer">
+            <button type="submit" class="px-4 py-2 text-sm font-semibold rounded-lg cursor-pointer" style="background-color: #2563eb; color: #ffffff;">
                 Filter
             </button>
         </form>
@@ -112,19 +112,20 @@
                             </td>
                             <td class="px-4 py-3">
                                 @php
-                                    $badge = match ($app->status) {
-                                        'approved' => 'bg-emerald-100 text-emerald-700',
-                                        'rejected', 'suspended' => 'bg-red-100 text-red-700',
-                                        'payment_review' => 'bg-amber-100 text-amber-700',
-                                        default => 'bg-blue-100 text-blue-700',
+                                    $badgeStyle = match ($app->status) {
+                                        'approved' => 'background-color: #d1fae5; color: #047857;',
+                                        'rejected', 'suspended' => 'background-color: #fee2e2; color: #b91c1c;',
+                                        'payment_review' => 'background-color: #fef3c7; color: #b45309;',
+                                        default => 'background-color: #dbeafe; color: #1d4ed8;',
                                     };
                                 @endphp
-                                <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $badge }}">{{ $app->status_label }}</span>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold" style="{{ $badgeStyle }}">{{ $app->status_label }}</span>
                             </td>
                             <td class="px-4 py-3 text-xs text-slate-500">{{ $app->created_at->format('d M Y H:i') }}</td>
                             <td class="px-4 py-3 text-right">
                                 <a href="{{ route('dashboard.business-partners.show', $app->id) }}"
-                                    class="inline-flex items-center px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">
+                                    class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold"
+                                    style="background-color: #2563eb; color: #ffffff;">
                                     Periksa &amp; Verifikasi →
                                 </a>
                             </td>

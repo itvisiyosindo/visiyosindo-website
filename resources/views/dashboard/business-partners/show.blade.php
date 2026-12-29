@@ -29,13 +29,13 @@
     </x-slot:pageHeader>
 
     @if(session('success'))
-        <div class="mb-6 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm font-semibold">
+        <div class="mb-6 p-4 rounded-xl text-sm font-semibold" style="background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;">
             {{ session('success') }}
         </div>
     @endif
 
     @if($errors->any())
-        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div class="mb-6 p-4 rounded-xl text-sm" style="background-color: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;">
             @foreach($errors->all() as $err)<div>{{ $err }}</div>@endforeach
         </div>
     @endif
@@ -109,7 +109,7 @@
                             <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Business Digital Membership Card (Diterbitkan)</h2>
                             <p class="text-xs text-slate-500">Aktif sejak {{ $application->approved_at?->format('d M Y') ?? '-' }} &bull; Berlaku hingga {{ $application->expires_at?->format('d M Y') ?? '-' }}</p>
                         </div>
-                        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="background-color: #2563eb; color: #ffffff;">
                             Cetak Kartu
                         </button>
                     </div>
@@ -156,7 +156,7 @@
                     </select>
                     <textarea name="admin_notes" rows="2" placeholder="Catatan pembayaran (opsional)"
                         class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">{{ $application->admin_notes }}</textarea>
-                    <button type="submit" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold cursor-pointer">
+                    <button type="submit" class="w-full py-2 rounded-lg text-sm font-semibold cursor-pointer" style="background-color: #d97706; color: #ffffff;">
                         Simpan Status Pembayaran
                     </button>
                 </form>
@@ -164,12 +164,12 @@
 
             {{-- Approve & Terbitkan Partner ID --}}
             <x-dashboard.card>
-                <h3 class="text-base font-bold text-emerald-700 dark:text-emerald-400 mb-2">2. Setujui &amp; Terbitkan Partner ID</h3>
+                <h3 class="text-base font-bold mb-2" style="color: #047857;">2. Setujui &amp; Terbitkan Partner ID</h3>
                 <p class="text-xs text-slate-500 mb-3">
                     Menyetujui pendaftaran akan otomatis menerbitkan <strong>Partner ID</strong>, mengaktifkan <strong>Digital Membership Card (1 tahun)</strong>, dan membuatkan akun login Portal Partner untuk pendaftar.
                 </p>
                 @if($application->payment_status !== 'verified')
-                    <div class="mb-3 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-200 text-xs">
+                    <div class="mb-3 p-2.5 rounded-lg text-xs" style="background-color: #fffbeb; border: 1px solid #fde68a; color: #92400e;">
                         <strong>Perhatian:</strong> Pembayaran berstatus <strong>{{ $application->payment_status_label }}</strong>. Pastikan dana Rp100.000 sudah diterima sebelum menyetujui.
                     </div>
                 @endif
@@ -178,7 +178,8 @@
                     <textarea name="admin_notes" rows="2" placeholder="Catatan persetujuan (opsional)"
                         class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">{{ $application->admin_notes }}</textarea>
                     <button type="submit" onclick="return confirm('Setujui pendaftaran dan terbitkan Partner ID?')"
-                        class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold cursor-pointer">
+                        class="w-full py-2.5 rounded-lg text-sm font-bold cursor-pointer"
+                        style="background-color: #059669; color: #ffffff;">
                         ✓ Setujui &amp; Terbitkan Partner ID
                     </button>
                 </form>
@@ -186,7 +187,7 @@
 
             {{-- Reject / Suspend --}}
             <x-dashboard.card>
-                <h3 class="text-base font-bold text-red-600 mb-2">3. Tolak / Tangguhkan</h3>
+                <h3 class="text-base font-bold mb-2" style="color: #dc2626;">3. Tolak / Tangguhkan</h3>
                 <form action="{{ route('dashboard.business-partners.reject', $application->id) }}" method="POST" class="space-y-3">
                     @csrf
                     <select name="status" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
@@ -195,7 +196,7 @@
                     </select>
                     <textarea name="admin_notes" required rows="2" placeholder="Wajib isi alasan penolakan / penangguhan..."
                         class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white"></textarea>
-                    <button type="submit" class="w-full py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold cursor-pointer">
+                    <button type="submit" class="w-full py-2 rounded-lg text-sm font-semibold cursor-pointer" style="background-color: #dc2626; color: #ffffff;">
                         Simpan Penolakan / Suspend
                     </button>
                 </form>

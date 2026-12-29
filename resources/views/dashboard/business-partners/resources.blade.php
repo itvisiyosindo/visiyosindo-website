@@ -20,10 +20,10 @@
     </x-slot:pageHeader>
 
     @if(session('success'))
-        <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">{{ session('success') }}</div>
+        <div class="mb-6 p-4 rounded-xl text-sm font-semibold" style="background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;">{{ session('success') }}</div>
     @endif
     @if($errors->any())
-        <div class="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div class="mb-6 p-4 rounded-xl text-sm" style="background-color: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;">
             @foreach($errors->all() as $err)<div>{{ $err }}</div>@endforeach
         </div>
     @endif
@@ -90,7 +90,7 @@
                     class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700">
             </div>
             <div class="md:col-span-2 flex justify-end">
-                <button type="submit" class="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+                <button type="submit" class="px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer" style="background-color: #2563eb; color: #ffffff;">
                     + Simpan Materi
                 </button>
             </div>

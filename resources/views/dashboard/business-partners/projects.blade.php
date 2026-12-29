@@ -20,7 +20,7 @@
     </x-slot:pageHeader>
 
     @if(session('success'))
-        <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">{{ session('success') }}</div>
+        <div class="mb-6 p-4 rounded-xl text-sm font-semibold" style="background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;">{{ session('success') }}</div>
     @endif
 
     <div class="space-y-4">
@@ -102,7 +102,7 @@
                             class="w-full px-3 py-1.5 text-xs border border-slate-300 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-white">
                     </div>
                     <div>
-                        <button type="submit" class="w-full py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">
+                        <button type="submit" class="w-full py-1.5 rounded-lg text-xs font-bold cursor-pointer" style="background-color: #2563eb; color: #ffffff;">
                             Update Proyek
                         </button>
                     </div>
