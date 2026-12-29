@@ -91,6 +91,10 @@
         }
         .vb-sidebar {
             width: min(18rem, 85vw) !important;
+            flex-shrink: 0;
+        }
+        .vb-nav-label {
+            line-height: 1.3;
         }
 
         /* Guaranteed 12-col layout (production CSS lacks lg:col-span-5 / 7) */
@@ -104,7 +108,7 @@
         }
         @media (min-width: 1024px) {
             .vb-sidebar {
-                width: 16rem !important;
+                width: 17.75rem !important;
             }
             .vb-hero-btns {
                 flex-direction: column !important;
@@ -997,8 +1001,8 @@
                         ? 'vb-active-tab font-black shadow-md'
                         : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 font-semibold'"
                     :style="currentTab === 'overview'
-                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'
-                        : 'display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'">
+                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'
+                        : 'display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center transition-colors"
                         :style="currentTab === 'overview' ? 'color:#f0be4a;' : ''"
                         :class="currentTab === 'overview' ? '' : 'text-slate-400 group-hover:text-blue-900 dark:group-hover:text-slate-200'">
@@ -1006,7 +1010,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">Beranda Member</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">Beranda Member</span>
                     <span x-show="currentTab === 'overview'" style="background-color: #f0be4a;" class="shrink-0 w-2 h-2 rounded-full"></span>
                 </button>
 
@@ -1017,8 +1021,8 @@
                         ? 'vb-active-tab font-black shadow-md'
                         : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 font-semibold'"
                     :style="currentTab === 'benefits'
-                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'
-                        : 'display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'">
+                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'
+                        : 'display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center transition-colors"
                         :style="currentTab === 'benefits' ? 'color:#f0be4a;' : ''"
                         :class="currentTab === 'benefits' ? '' : 'text-slate-400 group-hover:text-blue-900 dark:group-hover:text-slate-200'">
@@ -1026,7 +1030,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">Benefit & Promo</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">Benefit & Promo</span>
                 </button>
 
                 <!-- 3. Pelatihan & Webinar -->
@@ -1036,8 +1040,8 @@
                         ? 'vb-active-tab font-black shadow-md'
                         : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 font-semibold'"
                     :style="currentTab === 'browse'
-                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'
-                        : 'display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'">
+                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'
+                        : 'display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center transition-colors"
                         :style="currentTab === 'browse' ? 'color:#f0be4a;' : ''"
                         :class="currentTab === 'browse' ? '' : 'text-slate-400 group-hover:text-blue-900 dark:group-hover:text-slate-200'">
@@ -1046,7 +1050,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">Pelatihan & Webinar</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">Pelatihan & Webinar</span>
                 </button>
 
                 <div class="vm-nav-group-label">
@@ -1060,8 +1064,8 @@
                         ? 'vb-active-tab font-black shadow-md'
                         : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 font-semibold'"
                     :style="currentTab === 'classes'
-                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'
-                        : 'display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'">
+                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'
+                        : 'display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center transition-colors"
                         :style="currentTab === 'classes' ? 'color:#f0be4a;' : ''"
                         :class="currentTab === 'classes' ? '' : 'text-slate-400 group-hover:text-blue-900 dark:group-hover:text-slate-200'">
@@ -1069,7 +1073,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">Program Diikuti</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">Program Diikuti</span>
                     @if($enrollments->count() > 0)
                         <span class="shrink-0 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[10px] font-black rounded-full"
                             :class="currentTab === 'classes' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-900 dark:bg-blue-950/80 dark:text-blue-300'">
@@ -1085,8 +1089,8 @@
                         ? 'vb-active-tab font-black shadow-md'
                         : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 font-semibold'"
                     :style="currentTab === 'history'
-                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'
-                        : 'display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'">
+                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'
+                        : 'display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center transition-colors"
                         :style="currentTab === 'history' ? 'color:#f0be4a;' : ''"
                         :class="currentTab === 'history' ? '' : 'text-slate-400 group-hover:text-blue-900 dark:group-hover:text-slate-200'">
@@ -1094,7 +1098,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">E-Sertifikat</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">E-Sertifikat</span>
                     @if($certificates->count() > 0)
                         <span class="shrink-0 inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[10px] font-black rounded-full"
                             :class="currentTab === 'history' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300'">
@@ -1110,8 +1114,8 @@
                         ? 'vb-active-tab font-black shadow-md'
                         : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 font-semibold'"
                     :style="currentTab === 'invoices'
-                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'
-                        : 'display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'">
+                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'
+                        : 'display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center transition-colors"
                         :style="currentTab === 'invoices' ? 'color:#f0be4a;' : ''"
                         :class="currentTab === 'invoices' ? '' : 'text-slate-400 group-hover:text-blue-900 dark:group-hover:text-slate-200'">
@@ -1119,7 +1123,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">Tagihan & Invoice</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">Tagihan & Invoice</span>
                     @php
                         $unpaidCount = $invoices->where('is_paid', false)->where('is_cancelled', false)->count();
                     @endphp
@@ -1142,8 +1146,8 @@
                         ? 'vb-active-tab font-black shadow-md'
                         : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 font-semibold'"
                     :style="currentTab === 'affiliate'
-                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'
-                        : 'display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'">
+                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'
+                        : 'display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center transition-colors"
                         :style="currentTab === 'affiliate' ? 'color:#f0be4a;' : ''"
                         :class="currentTab === 'affiliate' ? '' : 'text-slate-400 group-hover:text-blue-900 dark:group-hover:text-slate-200'">
@@ -1151,7 +1155,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">Rekomendasi & Kemitraan</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">Rekomendasi & Kemitraan</span>
                 </button>
 
                 @php
@@ -1171,13 +1175,13 @@
                 @endphp
                 <a href="{{ $bpHref }}"
                     class="vb-nav-btn w-full group relative text-[13.5px] transition-all duration-200 text-emerald-700 hover:text-emerald-900 hover:bg-emerald-50/80 dark:text-emerald-400 dark:hover:text-emerald-200 dark:hover:bg-slate-800 font-semibold"
-                    style="display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;">
+                    style="display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">{{ $bpLabel }}</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">{{ $bpLabel }}</span>
                 </a>
 
                 <!-- 8. Profil dan Akun -->
@@ -1187,8 +1191,8 @@
                         ? 'vb-active-tab font-black shadow-md'
                         : 'text-slate-600 hover:text-blue-900 hover:bg-blue-50/80 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 font-semibold'"
                     :style="currentTab === 'profile'
-                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'
-                        : 'display: flex !important; align-items: center !important; gap: 12px !important; padding: 11px 16px !important;'">
+                        ? 'background-color: #071636 !important; color: #ffffff !important; display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'
+                        : 'display: flex !important; align-items: center !important; gap: 10px !important; padding: 11px 14px !important;'">
                     <span class="shrink-0 w-5 h-5 flex items-center justify-center transition-colors"
                         :style="currentTab === 'profile' ? 'color:#f0be4a;' : ''"
                         :class="currentTab === 'profile' ? '' : 'text-slate-400 group-hover:text-blue-900 dark:group-hover:text-slate-200'">
@@ -1196,7 +1200,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                     </span>
-                    <span class="flex-1 text-left truncate font-semibold">Profil & Akun</span>
+                    <span class="vb-nav-label flex-1 text-left font-semibold">Profil & Akun</span>
                 </button>
             </div>
 
