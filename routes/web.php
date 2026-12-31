@@ -251,6 +251,20 @@ Route::get('/assets/{folder}/{filename}', function (string $folder, string $file
     abort(404);
 })->where('folder', 'logo|images/hero-banners|images/sgm-products');
 
+// Fallback bridge for standalone cctv-node when public_html/cctv-node/index.php is not yet copied out of core/
+Route::match(['GET', 'OPTIONS'], '/cctv-node/index.php', function () {
+    require base_path('cctv-node/index.php');
+    exit;
+})->withoutMiddleware([
+    \Illuminate\Cookie\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+    \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    \App\Http\Middleware\TrackPageView::class,
+    \App\Http\Middleware\SetLocale::class,
+]);
+
 Route::get('/storage/flyers/{filename}', function (string $filename) {
     $filename = basename($filename);
     $paths = [

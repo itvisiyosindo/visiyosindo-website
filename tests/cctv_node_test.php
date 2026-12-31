@@ -164,6 +164,9 @@ try {
         && strpos($htContent, 'Deny from all') !== false,
         '.htaccess berisi Options -Indexes dan Require all denied / Deny from all'
     );
+    foreach (array('lt1', 'lt2', 'lt3', 'gudang', 'yogya') as $defLoc) {
+        t_assert(is_dir($snapDir . '/' . $defLoc), "Folder default snap/{$defLoc} dibuat otomatis");
+    }
 
     $loc = $snapDir . '/gudang';
     // Valid older JPEG
@@ -398,6 +401,34 @@ try {
         proc_terminate($proc);
         proc_close($proc);
     }
+
+    // =====================================================================
+    // 7. Test bridge public_html/cctv-node/index.php -> core/cctv-node/index.php
+    // =====================================================================
+    $simPublicHtml = $tmpRoot . '/sim_public_html';
+    $simCoreNode = $simPublicHtml . '/core/cctv-node';
+    $simBridgeDir = $simPublicHtml . '/cctv-node';
+    mkdir($simCoreNode, 0755, true);
+    mkdir($simBridgeDir, 0755, true);
+    copy(__DIR__ . '/../cctv-node/index.php', $simCoreNode . '/index.php');
+    copy(__DIR__ . '/../public/cctv-node/index.php', $simBridgeDir . '/index.php');
+    t_write_file($simCoreNode . '/config.php', "<?php\n"
+        . "define('SECRET_KEY', 'bridge_test_secret');\n"
+        . "define('CLEANUP_TOKEN', 'bridge_cleanup_token');\n"
+        . "define('ALLOWED_ORIGIN', 'https://office.visiyosindo.id');\n"
+        . "define('SNAP_DIR', __DIR__ . '/snap');\n"
+        . "define('ARCHIVE_INTERVAL_SEC', 300);\n"
+        . "define('ARCHIVE_MAX_DAYS', 7);\n"
+        . "define('ARCHIVE_MAX_MB', 1500);\n");
+
+    $bridgeOut = array();
+    $bridgeCode = 0;
+    exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($simBridgeDir . '/index.php') . ' cleanup', $bridgeOut, $bridgeCode);
+    $bridgeJson = json_decode(implode("\n", $bridgeOut), true);
+    t_assert($bridgeCode === 0 && ($bridgeJson['status'] ?? '') === 'ok', 'Bridge public_html/cctv-node/index.php mengeksekusi core/cctv-node/index.php');
+    t_assert(is_file($simCoreNode . '/snap/.htaccess'), 'Bridge membuat snap/.htaccess di dalam core/cctv-node/snap (bukan di folder bridge)');
+    t_assert(!is_dir($simBridgeDir . '/snap'), 'Folder bridge tidak membuat folder snap/');
+    t_assert(is_dir($simCoreNode . '/snap/lt1') && is_dir($simCoreNode . '/snap/yogya'), 'Bridge membuat subfolder default di core/cctv-node/snap/');
 } finally {
     t_rmdir_rf($tmpRoot);
 }

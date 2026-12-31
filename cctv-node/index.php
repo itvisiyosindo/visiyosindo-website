@@ -17,11 +17,16 @@ if (!defined('CCTV_NODE_CONFIG')) {
 
 function cctv_ensure_snap_dir($snapDir)
 {
-    if (!is_dir($snapDir)) {
-        @mkdir($snapDir, 0755, true);
+    $base = rtrim($snapDir, '/\\');
+    if (!is_dir($base)) {
+        @mkdir($base, 0755, true);
     }
-    $htaccess = rtrim($snapDir, '/\\') . '/.htaccess';
-    if (is_dir($snapDir) && !is_file($htaccess)) {
+    if (!is_dir($base)) {
+        return;
+    }
+
+    $htaccess = $base . '/.htaccess';
+    if (!is_file($htaccess)) {
         $rules = "Options -Indexes\n"
             . "<IfModule mod_authz_core.c>\n"
             . "    Require all denied\n"
@@ -31,6 +36,14 @@ function cctv_ensure_snap_dir($snapDir)
             . "    Deny from all\n"
             . "</IfModule>\n";
         @file_put_contents($htaccess, $rules, LOCK_EX);
+    }
+
+    $defaultFolders = array('lt1', 'lt2', 'lt3', 'gudang', 'yogya');
+    foreach ($defaultFolders as $sub) {
+        $subDir = $base . '/' . $sub;
+        if (!is_dir($subDir)) {
+            @mkdir($subDir, 0755, true);
+        }
     }
 }
 
