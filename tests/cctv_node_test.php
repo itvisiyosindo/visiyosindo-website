@@ -1,0 +1,406 @@
+<?php
+/**
+ * Self-check test suite for standalone cctv-node module.
+ * Run: php tests/cctv_node_test.php
+ */
+
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+
+define('CCTV_NODE_LIB_ONLY', true);
+define('CCTV_NODE_CONFIG', __DIR__ . '/../cctv-node/config.example.php');
+require_once __DIR__ . '/../cctv-node/index.php';
+
+$passed = 0;
+$failed = 0;
+
+function t_assert($cond, $msg)
+{
+    global $passed, $failed;
+    if ($cond) {
+        $passed++;
+    } else {
+        $failed++;
+        fwrite(STDERR, "[FAIL] $msg\n");
+    }
+}
+
+function t_make_jpeg($tag = 'frame', $size = 512)
+{
+    $header = "\xFF\xD8\xFF\xE0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00";
+    $footer = "\xFF\xD9";
+    $bodyLen = max(128, $size) - strlen($header) - strlen($footer);
+    $body = str_pad($tag . ':', $bodyLen, 'A');
+    return $header . substr($body, 0, $bodyLen) . $footer;
+}
+
+function t_rmdir_rf($dir)
+{
+    if (!is_dir($dir)) {
+        return;
+    }
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST
+    );
+    foreach ($it as $item) {
+        if ($item->isDir()) {
+            @rmdir($item->getPathname());
+        } else {
+            @unlink($item->getPathname());
+        }
+    }
+    unset($it);
+    @rmdir($dir);
+}
+
+function t_write_file($path, $content, $mtime = null)
+{
+    $dir = dirname($path);
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+    file_put_contents($path, $content);
+    if ($mtime !== null) {
+        touch($path, $mtime);
+    }
+}
+
+function t_http_request($url, $method = 'GET')
+{
+    $ctx = stream_context_create(array(
+        'http' => array(
+            'method' => $method,
+            'ignore_errors' => true,
+            'timeout' => 5,
+        ),
+    ));
+    $body = @file_get_contents($url, false, $ctx);
+    $rawHeaders = isset($http_response_header) ? $http_response_header : array();
+    $status = 0;
+    $headers = array();
+    foreach ($rawHeaders as $i => $line) {
+        if ($i === 0 && preg_match('#HTTP/\S+\s+(\d+)#', $line, $m)) {
+            $status = (int) $m[1];
+        } elseif (strpos($line, ':') !== false) {
+            list($k, $v) = explode(':', $line, 2);
+            $headers[strtolower(trim($k))] = trim($v);
+        }
+    }
+    return array('status' => $status, 'headers' => $headers, 'body' => $body === false ? '' : $body);
+}
+
+// =========================================================================
+// 1. Test validasi HMAC-SHA256 & input traversal
+// =========================================================================
+$secret = 'test_secret_key_for_hmac_verification_123456';
+$now = 1798684200; // 2026-12-31 09:30:00 WIB
+$exp = $now + 120;
+$sig = cctv_sign_token('kantor_pusat', 4, $exp, $secret);
+
+t_assert(cctv_verify_hmac('kantor_pusat', '4', (string) $exp, $sig, $secret, $now), 'HMAC valid diterima');
+t_assert(!cctv_verify_hmac('kantor_pusat', '4', (string) ($now - 1), cctv_sign_token('kantor_pusat', 4, $now - 1, $secret), $secret, $now), 'HMAC expired ditolak');
+t_assert(!cctv_verify_hmac('kantor_pusat', '4', (string) $exp, substr($sig, 0, -1) . '0', $secret, $now), 'HMAC signature salah ditolak');
+t_assert(!cctv_verify_hmac('kantor_lain', '4', (string) $exp, $sig, $secret, $now), 'HMAC folder diubah ditolak');
+t_assert(!cctv_verify_hmac('kantor_pusat', '5', (string) $exp, $sig, $secret, $now), 'HMAC channel diubah ditolak');
+t_assert(!cctv_verify_hmac('../etc', '1', (string) $exp, cctv_sign_token('../etc', 1, $exp, $secret), $secret, $now), 'Path traversal folder ditolak');
+t_assert(!cctv_verify_hmac('_archive', '1', (string) $exp, cctv_sign_token('_archive', 1, $exp, $secret), $secret, $now), 'Folder _archive ditolak');
+t_assert(!cctv_verify_hmac('kantor_pusat', '0', (string) $exp, cctv_sign_token('kantor_pusat', 0, $exp, $secret), $secret, $now), 'Channel 0 ditolak');
+t_assert(!cctv_verify_hmac('kantor_pusat', '65', (string) $exp, cctv_sign_token('kantor_pusat', 65, $exp, $secret), $secret, $now), 'Channel 65 ditolak');
+t_assert(cctv_valid_date('2026-12-31') && !cctv_valid_date('2026-02-30') && !cctv_valid_date('../2026-12-31'), 'Validasi tanggal ketat');
+
+// =========================================================================
+// 2. Test parser channel Dahua XVR & Hikvision DVR
+// =========================================================================
+$channelCases = array(
+    // 1) Dahua
+    array('2026-12-31/001/jpg/09/15.30.00[M][0@0][0].jpg', 1),
+    array('9C04A8BPAG01234/2026-12-31/016/jpg/23/59.01.jpg', 16),
+    array('20261231/3/jpg/08/snap.jpg', 3),
+    array('20261231/008/jpg/12/30/05.jpg', 8),
+    // 2) Folder eksplisit
+    array('ch1/2026-12-31/snap.jpg', 1),
+    array('ch02/snap.jpg', 2),
+    array('cam3/09/img.jpg', 3),
+    array('Camera 01/2026/snap.jpg', 1),
+    array('Channel2/snap.jpg', 2),
+    array('D01/2026-12-31/001.jpg', 1),
+    array('sub/D12/pic.jpeg', 12),
+    // 3) Hikvision filename
+    array('192.168.1.64_01_20261228091500123_TIMING.jpg', 1),
+    array('NVR_14_20261228102030_MOTION.jpg', 14),
+    array('ch01_20261228_0900.jpg', 1),
+    array('cam1.jpg', 1),
+    array('cam09_frame.jpeg', 9),
+    // 4) Fallback angka sebelum jpg/pic (bukan folder jam sesudah jpg/)
+    array('site/005/jpg/09/img.jpg', 5),
+    array('11/pic/14/img.jpg', 11),
+    array('2026-12-31/jpg/09/img.jpg', null),
+    array('jpg/09/img.jpg', null),
+    array('2026-12-31/65/jpg/09/img.jpg', null),
+    array('random/folder/photo.jpg', null),
+);
+
+foreach ($channelCases as $case) {
+    $got = cctv_extract_channel($case[0]);
+    t_assert($got === $case[1], "Channel parse '{$case[0]}' expected " . var_export($case[1], true) . ', got ' . var_export($got, true));
+}
+
+// =========================================================================
+// 3. Test proteksi partial JPEG & auto .htaccess
+// =========================================================================
+$tmpRoot = sys_get_temp_dir() . '/cctv_node_test_' . bin2hex(random_bytes(4));
+$snapDir = $tmpRoot . '/snap';
+mkdir($snapDir, 0755, true);
+
+try {
+    cctv_ensure_snap_dir($snapDir);
+    $htaccessPath = $snapDir . '/.htaccess';
+    t_assert(is_file($htaccessPath), '.htaccess dibuat otomatis di snap/');
+    $htContent = file_get_contents($htaccessPath);
+    t_assert(
+        strpos($htContent, 'Options -Indexes') !== false
+        && strpos($htContent, 'Require all denied') !== false
+        && strpos($htContent, 'Deny from all') !== false,
+        '.htaccess berisi Options -Indexes dan Require all denied / Deny from all'
+    );
+
+    $loc = $snapDir . '/gudang';
+    // Valid older JPEG
+    $validOld = $loc . '/2026-12-31/001/jpg/09/01.jpg';
+    t_write_file($validOld, t_make_jpeg('valid_old'), $now - 60);
+    // Partial newer JPEG (missing \xFF\xD9)
+    $partialNoEoi = $loc . '/2026-12-31/001/jpg/09/02.jpg';
+    t_write_file($partialNoEoi, "\xFF\xD8" . str_repeat('X', 300), $now - 10);
+    // Too small JPEG (< 128 bytes)
+    $tooSmall = $loc . '/2026-12-31/001/jpg/09/03.jpg';
+    t_write_file($tooSmall, "\xFF\xD8" . str_repeat('X', 50) . "\xFF\xD9", $now - 5);
+    // Wrong header JPEG
+    $badHead = $loc . '/2026-12-31/001/jpg/09/04.jpg';
+    t_write_file($badHead, "PNG\x00" . str_repeat('X', 300) . "\xFF\xD9", $now - 2);
+
+    t_assert(cctv_is_valid_jpeg($validOld), 'JPEG valid lolos cek');
+    t_assert(!cctv_is_valid_jpeg($partialNoEoi), 'Partial JPEG tanpa FFD9 ditolak');
+    t_assert(!cctv_is_valid_jpeg($tooSmall), 'JPEG < 128 byte ditolak');
+    t_assert(!cctv_is_valid_jpeg($badHead), 'JPEG tanpa header FFD8 ditolak');
+
+    $scanned = cctv_scan_channel_jpegs($loc, 1);
+    t_assert(count($scanned) === 1 && realpath($scanned[0]['path']) === realpath($validOld), 'Scan hanya memilih JPEG utuh dan melewati partial JPEG');
+
+    // =====================================================================
+    // 4. Test cleanup (.dav/.jpg, folder kosong, arsip terpaket)
+    // =====================================================================
+    // Tambah 3 JPEG valid untuk ch 1 (total 4 valid: harus tersisa 2 terbaru)
+    $jpg2 = $loc . '/2026-12-31/001/jpg/09/10.jpg';
+    $jpg3 = $loc . '/2026-12-31/001/jpg/09/20.jpg';
+    $jpg4 = $loc . '/2026-12-31/001/jpg/09/30.jpg';
+    t_write_file($jpg2, t_make_jpeg('frame2', 1024), $now - 40);
+    t_write_file($jpg3, t_make_jpeg('frame3', 1024), $now - 20);
+    t_write_file($jpg4, t_make_jpeg('frame4', 1024), $now - 5);
+
+    // File nyasar DVR umur >= 15 detik (harus dihapus) dan umur 5 detik (harus dibiarkan)
+    $oldJunkExts = array('dav', 'dav_', 'idx', 'idx_', 'mp4', 'h264', '264');
+    foreach ($oldJunkExts as $ext) {
+        t_write_file($loc . '/2026-12-31/001/dav/old.' . $ext, 'junkdata', $now - 30);
+    }
+    $freshDav = $loc . '/2026-12-31/001/dav/fresh.dav';
+    t_write_file($freshDav, 'uploading', $now - 5);
+
+    // Folder tanggal/jam kosong (harus dihapus), sementara folder lokasi induk tetap ada
+    $emptyHourDir = $loc . '/2026-12-30/001/jpg/08';
+    mkdir($emptyHourDir, 0755, true);
+
+    $stats1 = cctv_cleanup($snapDir, 300, 7, 500, $now);
+    t_assert($stats1['junk_deleted'] === count($oldJunkExts), 'Semua file DVR nyasar >= 15 detik terhapus');
+    t_assert(is_file($freshDav), 'File .dav < 15 detik tidak dihapus');
+    t_assert($stats1['jpg_deleted'] === 2, 'Hanya menyisakan 2 JPG terbaru per channel (2 terhapus)');
+    t_assert(is_file($jpg4) && is_file($jpg3) && !is_file($jpg2) && !is_file($validOld), '2 JPG terbaru dipertahankan, 2 lama terhapus');
+    t_assert(!is_dir($emptyHourDir) && !is_dir($loc . '/2026-12-30'), 'Folder tanggal/jam kosong terhapus');
+    t_assert(is_dir($loc), 'Folder lokasi induk tidak dihapus');
+    t_assert($stats1['archived_frames'] === 1, '1 frame terbaru diarsipkan ke pack/idx');
+
+    // Verifikasi isi .idx dan potongan byte .pack
+    $todayStr = date('Y-m-d', $now - 5);
+    $idxPath = $snapDir . '/_archive/gudang/' . $todayStr . '.idx';
+    $packPath = $snapDir . '/_archive/gudang/' . $todayStr . '.pack';
+    t_assert(is_file($idxPath) && is_file($packPath), 'File arsip .idx dan .pack terbentuk');
+    $rows = cctv_read_idx($idxPath, 1);
+    t_assert(count($rows) === 1 && $rows[0]['ts'] === ($now - 5), 'Baris .idx mencatat ts|ch|offset|len dengan benar');
+    $packedBytes = file_get_contents($packPath, false, null, $rows[0]['offset'], $rows[0]['len']);
+    t_assert(substr($packedBytes, 0, 2) === "\xFF\xD8" && substr($packedBytes, -2) === "\xFF\xD9", 'Byte di .pack adalah JPEG valid');
+
+    // Cleanup kedua dalam < 300 detik tidak menambah duplikat frame
+    $jpgTooSoon = $loc . '/2026-12-31/001/jpg/09/31.jpg';
+    t_write_file($jpgTooSoon, t_make_jpeg('frame_soon', 1024), $now + 100);
+    $stats2 = cctv_cleanup($snapDir, 300, 7, 500, $now + 110);
+    t_assert($stats2['archived_frames'] === 0, 'Frame baru < ARCHIVE_INTERVAL_SEC tidak diduplikasi ke arsip');
+
+    // Cleanup ketiga >= 300 detik menambah frame kedua
+    $jpgNext = $loc . '/2026-12-31/001/jpg/09/35.jpg';
+    t_write_file($jpgNext, t_make_jpeg('frame_next', 1024), $now + 305);
+    $stats3 = cctv_cleanup($snapDir, 300, 7, 500, $now + 310);
+    t_assert($stats3['archived_frames'] === 1, 'Frame baru >= ARCHIVE_INTERVAL_SEC ditambahkan ke arsip');
+    $rowsAfter = cctv_read_idx($idxPath, 1);
+    t_assert(count($rowsAfter) === 2, 'Total 2 frame tersimpan pada hari yang sama');
+
+    // =====================================================================
+    // 5. Test retensi ARCHIVE_MAX_DAYS & hard cap ARCHIVE_MAX_MB
+    // =====================================================================
+    $archDir = $snapDir . '/_archive/gudang';
+    $expiredDate = date('Y-m-d', $now - 9 * 86400); // 9 hari lalu (> 7 hari)
+    $oldCapDate = date('Y-m-d', $now - 3 * 86400);  // 3 hari lalu
+    $midCapDate = date('Y-m-d', $now - 2 * 86400);  // 2 hari lalu
+
+    t_write_file($archDir . '/' . $expiredDate . '.pack', str_repeat('E', 4096));
+    t_write_file($archDir . '/' . $expiredDate . '.idx', ($now - 9 * 86400) . "|1|0|4096\n");
+    t_write_file($archDir . '/' . $oldCapDate . '.pack', str_repeat('O', 8192));
+    t_write_file($archDir . '/' . $oldCapDate . '.idx', ($now - 3 * 86400) . "|1|0|8192\n");
+    t_write_file($archDir . '/' . $midCapDate . '.pack', str_repeat('M', 8192));
+    t_write_file($archDir . '/' . $midCapDate . '.idx', ($now - 2 * 86400) . "|1|0|8192\n");
+
+    // Set hard cap 0.01 MB (~10,486 bytes): expired dihapus, lalu oldCapDate dihapus agar total <= 10.4 KB
+    $statsCap = cctv_cleanup($snapDir, 300, 7, 0.01, $now + 310);
+    t_assert($statsCap['archive_expired_deleted'] === 1, 'Arsip > ARCHIVE_MAX_DAYS dihapus');
+    t_assert(!is_file($archDir . '/' . $expiredDate . '.pack'), 'File arsip kadaluarsa hilang');
+    t_assert($statsCap['archive_cap_deleted'] >= 1, 'Hard cap ARCHIVE_MAX_MB menghapus arsip tertua');
+    t_assert(!is_file($archDir . '/' . $oldCapDate . '.pack'), 'Arsip tanggal paling lama dihapus lebih dulu oleh hard cap');
+    t_assert(is_file($packPath), 'Arsip tanggal terbaru tetap dipertahankan');
+    t_assert(cctv_archive_used_bytes($snapDir . '/_archive') <= (int) round(0.01 * 1024 * 1024), 'Ukuran akhir _archive di bawah batas hard cap');
+
+    // =====================================================================
+    // 6. Test HTTP API end-to-end & CLI cleanup
+    // =====================================================================
+    $httpConfig = $tmpRoot . '/test_config.php';
+    $httpSecret = 'http_test_secret_9876543210';
+    $httpCleanupToken = 'http_cleanup_token_123456';
+    $routerFile = $tmpRoot . '/router.php';
+
+    t_write_file($httpConfig, "<?php\n"
+        . "define('SECRET_KEY', " . var_export($httpSecret, true) . ");\n"
+        . "define('CLEANUP_TOKEN', " . var_export($httpCleanupToken, true) . ");\n"
+        . "define('ALLOWED_ORIGIN', 'https://office.visiyosindo.id');\n"
+        . "define('SNAP_DIR', " . var_export($snapDir, true) . ");\n"
+        . "define('ARCHIVE_INTERVAL_SEC', 300);\n"
+        . "define('ARCHIVE_MAX_DAYS', 7);\n"
+        . "define('ARCHIVE_MAX_MB', 500);\n");
+
+    $indexRealPath = realpath(__DIR__ . '/../cctv-node/index.php');
+    t_write_file($routerFile, "<?php\n"
+        . "define('CCTV_NODE_CONFIG', " . var_export($httpConfig, true) . ");\n"
+        . "require " . var_export($indexRealPath, true) . ";\n");
+
+    // Uji CLI cleanup lewat wrapper yang memakai config test
+    $cliCmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($routerFile) . ' cleanup';
+    $cliOut = array();
+    $cliCode = 0;
+    exec($cliCmd, $cliOut, $cliCode);
+    $cliJson = json_decode(implode("\n", $cliOut), true);
+    t_assert($cliCode === 0 && is_array($cliJson) && $cliJson['status'] === 'ok', 'CLI cleanup berjalan sukses dan mengembalikan JSON stats');
+
+    // Jalankan PHP built-in server di port lokal acak
+    $sock = @stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+    $port = 0;
+    if ($sock) {
+        $name = stream_socket_get_name($sock, false);
+        fclose($sock);
+        $parts = explode(':', $name);
+        $port = (int) end($parts);
+    }
+    t_assert($port > 0, 'Berhasil mengalokasikan port lokal untuk uji HTTP');
+
+    $desc = array(
+        0 => array('pipe', 'r'),
+        1 => array('pipe', 'w'),
+        2 => array('pipe', 'w'),
+    );
+    $serverCmd = escapeshellarg(PHP_BINARY) . ' -S 127.0.0.1:' . $port . ' ' . escapeshellarg($routerFile);
+    $proc = proc_open($serverCmd, $desc, $pipes);
+    t_assert(is_resource($proc), 'Server uji PHP berhasil dijalankan');
+
+    // Tunggu server siap (maks 3 detik)
+    $ready = false;
+    for ($i = 0; $i < 30; $i++) {
+        $c = @fsockopen('127.0.0.1', $port, $e1, $e2, 0.1);
+        if ($c) {
+            fclose($c);
+            $ready = true;
+            break;
+        }
+        usleep(100000);
+    }
+    t_assert($ready, 'Server uji PHP siap menerima koneksi');
+
+    if ($ready) {
+        $base = 'http://127.0.0.1:' . $port . '/';
+        $liveExp = time() + 120;
+        $sigCh1 = cctv_sign_token('gudang', 1, $liveExp, $httpSecret);
+        $sigCh9 = cctv_sign_token('gudang', 9, $liveExp, $httpSecret);
+
+        // OPTIONS preflight
+        $rOpt = t_http_request($base . '?action=snapshot', 'OPTIONS');
+        t_assert($rOpt['status'] === 204, 'OPTIONS preflight mengembalikan HTTP 204');
+        t_assert(($rOpt['headers']['access-control-allow-origin'] ?? '') === 'https://office.visiyosindo.id', 'Header CORS Allow-Origin sesuai');
+        t_assert(strpos($rOpt['headers']['access-control-expose-headers'] ?? '', 'X-Snapshot-Age') !== false, 'Header CORS Expose-Headers sesuai');
+
+        // Unauthorized snapshot -> 403
+        $r403 = t_http_request($base . '?action=snapshot&folder=gudang&ch=1&exp=' . $liveExp . '&sig=bad');
+        t_assert($r403['status'] === 403, 'Signature salah mengembalikan HTTP 403');
+
+        // Waiting snapshot (ch 9 belum ada foto) -> 404 JSON + X-Snapshot-Status: waiting
+        $rWait = t_http_request($base . '?action=snapshot&folder=gudang&ch=9&exp=' . $liveExp . '&sig=' . $sigCh9);
+        $waitJson = json_decode($rWait['body'], true);
+        t_assert($rWait['status'] === 404, 'Channel tanpa foto mengembalikan HTTP 404');
+        t_assert(($rWait['headers']['x-snapshot-status'] ?? '') === 'waiting', 'Header X-Snapshot-Status: waiting terkirim');
+        t_assert(($waitJson['status'] ?? '') === 'waiting' && ($waitJson['channel'] ?? 0) === 9, 'Body JSON waiting sesuai');
+
+        // Snapshot valid -> 200 JPEG + headers
+        $rSnap = t_http_request($base . '?action=snapshot&folder=gudang&ch=1&exp=' . $liveExp . '&sig=' . $sigCh1);
+        t_assert($rSnap['status'] === 200, 'Snapshot valid mengembalikan HTTP 200');
+        t_assert(($rSnap['headers']['content-type'] ?? '') === 'image/jpeg', 'Content-Type image/jpeg');
+        t_assert(($rSnap['headers']['x-content-type-options'] ?? '') === 'nosniff', 'X-Content-Type-Options: nosniff');
+        t_assert(isset($rSnap['headers']['x-snapshot-time'], $rSnap['headers']['x-snapshot-date'], $rSnap['headers']['x-snapshot-age']), 'Header X-Snapshot-* lengkap');
+        t_assert(substr($rSnap['body'], 0, 2) === "\xFF\xD8" && substr($rSnap['body'], -2) === "\xFF\xD9", 'Body snapshot adalah JPEG valid');
+
+        // history_meta -> 200 JSON
+        $rMeta = t_http_request($base . '?action=history_meta&folder=gudang&ch=1&exp=' . $liveExp . '&sig=' . $sigCh1);
+        $metaJson = json_decode($rMeta['body'], true);
+        t_assert($rMeta['status'] === 200 && ($metaJson['status'] ?? '') === 'ok', 'history_meta mengembalikan HTTP 200 OK');
+        t_assert(!empty($metaJson['dates']) && !empty($metaJson['frames']), 'history_meta berisi daftar tanggal dan frame');
+        t_assert(isset($metaJson['storage']['used_mb'], $metaJson['storage']['max_mb'], $metaJson['storage']['max_days'], $metaJson['storage']['interval_min']), 'history_meta berisi info storage lengkap');
+
+        // history_frame -> 200 JPEG dengan cache 86400
+        $firstFrameTs = $metaJson['frames'][0]['ts'];
+        $selDate = $metaJson['selected_date'];
+        $rFrame = t_http_request($base . '?action=history_frame&folder=gudang&ch=1&date=' . $selDate . '&ts=' . $firstFrameTs . '&exp=' . $liveExp . '&sig=' . $sigCh1);
+        t_assert($rFrame['status'] === 200, 'history_frame valid mengembalikan HTTP 200');
+        t_assert(($rFrame['headers']['content-type'] ?? '') === 'image/jpeg', 'history_frame Content-Type image/jpeg');
+        t_assert(strpos($rFrame['headers']['cache-control'] ?? '', 'max-age=86400') !== false, 'history_frame Cache-Control private max-age=86400');
+        t_assert(substr($rFrame['body'], 0, 2) === "\xFF\xD8" && substr($rFrame['body'], -2) === "\xFF\xD9", 'history_frame body JPEG valid');
+
+        // history_frame cross-channel ditolak (404)
+        $rFrameWrongCh = t_http_request($base . '?action=history_frame&folder=gudang&ch=9&date=' . $selDate . '&ts=' . $firstFrameTs . '&exp=' . $liveExp . '&sig=' . $sigCh9);
+        t_assert($rFrameWrongCh['status'] === 404, 'history_frame menolak ts milik channel lain');
+
+        // HTTP cleanup token check
+        $rCleanBad = t_http_request($base . '?action=cleanup&token=wrong');
+        t_assert($rCleanBad['status'] === 403, 'HTTP cleanup dengan token salah ditolak (403)');
+        $rCleanOk = t_http_request($base . '?action=cleanup&token=' . $httpCleanupToken);
+        $cleanJson = json_decode($rCleanOk['body'], true);
+        t_assert($rCleanOk['status'] === 200 && ($cleanJson['status'] ?? '') === 'ok', 'HTTP cleanup dengan token valid sukses (200)');
+    }
+
+    if (is_resource($proc)) {
+        foreach ($pipes as $p) {
+            if (is_resource($p)) {
+                fclose($p);
+            }
+        }
+        proc_terminate($proc);
+        proc_close($proc);
+    }
+} finally {
+    t_rmdir_rf($tmpRoot);
+}
+
+echo "CCTV Node Tests: {$passed} passed, {$failed} failed\n";
+exit($failed === 0 ? 0 : 1);

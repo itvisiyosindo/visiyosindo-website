@@ -268,3 +268,8 @@ error_log
 
 # Boost configuration (optional - keep if not sensitive)
 # boost.json
+
+# CCTV Node standalone module
+/cctv-node/config.php
+/cctv-node/snap/
+
