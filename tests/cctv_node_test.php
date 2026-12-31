@@ -126,7 +126,13 @@ $channelCases = array(
     array('Channel2/snap.jpg', 2),
     array('D01/2026-12-31/001.jpg', 1),
     array('sub/D12/pic.jpeg', 12),
-    // 3) Hikvision filename
+    // 3) Dahua XVR/NVR & Hikvision filename
+    array('192.168.0.88/2026-12-31/XVR_ch1_20261231110148_T.jpg', 1),
+    array('192.168.0.88/2026-12-31/XVR_ch02_20261231110148_T.jpg', 2),
+    array('192.168.0.88/2026-12-31/NVR_ch3_20261231110148_T.jpg', 3),
+    array('192.168.0.88/2026-12-31/XVR_ch4_20261231110148_T.JPG', 4),
+    array('192.168.0.88/2026-12-31/DVR-camera08-20261231.jpg', 8),
+    array('192.168.0.88/2026-12-31/XVR_d05_20261231.jpg', 5),
     array('192.168.1.64_01_20261228091500123_TIMING.jpg', 1),
     array('NVR_14_20261228102030_MOTION.jpg', 14),
     array('ch01_20261228_0900.jpg', 1),
@@ -142,7 +148,7 @@ $channelCases = array(
 );
 
 foreach ($channelCases as $case) {
-    $got = cctv_extract_channel($case[0]);
+    $got = extractChannelFromPath($case[0]);
     t_assert($got === $case[1], "Channel parse '{$case[0]}' expected " . var_export($case[1], true) . ', got ' . var_export($got, true));
 }
 
@@ -429,6 +435,48 @@ try {
     t_assert(is_file($simCoreNode . '/snap/.htaccess'), 'Bridge membuat snap/.htaccess di dalam core/cctv-node/snap (bukan di folder bridge)');
     t_assert(!is_dir($simBridgeDir . '/snap'), 'Folder bridge tidak membuat folder snap/');
     t_assert(is_dir($simCoreNode . '/snap/lt1') && is_dir($simCoreNode . '/snap/yogya'), 'Bridge membuat subfolder default di core/cctv-node/snap/');
+
+    // =====================================================================
+    // 8. Test produksi: custom SNAP_DIR (/home/.../snap), XVR_ch1..4, .dav tanpa channel, & ch0 cleanup
+    // =====================================================================
+    $customSnap = $tmpRoot . '/custom_home_snap';
+    $lt3Dir = $customSnap . '/lt3/192.168.0.88/2026-12-31';
+    for ($i = 1; $i <= 5; $i++) {
+        t_write_file($lt3Dir . '/XVR_ch1_2026123111010' . $i . '_T.jpg', t_make_jpeg('xvr_ch1_' . $i), $now - (60 - $i * 10));
+    }
+    // File .dav / .DAV / .idx_ tanpa nomor channel sama sekali
+    t_write_file($lt3Dir . '/video_stream_001.dav', 'davdata', $now - 40);
+    t_write_file($lt3Dir . '/VIDEO_STREAM_002.DAV', 'davdata', $now - 40);
+    t_write_file($lt3Dir . '/index_stream.idx_', 'idxdata', $now - 40);
+    // 5 file JPG tanpa pola channel (channel 0) -> sisakan 2 terbaru, hapus 3 lama
+    for ($i = 1; $i <= 5; $i++) {
+        t_write_file($lt3Dir . '/unknown_snap_' . $i . '.jpg', t_make_jpeg('unk_' . $i), $now - (60 - $i * 10));
+    }
+
+    // Pastikan config.php yang men-define SNAP_DIR kustom dipakai sebelum default
+    $customCoreNode = $tmpRoot . '/custom_core_node';
+    mkdir($customCoreNode, 0755, true);
+    copy(__DIR__ . '/../cctv-node/index.php', $customCoreNode . '/index.php');
+    t_write_file($customCoreNode . '/config.php', "<?php\n"
+        . "define('SECRET_KEY', 'custom_snap_secret');\n"
+        . "define('CLEANUP_TOKEN', 'custom_snap_token');\n"
+        . "define('SNAP_DIR', " . var_export($customSnap, true) . ");\n");
+
+    // Verifikasi scan menemukan XVR_ch1 sebelum cleanup
+    $lt3Scan = cctv_scan_channel_jpegs($customSnap . '/lt3', 1, 2);
+    t_assert(count($lt3Scan) === 2 && strpos($lt3Scan[0]['rel'], 'XVR_ch1_20261231110105_T.jpg') !== false, 'Scan mengenali 192.168.0.88/2026-12-31/XVR_ch1_...jpg terbaru');
+
+    // Jalankan CLI cleanup lewat customCoreNode/index.php (memakai SNAP_DIR dari config.php)
+    $customOut = array();
+    $customCode = 0;
+    exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($customCoreNode . '/index.php') . ' cleanup', $customOut, $customCode);
+    $customStats = json_decode(implode("\n", $customOut), true);
+    t_assert($customCode === 0 && ($customStats['status'] ?? '') === 'ok', 'CLI cleanup memakai custom SNAP_DIR dari config.php');
+    t_assert(($customStats['junk_deleted'] ?? 0) === 3, 'Semua file .dav/.DAV/.idx_ tanpa channel terhapus sebelum cek channel');
+    t_assert(($customStats['jpg_deleted'] ?? 0) === 6, 'Cleanup menghapus 3 XVR_ch1 lama + 3 JPG channel 0 lama (total 6)');
+    t_assert(is_file($lt3Dir . '/XVR_ch1_20261231110105_T.jpg') && is_file($lt3Dir . '/XVR_ch1_20261231110104_T.jpg') && !is_file($lt3Dir . '/XVR_ch1_20261231110101_T.jpg'), 'XVR_ch1 menyisakan 2 terbaru');
+    t_assert(is_file($lt3Dir . '/unknown_snap_5.jpg') && is_file($lt3Dir . '/unknown_snap_4.jpg') && !is_file($lt3Dir . '/unknown_snap_1.jpg'), 'JPG channel 0 menyisakan 2 terbaru dan menghapus sisanya');
+    t_assert(!is_dir($customCoreNode . '/snap'), 'Default __DIR__/snap tidak dibuat saat config.php menetapkan custom SNAP_DIR');
 } finally {
     t_rmdir_rf($tmpRoot);
 }

@@ -15,6 +15,22 @@ if (!defined('CCTV_NODE_CONFIG')) {
     require_once CCTV_NODE_CONFIG;
 }
 
+if (!defined('ALLOWED_ORIGIN')) {
+    define('ALLOWED_ORIGIN', 'https://office.visiyosindo.id');
+}
+if (!defined('SNAP_DIR')) {
+    define('SNAP_DIR', __DIR__ . '/snap');
+}
+if (!defined('ARCHIVE_INTERVAL_SEC')) {
+    define('ARCHIVE_INTERVAL_SEC', 300);
+}
+if (!defined('ARCHIVE_MAX_DAYS')) {
+    define('ARCHIVE_MAX_DAYS', 7);
+}
+if (!defined('ARCHIVE_MAX_MB')) {
+    define('ARCHIVE_MAX_MB', 1500);
+}
+
 function cctv_ensure_snap_dir($snapDir)
 {
     $base = rtrim($snapDir, '/\\');
@@ -115,7 +131,7 @@ function cctv_verify_hmac($folder, $chRaw, $expRaw, $sig, $secret, $now = null)
     return hash_equals($expected, $sig);
 }
 
-function cctv_extract_channel($relPath)
+function extractChannelFromPath($relPath)
 {
     $norm = ltrim(str_replace('\\', '/', (string) $relPath), '/');
     if ($norm === '') {
@@ -135,7 +151,7 @@ function cctv_extract_channel($relPath)
 
     // 2) Folder eksplisit: ch1/, ch02/, cam3/, Camera 01/, Channel2/, D01/
     foreach ($segments as $seg) {
-        if (preg_match('/^(?:ch(?:annel)?|cam(?:era)?|d)[\s_-]*0*([1-9]\d?)$/i', $seg, $m)) {
+        if (preg_match('/^(?:channel|camera|ch|cam|d)[\s_-]*0*([1-9]\d?)$/i', $seg, $m)) {
             $ch = (int) $m[1];
             if ($ch >= 1 && $ch <= 64) {
                 return $ch;
@@ -143,14 +159,14 @@ function cctv_extract_channel($relPath)
         }
     }
 
-    // 3) Nama file Hikvision: _01_20261228...jpg atau prefix ch01_ / cam1
-    if (preg_match('/(?:^|_)0*([1-9]\d?)_\d{8}/', $filename, $m)) {
+    // 3) Nama file Dahua XVR/NVR & Hikvision: XVR_ch1_20261231110148_T.jpg, NVR_ch02_..., _01_20261228..., cam1.jpg
+    if (preg_match('/(?:^|[_-])(?:channel|camera|ch|cam|d)[\s_-]*0*(\d{1,2})(?:[_.-]|$)/i', $filename, $m)) {
         $ch = (int) $m[1];
         if ($ch >= 1 && $ch <= 64) {
             return $ch;
         }
     }
-    if (preg_match('/^(?:ch(?:annel)?|cam(?:era)?)[\s_-]*0*([1-9]\d?)(?:[^0-9]|$)/i', $filename, $m)) {
+    if (preg_match('/(?:^|_)0*([1-9]\d?)_\d{8}/', $filename, $m)) {
         $ch = (int) $m[1];
         if ($ch >= 1 && $ch <= 64) {
             return $ch;
@@ -171,6 +187,11 @@ function cctv_extract_channel($relPath)
     }
 
     return null;
+}
+
+function cctv_extract_channel($relPath)
+{
+    return extractChannelFromPath($relPath);
 }
 
 function cctv_is_valid_jpeg($path)
@@ -197,11 +218,11 @@ function cctv_is_valid_jpeg($path)
     return $tail === "\xFF\xD9";
 }
 
-function cctv_scan_channel_jpegs($folderDir, $targetCh = null)
+function cctv_scan_channel_jpegs($folderDir, $targetCh = null, $limit = 0)
 {
-    $byChannel = array();
+    $candidates = array();
     if (!is_dir($folderDir)) {
-        return $targetCh === null ? $byChannel : array();
+        return $targetCh === null ? $candidates : array();
     }
 
     $baseLen = strlen(rtrim($folderDir, '/\\')) + 1;
@@ -219,32 +240,44 @@ function cctv_scan_channel_jpegs($folderDir, $targetCh = null)
         }
         $fullPath = $fileInfo->getPathname();
         $relPath = str_replace('\\', '/', substr($fullPath, $baseLen));
-        $ch = cctv_extract_channel($relPath);
+        $ch = extractChannelFromPath($relPath);
         if ($ch === null || ($targetCh !== null && $ch !== $targetCh)) {
             continue;
         }
-        if (!cctv_is_valid_jpeg($fullPath)) {
-            continue;
-        }
-        $mtime = @filemtime($fullPath);
+        $mtime = @$fileInfo->getMTime();
         if ($mtime === false) {
             continue;
         }
-        $byChannel[$ch][] = array(
+        $candidates[$ch][] = array(
             'path' => $fullPath,
             'rel' => $relPath,
             'mtime' => (int) $mtime,
         );
     }
+    unset($it);
 
-    foreach ($byChannel as $ch => $items) {
+    // Sort dulu baru validasi header/footer JPEG agar cepat meski ada ribuan file
+    $byChannel = array();
+    foreach ($candidates as $ch => $items) {
         usort($items, function ($a, $b) {
             if ($b['mtime'] !== $a['mtime']) {
                 return $b['mtime'] - $a['mtime'];
             }
             return strcmp($b['rel'], $a['rel']);
         });
-        $byChannel[$ch] = $items;
+        $valid = array();
+        foreach ($items as $item) {
+            if (!cctv_is_valid_jpeg($item['path'])) {
+                continue;
+            }
+            $valid[] = $item;
+            if ($limit > 0 && count($valid) >= $limit) {
+                break;
+            }
+        }
+        if (!empty($valid)) {
+            $byChannel[$ch] = $valid;
+        }
     }
 
     if ($targetCh !== null) {
@@ -473,6 +506,9 @@ function cctv_delete_empty_subdirs($locationDir)
 
 function cctv_cleanup($snapDir, $intervalSec, $maxDays, $maxMb, $now = null)
 {
+    if (function_exists('set_time_limit')) {
+        @set_time_limit(120);
+    }
     $now = $now === null ? time() : (int) $now;
     cctv_ensure_snap_dir($snapDir);
 
@@ -512,8 +548,11 @@ function cctv_cleanup($snapDir, $intervalSec, $maxDays, $maxMb, $now = null)
             }
             $stats['folders_scanned']++;
 
-            // 1) Hapus file video/index DVR nyasar umur >= 15 detik
+            // Single-pass scan: pisahkan file video/index DVR nyasar SEBELUM cek channel,
+            // dan kelompokkan semua JPG (termasuk channel 0/tak dikenal) tanpa membuka file dulu.
             $junkPaths = array();
+            $jpgByChannel = array();
+            $baseLen = strlen(rtrim($locationDir, '/\\')) + 1;
             $it = new RecursiveIteratorIterator(
                 new RecursiveDirectoryIterator($locationDir, FilesystemIterator::SKIP_DOTS)
             );
@@ -522,32 +561,79 @@ function cctv_cleanup($snapDir, $intervalSec, $maxDays, $maxMb, $now = null)
                     continue;
                 }
                 $ext = strtolower($fileInfo->getExtension());
+                $path = $fileInfo->getPathname();
+                $mtime = @$fileInfo->getMTime();
+                if ($mtime === false) {
+                    continue;
+                }
+                $mtime = (int) $mtime;
+
                 if (isset($junkExts[$ext])) {
-                    $path = $fileInfo->getPathname();
-                    $mtime = @filemtime($path);
-                    if ($mtime !== false && ($now - $mtime) >= 15) {
+                    if (($now - $mtime) >= 15) {
                         $junkPaths[] = $path;
                     }
+                    continue;
+                }
+
+                if ($ext === 'jpg' || $ext === 'jpeg') {
+                    $relPath = str_replace('\\', '/', substr($path, $baseLen));
+                    $ch = extractChannelFromPath($relPath);
+                    $chKey = $ch === null ? 0 : $ch;
+                    $jpgByChannel[$chKey][] = array(
+                        'path' => $path,
+                        'rel' => $relPath,
+                        'mtime' => $mtime,
+                    );
                 }
             }
             unset($it);
+
+            // 1) Hapus semua file video/index DVR nyasar umur >= 15 detik
             foreach ($junkPaths as $jp) {
                 if (@unlink($jp)) {
                     $stats['junk_deleted']++;
                 }
             }
 
-            // 2) Scan JPG valid per channel -> arsipkan terbaru + simpan maks 2 terbaru
-            $byChannel = cctv_scan_channel_jpegs($locationDir);
-            foreach ($byChannel as $ch => $files) {
-                $newest = $files[0];
-                if (cctv_append_archive_frame($archiveRoot, $entry, $ch, $newest['mtime'], $newest['path'], (int) $intervalSec)) {
-                    $stats['archived_frames']++;
+            // 2) Per channel (termasuk ch 0): sisakan maks 2 terbaru, hapus sisanya tanpa baca header
+            foreach ($jpgByChannel as $chKey => $files) {
+                usort($files, function ($a, $b) {
+                    if ($b['mtime'] !== $a['mtime']) {
+                        return $b['mtime'] - $a['mtime'];
+                    }
+                    return strcmp($b['rel'], $a['rel']);
+                });
+
+                if ($chKey === 0) {
+                    $count = count($files);
+                    for ($i = 2; $i < $count; $i++) {
+                        if (@unlink($files[$i]['path'])) {
+                            $stats['jpg_deleted']++;
+                        }
+                    }
+                    continue;
                 }
-                $count = count($files);
-                for ($i = 2; $i < $count; $i++) {
-                    if (@unlink($files[$i]['path'])) {
-                        $stats['jpg_deleted']++;
+
+                $keptValid = 0;
+                foreach ($files as $item) {
+                    if ($keptValid >= 2) {
+                        if (@unlink($item['path'])) {
+                            $stats['jpg_deleted']++;
+                        }
+                        continue;
+                    }
+
+                    if (cctv_is_valid_jpeg($item['path'])) {
+                        if ($keptValid === 0) {
+                            if (cctv_append_archive_frame($archiveRoot, $entry, $chKey, $item['mtime'], $item['path'], (int) $intervalSec)) {
+                                $stats['archived_frames']++;
+                            }
+                        }
+                        $keptValid++;
+                    } elseif (($now - $item['mtime']) >= 15) {
+                        if (@unlink($item['path'])) {
+                            $stats['jpg_deleted']++;
+                        }
                     }
                 }
             }
@@ -687,7 +773,7 @@ function cctv_send_json($statusCode, $data, $extraHeaders = array())
 function cctv_handle_snapshot($snapDir, $folder, $ch)
 {
     $folderDir = rtrim($snapDir, '/\\') . '/' . $folder;
-    $files = cctv_scan_channel_jpegs($folderDir, $ch);
+    $files = cctv_scan_channel_jpegs($folderDir, $ch, 2);
 
     foreach ($files as $item) {
         $bytes = @file_get_contents($item['path']);
