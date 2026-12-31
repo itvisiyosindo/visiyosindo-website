@@ -194,7 +194,22 @@ function cctv_extract_channel($relPath)
     return extractChannelFromPath($relPath);
 }
 
-function cctv_is_valid_jpeg($path)
+function cctv_has_jpeg_header($path)
+{
+    $size = @filesize($path);
+    if ($size === false || $size < 128) {
+        return false;
+    }
+    $fp = @fopen($path, 'rb');
+    if (!$fp) {
+        return false;
+    }
+    $head = fread($fp, 2);
+    fclose($fp);
+    return $head === "\xFF\xD8";
+}
+
+function isCompleteJpeg($path)
 {
     $size = @filesize($path);
     if ($size === false || $size < 128) {
@@ -209,13 +224,19 @@ function cctv_is_valid_jpeg($path)
         fclose($fp);
         return false;
     }
-    if (fseek($fp, -2, SEEK_END) !== 0) {
+    $tailLen = min(64, $size);
+    if (fseek($fp, -$tailLen, SEEK_END) !== 0) {
         fclose($fp);
         return false;
     }
-    $tail = fread($fp, 2);
+    $tail = fread($fp, $tailLen);
     fclose($fp);
-    return $tail === "\xFF\xD9";
+    return is_string($tail) && strpos($tail, "\xFF\xD9") !== false;
+}
+
+function cctv_is_valid_jpeg($path)
+{
+    return isCompleteJpeg($path);
 }
 
 function cctv_scan_channel_jpegs($folderDir, $targetCh = null, $limit = 0)
@@ -267,7 +288,7 @@ function cctv_scan_channel_jpegs($folderDir, $targetCh = null, $limit = 0)
         });
         $valid = array();
         foreach ($items as $item) {
-            if (!cctv_is_valid_jpeg($item['path'])) {
+            if (!isCompleteJpeg($item['path'])) {
                 continue;
             }
             $valid[] = $item;
@@ -284,6 +305,71 @@ function cctv_scan_channel_jpegs($folderDir, $targetCh = null, $limit = 0)
         return isset($byChannel[$targetCh]) ? $byChannel[$targetCh] : array();
     }
     return $byChannel;
+}
+
+function findLatestSnapshot($folderDir, $ch, $now = null)
+{
+    $now = $now === null ? time() : (int) $now;
+    if (!is_dir($folderDir)) {
+        return null;
+    }
+
+    $candidates = array();
+    $baseLen = strlen(rtrim($folderDir, '/\\')) + 1;
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($folderDir, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($it as $fileInfo) {
+        if (!$fileInfo->isFile()) {
+            continue;
+        }
+        $ext = strtolower($fileInfo->getExtension());
+        if ($ext !== 'jpg' && $ext !== 'jpeg') {
+            continue;
+        }
+        $fullPath = $fileInfo->getPathname();
+        $relPath = str_replace('\\', '/', substr($fullPath, $baseLen));
+        if (extractChannelFromPath($relPath) !== $ch) {
+            continue;
+        }
+        $mtime = @$fileInfo->getMTime();
+        if ($mtime === false) {
+            continue;
+        }
+        $candidates[] = array(
+            'path' => $fullPath,
+            'rel' => $relPath,
+            'mtime' => (int) $mtime,
+        );
+    }
+    unset($it);
+
+    if (empty($candidates)) {
+        return null;
+    }
+
+    usort($candidates, function ($a, $b) {
+        if ($b['mtime'] !== $a['mtime']) {
+            return $b['mtime'] - $a['mtime'];
+        }
+        return strcmp($b['rel'], $a['rel']);
+    });
+
+    // Prioritas 1: JPEG lengkap dengan EOI (\xFF\xD9 di 64 byte terakhir)
+    foreach ($candidates as $item) {
+        if (isCompleteJpeg($item['path'])) {
+            return $item;
+        }
+    }
+
+    // Fallback: header \xFF\xD8, >= 128 byte, dan umur >= 2 detik (file selesai ditulis FTP)
+    foreach ($candidates as $item) {
+        if (($now - $item['mtime']) >= 2 && cctv_has_jpeg_header($item['path'])) {
+            return $item;
+        }
+    }
+
+    return null;
 }
 
 function cctv_read_idx($idxPath, $targetCh = null)
@@ -526,6 +612,7 @@ function cctv_cleanup($snapDir, $intervalSec, $maxDays, $maxMb, $now = null)
     $stats = array(
         'status' => 'ok',
         'folders_scanned' => 0,
+        'channels_found' => array(),
         'jpg_deleted' => 0,
         'junk_deleted' => 0,
         'dirs_deleted' => 0,
@@ -596,6 +683,12 @@ function cctv_cleanup($snapDir, $intervalSec, $maxDays, $maxMb, $now = null)
             }
 
             // 2) Per channel (termasuk ch 0): sisakan maks 2 terbaru, hapus sisanya tanpa baca header
+            if (!empty($jpgByChannel)) {
+                $foundChs = array_keys($jpgByChannel);
+                sort($foundChs, SORT_NUMERIC);
+                $stats['channels_found'][$entry] = $foundChs;
+            }
+
             foreach ($jpgByChannel as $chKey => $files) {
                 usort($files, function ($a, $b) {
                     if ($b['mtime'] !== $a['mtime']) {
@@ -614,26 +707,47 @@ function cctv_cleanup($snapDir, $intervalSec, $maxDays, $maxMb, $now = null)
                     continue;
                 }
 
-                $keptValid = 0;
-                foreach ($files as $item) {
-                    if ($keptValid >= 2) {
-                        if (@unlink($item['path'])) {
-                            $stats['jpg_deleted']++;
+                // Pilih maks 2 JPEG lengkap; jika tak ada yang punya EOI, fallback ke header \xFF\xD8 umur >= 2 detik
+                $selectedIndexes = array();
+                $checkedCount = 0;
+                foreach ($files as $idx => $item) {
+                    $checkedCount++;
+                    if (isCompleteJpeg($item['path'])) {
+                        $selectedIndexes[$idx] = true;
+                        if (count($selectedIndexes) >= 2) {
+                            break;
                         }
-                        continue;
                     }
+                }
+                if (empty($selectedIndexes)) {
+                    foreach ($files as $idx => $item) {
+                        if (($now - $item['mtime']) >= 2 && cctv_has_jpeg_header($item['path'])) {
+                            $selectedIndexes[$idx] = true;
+                            if (count($selectedIndexes) >= 2) {
+                                break;
+                            }
+                        }
+                    }
+                }
 
-                    if (cctv_is_valid_jpeg($item['path'])) {
-                        if ($keptValid === 0) {
+                $maxSelectedIdx = empty($selectedIndexes) ? -1 : max(array_keys($selectedIndexes));
+                $archived = false;
+                foreach ($files as $idx => $item) {
+                    if (isset($selectedIndexes[$idx])) {
+                        if (!$archived) {
                             if (cctv_append_archive_frame($archiveRoot, $entry, $chKey, $item['mtime'], $item['path'], (int) $intervalSec)) {
                                 $stats['archived_frames']++;
                             }
+                            $archived = true;
                         }
-                        $keptValid++;
-                    } elseif (($now - $item['mtime']) >= 15) {
-                        if (@unlink($item['path'])) {
-                            $stats['jpg_deleted']++;
-                        }
+                        continue;
+                    }
+                    // Lindungi file yang baru berumur < 15 detik yang lebih baru dari kandidat terpilih (sedang upload FTP)
+                    if (($now - $item['mtime']) < 15 && ($maxSelectedIdx < 0 || $idx < $maxSelectedIdx)) {
+                        continue;
+                    }
+                    if (@unlink($item['path'])) {
+                        $stats['jpg_deleted']++;
                     }
                 }
             }
@@ -773,30 +887,26 @@ function cctv_send_json($statusCode, $data, $extraHeaders = array())
 function cctv_handle_snapshot($snapDir, $folder, $ch)
 {
     $folderDir = rtrim($snapDir, '/\\') . '/' . $folder;
-    $files = cctv_scan_channel_jpegs($folderDir, $ch, 2);
+    $item = findLatestSnapshot($folderDir, $ch);
 
-    foreach ($files as $item) {
+    if ($item !== null) {
         $bytes = @file_get_contents($item['path']);
-        if ($bytes === false || strlen($bytes) < 128) {
-            continue;
+        if ($bytes !== false && strlen($bytes) >= 128 && substr($bytes, 0, 2) === "\xFF\xD8") {
+            $mtime = $item['mtime'];
+            $age = max(0, time() - $mtime);
+            http_response_code(200);
+            header('Content-Type: image/jpeg');
+            header('Content-Length: ' . strlen($bytes));
+            header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+            header('Pragma: no-cache');
+            header('X-Content-Type-Options: nosniff');
+            header('X-Snapshot-Time: ' . date('H:i:s', $mtime));
+            header('X-Snapshot-Date: ' . date('Y-m-d H:i:s', $mtime));
+            header('X-Snapshot-Age: ' . $age);
+            header('X-Snapshot-Status: ok');
+            echo $bytes;
+            return;
         }
-        if (substr($bytes, 0, 2) !== "\xFF\xD8" || substr($bytes, -2) !== "\xFF\xD9") {
-            continue;
-        }
-        $mtime = $item['mtime'];
-        $age = max(0, time() - $mtime);
-        http_response_code(200);
-        header('Content-Type: image/jpeg');
-        header('Content-Length: ' . strlen($bytes));
-        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-        header('Pragma: no-cache');
-        header('X-Content-Type-Options: nosniff');
-        header('X-Snapshot-Time: ' . date('H:i:s', $mtime));
-        header('X-Snapshot-Date: ' . date('Y-m-d H:i:s', $mtime));
-        header('X-Snapshot-Age: ' . $age);
-        header('X-Snapshot-Status: ok');
-        echo $bytes;
-        return;
     }
 
     cctv_send_json(404, array(
@@ -968,6 +1078,9 @@ function cctv_dispatch()
             exit(1);
         }
         $stats = cctv_cleanup(SNAP_DIR, ARCHIVE_INTERVAL_SEC, ARCHIVE_MAX_DAYS, ARCHIVE_MAX_MB);
+        if (empty($stats['channels_found'])) {
+            $stats['channels_found'] = (object) array();
+        }
         echo json_encode($stats, JSON_UNESCAPED_SLASHES) . "\n";
         return;
     }
@@ -993,6 +1106,9 @@ function cctv_dispatch()
             return;
         }
         $stats = cctv_cleanup(SNAP_DIR, ARCHIVE_INTERVAL_SEC, ARCHIVE_MAX_DAYS, ARCHIVE_MAX_MB);
+        if (empty($stats['channels_found'])) {
+            $stats['channels_found'] = (object) array();
+        }
         cctv_send_json(200, $stats);
         return;
     }

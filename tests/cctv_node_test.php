@@ -128,6 +128,9 @@ $channelCases = array(
     array('sub/D12/pic.jpeg', 12),
     // 3) Dahua XVR/NVR & Hikvision filename
     array('192.168.0.88/2026-12-31/XVR_ch1_20261231110148_T.jpg', 1),
+    array('192.168.0.88/2026-12-31/XVR_ch2_20261231110148_T.jpg', 2),
+    array('192.168.0.88/2026-12-31/XVR_ch3_20261231110148_T.jpg', 3),
+    array('192.168.0.88/2026-12-31/XVR_ch4_20261231110148_T.jpg', 4),
     array('192.168.0.88/2026-12-31/XVR_ch02_20261231110148_T.jpg', 2),
     array('192.168.0.88/2026-12-31/NVR_ch3_20261231110148_T.jpg', 3),
     array('192.168.0.88/2026-12-31/XVR_ch4_20261231110148_T.JPG', 4),
@@ -477,6 +480,45 @@ try {
     t_assert(is_file($lt3Dir . '/XVR_ch1_20261231110105_T.jpg') && is_file($lt3Dir . '/XVR_ch1_20261231110104_T.jpg') && !is_file($lt3Dir . '/XVR_ch1_20261231110101_T.jpg'), 'XVR_ch1 menyisakan 2 terbaru');
     t_assert(is_file($lt3Dir . '/unknown_snap_5.jpg') && is_file($lt3Dir . '/unknown_snap_4.jpg') && !is_file($lt3Dir . '/unknown_snap_1.jpg'), 'JPG channel 0 menyisakan 2 terbaru dan menghapus sisanya');
     t_assert(!is_dir($customCoreNode . '/snap'), 'Default __DIR__/snap tidak dibuat saat config.php menetapkan custom SNAP_DIR');
+    t_assert(isset($customStats['channels_found']['lt3']) && $customStats['channels_found']['lt3'] === array(0, 1), 'channels_found melaporkan channel yang ditemukan di lt3');
+
+    // =====================================================================
+    // 9. Test Dahua XVR JPEG dengan trailing bytes setelah EOI (\xFF\xD9), fallback tanpa EOI (>=2s), & channels_found ch 1..4
+    // =====================================================================
+    $dahuaSnap = $tmpRoot . '/dahua_trailing_snap';
+    $dahuaLt3 = $dahuaSnap . '/lt3/192.168.0.88/2026-12-31';
+
+    // ch1..ch3: JPEG dengan trailing padding 20 byte setelah \xFF\xD9 (khas Dahua XVR)
+    foreach (array(1, 2, 3) as $dch) {
+        $paddedJpeg = t_make_jpeg('dahua_ch' . $dch, 512) . str_repeat("\x00", 20);
+        t_write_file($dahuaLt3 . '/XVR_ch' . $dch . '_20261231110140_T.jpg', $paddedJpeg, $now - 30);
+        t_write_file($dahuaLt3 . '/XVR_ch' . $dch . '_20261231110148_T.jpg', $paddedJpeg, $now - 10);
+        t_write_file($dahuaLt3 . '/XVR_ch' . $dch . '_20261231110100_T.jpg', $paddedJpeg, $now - 60);
+    }
+    // ch4: JPEG tanpa EOI di 64 byte terakhir tapi ber-header \xFF\xD8, >= 128 byte, umur >= 2 detik (fallback)
+    $noEoiFallback = "\xFF\xD8\xFF\xE0" . str_repeat('B', 400);
+    $ch4File = $dahuaLt3 . '/XVR_ch4_20261231110148_T.jpg';
+    t_write_file($ch4File, $noEoiFallback, $now - 5);
+    // ch5: JPEG tanpa EOI baru berumur 0 detik -> tidak boleh lolos fallback (< 2 detik)
+    $ch5Fresh = $dahuaLt3 . '/XVR_ch5_20261231110150_T.jpg';
+    t_write_file($ch5Fresh, $noEoiFallback, $now);
+
+    t_assert(isCompleteJpeg($dahuaLt3 . '/XVR_ch1_20261231110148_T.jpg'), 'isCompleteJpeg menerima JPEG Dahua dengan trailing bytes setelah FFD9 (dalam 64 byte terakhir)');
+    t_assert(!isCompleteJpeg($ch4File), 'isCompleteJpeg menolak JPEG tanpa FFD9 di 64 byte terakhir');
+
+    $snapCh1 = findLatestSnapshot($dahuaSnap . '/lt3', 1, $now);
+    t_assert($snapCh1 !== null && strpos($snapCh1['rel'], 'XVR_ch1_20261231110148_T.jpg') !== false, 'findLatestSnapshot menemukan JPEG Dahua ch1 dengan trailing bytes');
+    $snapCh4 = findLatestSnapshot($dahuaSnap . '/lt3', 4, $now);
+    t_assert($snapCh4 !== null && strpos($snapCh4['rel'], 'XVR_ch4_20261231110148_T.jpg') !== false, 'findLatestSnapshot memakai fallback header FFD8 umur >= 2 detik untuk ch4');
+    $snapCh5 = findLatestSnapshot($dahuaSnap . '/lt3', 5, $now);
+    t_assert($snapCh5 === null, 'findLatestSnapshot menolak fallback jika umur < 2 detik (masih upload FTP)');
+
+    // Hapus ch5 fresh sebelum test cleanup agar channels_found tepat [1,2,3,4]
+    @unlink($ch5Fresh);
+    $dahuaStats = cctv_cleanup($dahuaSnap, 300, 7, 1500, $now);
+    t_assert($dahuaStats['archived_frames'] === 4, 'Cleanup mengarsipkan semua 4 channel Dahua (3 trailing EOI + 1 fallback >= 2s)');
+    t_assert($dahuaStats['jpg_deleted'] === 3, 'Cleanup menghapus 3 JPG lama (1 per ch1..ch3)');
+    t_assert(isset($dahuaStats['channels_found']['lt3']) && $dahuaStats['channels_found']['lt3'] === array(1, 2, 3, 4), 'channels_found mengembalikan {"lt3":[1,2,3,4]}');
 } finally {
     t_rmdir_rf($tmpRoot);
 }
